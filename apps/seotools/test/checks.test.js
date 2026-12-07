@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runChecks, score, headingSkips } from '../public/js/checks.js';
+import { runChecks, score, headingSkips } from '../public/page-inspector/js/checks.js';
 
 // A healthy page. Tests override one thing at a time.
 function facts(over = {}) {

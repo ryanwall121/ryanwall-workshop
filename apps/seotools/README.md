@@ -1,10 +1,16 @@
-# Page Inspector
+# SEO Tools
 
-Live at https://inspect.ryanwallworkshop.com/ (once the Worker is set up; see below).
+Live at https://seotools.ryanwallworkshop.com/. One hub per topic: the hub page (`public/index.html`) lists the tools, and each tool is a folder under `public/` with its own page. Future SEO tools go in as new folders and a new card on the hub.
+
+| Tool | Path | Files |
+|---|---|---|
+| Page Inspector | `/page-inspector/` | `public/page-inspector/`, plus the fetcher in `src/` |
+
+## Page Inspector
 
 Paste a URL and get what a search engine sees: the redirect chain, a pixel-measured search snippet preview, the heading outline, structured data with property checks, local SEO checks (tap-to-call, schema phone vs. page phone), and a weighted score. Each run is saved in your browser, so the next check of the same URL tells you what changed. Every result is a shareable link (`?url=`), and the report copies out as Markdown for a ticket or a client email.
 
-## How it works
+### How it works
 
 ```
 browser                                   Cloudflare Worker (src/worker.js)
@@ -22,7 +28,7 @@ history.js  -> IndexedDB, diff of runs    diffRuns() is pure
 
 Browsers can't read other sites' HTML (CORS), so a small server piece is unavoidable. Keeping it to "fetch and return" and doing all analysis in the browser keeps the Worker tiny and the logic testable.
 
-### Safety
+#### Safety
 
 A URL fetcher on the public internet is a classic SSRF target. Layers, in order:
 
@@ -39,15 +45,15 @@ Not covered in code: a script outside a browser can still call `/api/fetch` dire
 
 ```
 npm test            # unit tests, Node's built-in runner, no dependencies
-npm run test:e2e:inspect  # real browser via Playwright; set PW_CHANNEL=chrome to use installed Chrome
+npm run test:e2e:seotools  # real browser via Playwright; set PW_CHANNEL=chrome to use installed Chrome
 ```
 
-The end-to-end test runs the real Worker handler with the internet swapped for a fixture page (`test/fixtures/contractor.html`) that has known problems planted in it, then checks the UI finds each one. It also saves desktop and mobile screenshots to `test/` (git-ignored).
+The end-to-end test runs the real Worker handler with the internet swapped for a fixture page (`test/fixtures/contractor.html`) that has known problems planted in it, then checks the UI finds each one. It starts on the hub and follows its link to Page Inspector, so a broken hub link fails too. It also saves desktop and mobile screenshots to `test/` (git-ignored).
 
 What broke along the way: [FIXLOG.md](FIXLOG.md).
 
 ## Cloudflare setup
 
-Same as any sample site in [docs/cloudflare-setup.md](../../docs/cloudflare-setup.md) (Worker name `rww-inspect`, root directory `apps/inspect`, custom domain `inspect.ryanwallworkshop.com`), plus:
+Same as any sample site in [docs/cloudflare-setup.md](../../docs/cloudflare-setup.md) (Worker name `rww-seotools`, root directory `apps/seotools`, custom domain `seotools.ryanwallworkshop.com`), plus:
 
-7. **Rate limit the fetcher.** Dashboard > ryanwallworkshop.com > **Security** > **WAF** > **Rate limiting rules** > **Create rule**. If incoming requests match: Hostname equals `inspect.ryanwallworkshop.com` AND URI Path starts with `/api/`. Characteristics: IP. When rate exceeds: 20 requests per 1 minute (the free plan's options may differ; pick the closest). Action: Block for 1 minute. Deploy.
+7. **Rate limit the fetcher.** Dashboard > ryanwallworkshop.com > **Security** > **WAF** > **Rate limiting rules** > **Create rule**. If incoming requests match: Hostname equals `seotools.ryanwallworkshop.com` AND URI Path starts with `/api/`. Characteristics: IP. When rate exceeds: 20 requests per 1 minute (the free plan's options may differ; pick the closest). Action: Block for 1 minute. Deploy.

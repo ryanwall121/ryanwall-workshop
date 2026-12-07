@@ -1,6 +1,11 @@
-# Fix log: Page Inspector
+# Fix log: SEO Tools (Page Inspector)
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
+
+### 2026-12-07: Moved from inspect.ryanwallworkshop.com to seotools.ryanwallworkshop.com/page-inspector/
+- **Why:** One hub per topic, like the real estate site, so later SEO tools live next to this one.
+- **Watch out for:** The page's script tag was `/app.js` and the CSP in `_headers` only covered `/`. Both would have broken quietly after the move: a 404 on the script, or a tool page with no CSP. The script path now includes `/page-inspector/`, and the CSP covers `/*`.
+- **Guard:** The e2e test's little server now maps folder paths to `index.html` the way Cloudflare does, and the test starts on the hub and clicks through.
 
 ### 2026-12-07: Heading outline hid every heading that skipped a level
 - **Symptom:** The outline said "Heading outline (3)" but showed two headings. The missing one was the H4 the checks had just flagged.

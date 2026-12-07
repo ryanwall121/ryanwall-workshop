@@ -1,15 +1,15 @@
-// inspect.ryanwallworkshop.com
+// seotools.ryanwallworkshop.com
 // Unlike the other sites, this one has a script: src/worker.js handles /api/* (the page fetcher).
 // Everything else is a static file from ./public.
 {
-  "name": "rww-inspect",
+  "name": "rww-seotools",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-07",
   // Only serve on the custom domain. Without these, each deploy turns the
   // *.workers.dev address and preview URLs back on.
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "inspect.ryanwallworkshop.com", "custom_domain": true }],
+  "routes": [{ "pattern": "seotools.ryanwallworkshop.com", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

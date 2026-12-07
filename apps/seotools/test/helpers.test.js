@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitText, displayUrl } from '../public/js/serp.js';
-import { diffRuns } from '../public/js/history.js';
-import { normalizeInput, toMarkdown } from '../public/js/ui.js';
+import { fitText, displayUrl } from '../public/page-inspector/js/serp.js';
+import { diffRuns } from '../public/page-inspector/js/history.js';
+import { normalizeInput, toMarkdown } from '../public/page-inspector/js/ui.js';
 
 // Fake font: every character is 10px wide.
 const measure = (s) => [...s].length * 10;

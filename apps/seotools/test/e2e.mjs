@@ -1,6 +1,6 @@
 // End-to-end check in a real browser. Serves public/ and runs the real Worker handler for /api/fetch,
 // with the outside internet replaced by fixture pages, so results are the same every run.
-// Run: npm run test:e2e:inspect (set PW_CHANNEL=chrome to use an installed Chrome instead of Playwright's)
+// Run: npm run test:e2e:seotools (set PW_CHANNEL=chrome to use an installed Chrome instead of Playwright's)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
@@ -29,7 +29,8 @@ const server = createServer(async (req, res) => {
     return res.end(await r.text());
   }
   try {
-    const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    // Like Cloudflare's asset handler: a folder path serves its index.html.
+    const file = url.pathname.endsWith('/') ? url.pathname.slice(1) + 'index.html' : url.pathname.slice(1);
     const body = await readFile(join(pub, file));
     res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
     res.end(body);
@@ -55,7 +56,11 @@ await page.route('https://ryanwallworkshop.com/**', async (r) => {
 });
 
 try {
-  await page.goto(base);
+  // The hub lists Page Inspector and links to it.
+  await page.goto(base + '/');
+  assert.equal(await page.getAttribute('.card-link', 'href'), '/page-inspector/', 'hub links to Page Inspector');
+  await page.click('.card-link');
+  await page.waitForURL(base + '/page-inspector/');
   await page.keyboard.press('/');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'url', '/ focuses the input');
 

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://inspect.ryanwallworkshop.com/</loc>
+    <loc>https://seotools.ryanwallworkshop.com/</loc>
+  </url>
+  <url>
+    <loc>https://seotools.ryanwallworkshop.com/page-inspector/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>

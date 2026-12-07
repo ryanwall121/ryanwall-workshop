@@ -1,4 +1,4 @@
-// Worker for inspect.ryanwallworkshop.com.
+// Worker for seotools.ryanwallworkshop.com.
 // Static files are served by Cloudflare's asset handler. Only /api/* reaches this code.
 //
 // GET /api/fetch?url=https://example.com/
@@ -19,7 +19,7 @@ const KEEP_HEADERS = [
   'x-robots-tag', 'link', 'server', 'strict-transport-security', 'content-security-policy',
   'x-frame-options', 'vary', 'age', 'cf-cache-status', 'x-cache',
 ];
-const UA = 'Mozilla/5.0 (compatible; RWWInspector/1.0; +https://inspect.ryanwallworkshop.com/)';
+const UA = 'Mozilla/5.0 (compatible; RWWInspector/1.0; +https://seotools.ryanwallworkshop.com/page-inspector/)';
 
 export default {
   async fetch(request, env) {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { handleFetch, readCapped, LIMITS } from '../src/worker.js';
 
-const req = (url, headers = {}) => new Request(`https://inspect.ryanwallworkshop.com/api/fetch?url=${encodeURIComponent(url)}`, { headers });
+const req = (url, headers = {}) => new Request(`https://seotools.ryanwallworkshop.com/api/fetch?url=${encodeURIComponent(url)}`, { headers });
 
 /** A fake fetch that serves a small map of URL -> Response factories and records calls. */
 function fakeFetch(routes) {
@@ -69,8 +69,8 @@ test('rejects cross-site browser requests, bad input and non-GET', async () => {
   const f = fakeFetch({});
   assert.equal((await handleFetch(req('https://example.com/', { 'sec-fetch-site': 'cross-site' }), f)).status, 403);
   assert.equal((await handleFetch(req('http://localhost/'), f)).status, 400);
-  assert.equal((await handleFetch(new Request('https://inspect.ryanwallworkshop.com/api/fetch'), f)).status, 400);
-  assert.equal((await handleFetch(new Request('https://inspect.ryanwallworkshop.com/api/fetch?url=x', { method: 'POST' }), f)).status, 405);
+  assert.equal((await handleFetch(new Request('https://seotools.ryanwallworkshop.com/api/fetch'), f)).status, 400);
+  assert.equal((await handleFetch(new Request('https://seotools.ryanwallworkshop.com/api/fetch?url=x', { method: 'POST' }), f)).status, 405);
   assert.equal(f.calls.length, 0);
 });
 
@@ -91,6 +91,6 @@ test('readCapped stops at the byte limit, even mid-chunk', async () => {
 
 test('routes: /api/fetch to the handler, other /api/* 404, everything else to static assets', async () => {
   const env = { ASSETS: { fetch: async () => new Response('static') } };
-  assert.equal(await (await worker.fetch(new Request('https://inspect.ryanwallworkshop.com/'), env)).text(), 'static');
-  assert.equal((await worker.fetch(new Request('https://inspect.ryanwallworkshop.com/api/nope'), env)).status, 404);
+  assert.equal(await (await worker.fetch(new Request('https://seotools.ryanwallworkshop.com/page-inspector/'), env)).text(), 'static');
+  assert.equal((await worker.fetch(new Request('https://seotools.ryanwallworkshop.com/api/nope'), env)).status, 404);
 });

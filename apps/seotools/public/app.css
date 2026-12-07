@@ -1,5 +1,6 @@
-/* Page Inspector styles. Shared base styles load from ryanwallworkshop.com/styles.css. */
+/* SEO Tools styles: the hub and Page Inspector. Shared base styles load from ryanwallworkshop.com/styles.css. */
 .section-tight { padding-block: 2.5rem 3rem; }
+.tools { margin-block: 2rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .small { font-size: .875rem; }
 .break { overflow-wrap: anywhere; }
