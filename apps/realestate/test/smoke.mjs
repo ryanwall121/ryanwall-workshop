@@ -15,7 +15,7 @@ const csp = (await readFile(join(pub, '_headers'), 'utf8')).match(/^\s+Content-S
 assert.ok(csp, '_headers should set a Content-Security-Policy');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
-// Mimics Cloudflare's auto-trailing-slash: /map/ serves map/index.html.
+// Mimics Cloudflare's auto-trailing-slash: /toolkit/ serves toolkit/index.html.
 const server = createServer(async (req, res) => {
   let file = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (file.endsWith('/')) file += 'index.html';
@@ -37,7 +37,7 @@ const failures = [];
 const internalLinks = new Set();
 
 try {
-  for (const path of ['/', '/map/', '/toolkit/', '/toolkit/#run', '/toolkit/#debt', '/triple-x/', '/calculator/']) {
+  for (const path of ['/', '/housing-market-map/', '/toolkit/', '/toolkit/#run', '/toolkit/#debt', '/triple-x/', '/calculator/']) {
     const page = await browser.newPage();
     const problems = [];
     page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));

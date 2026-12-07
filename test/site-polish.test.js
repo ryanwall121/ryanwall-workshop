@@ -9,7 +9,7 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readIco, buildIco } from '../scripts/icons/ico.mjs';
 import { faviconSvg, rasterSvg, STYLES } from '../scripts/icons/icon.mjs';
-import { addHead, TOOL_META } from '../scripts/realestate-pages.mjs';
+import { addHead, addSiteBar, rewriteLinks, TOOL_META, TOOLS } from '../scripts/realestate-pages.mjs';
 import { PAGES } from '../scripts/make-share-images.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -159,11 +159,45 @@ test('every icon style builds for every site', () => {
 
 test('realestate head block is added once, even when a sync runs twice', () => {
   const page = '<!DOCTYPE html><html lang="en"><head>\n<meta charset="utf-8">\n<title>Count the Cost</title>\n<link rel="stylesheet" href="x.css">\n</head></html>';
-  const once = addHead(page, 'map');
-  assert.equal(addHead(once, 'map'), once);
+  const once = addHead(page, 'housing-market-map');
+  assert.equal(addHead(once, 'housing-market-map'), once);
   assert.equal((once.match(/rel="canonical"/g) || []).length, 1);
-  assert.match(once, /<title>Count the Cost: US Rental Market Map \| Real Estate Tools<\/title>/);
+  assert.match(once, /<title>Housing Market Map: US Rental Markets by Metro and Zip<\/title>/);
   for (const m of Object.values(TOOL_META)) assert.ok(m.title.length <= 60 && m.description.length <= 160, m.name);
+});
+
+test('realestate sync renames the map and adds the site bar once', () => {
+  const src = '<body>\n<header class="top"><h1>Count the cost before you build</h1>'
+    + '<a href="https://claude.ai/artifact/FqFjnPjhkGZaSTfsMMzWnR#metro-1" target="_blank" rel="noopener">Market map ↗</a></header>'
+    + "<script>const PUB='/map/';</script></body>";
+  const once = addSiteBar(rewriteLinks(src));
+  assert.equal(addSiteBar(rewriteLinks(once)), once);
+  assert.match(once, /<h1>Housing Market Map<\/h1>/);
+  assert.match(once, /<a href="\/housing-market-map\/#metro-1">Market map<\/a>/);
+  assert.match(once, /PUB='\/housing-market-map\/'/);
+  assert.equal((once.match(/class="rww-bar"/g) || []).length, 1);
+  assert.match(once, /<a href="https:\/\/ryanwallworkshop\.com\/">Ryan Wall Workshop<\/a>/);
+});
+
+test('old real estate map URLs redirect to the new one', async () => {
+  const rules = (await readFile(join(apps, 'realestate', 'public', '_redirects'), 'utf8'))
+    .split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/));
+  assert.deepEqual(rules, [
+    ['/map', '/housing-market-map/', '301'],
+    ['/map/*', '/housing-market-map/:splat', '301'],
+  ]);
+  for (const [, to] of rules) {
+    assert.ok(await exists(join(apps, 'realestate', 'public', 'housing-market-map', 'index.html')), to);
+  }
+});
+
+test('every real estate tool page links back to the hub and the main site', async () => {
+  for (const tool of Object.values(TOOLS)) {
+    const html = await readFile(join(apps, 'realestate', 'public', tool, 'index.html'), 'utf8');
+    assert.match(html, /<nav class="rww-bar" aria-label="Breadcrumb">/, tool);
+    assert.match(html, /href="https:\/\/ryanwallworkshop\.com\/"/, tool);
+    assert.match(html, /<li><a href="\/">Real Estate Tools<\/a><\/li>/, tool);
+  }
 });
 
 test('new-site.mjs leaves binary files alone', async () => {

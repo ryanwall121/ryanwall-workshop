@@ -30,8 +30,6 @@ host's home page.
 
 - **HSTS** (`Strict-Transport-Security`): tells browsers to only ever use HTTPS. Worth adding once
   "Always Use HTTPS" is on in Cloudflare. Hard to undo for the length of its max-age, so start short.
-- **Real estate tool pages** have no link back to the hub or the main site. They're synced from the
-  wealthbuilders-tools repo, so the link belongs there, or the sync script can inject one.
 - **security.txt** needs a contact address for security reports. Skipped until there is one.
 - **Person structured data** on the home page has only the name and URL. `sameAs` links (GitHub,
   LinkedIn) and a job title can go in once Ryan's bio and links are final.

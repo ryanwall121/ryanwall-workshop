@@ -20,7 +20,7 @@ export const PAGES = [
   ['seotools', '/', 'Ryan Wall Workshop', 'SEO Tools', 'Check how search engines see a page. Runs in your browser.'],
   ['seotools', '/page-inspector/', 'SEO Tools', 'Page Inspector', 'Redirects, headings, structured data, snippet preview and what to fix.'],
   ['realestate', '/', 'Ryan Wall Workshop', 'Real Estate Tools', 'Size up rental markets, run the numbers on a deal and plan the path to financial freedom.'],
-  ['realestate', '/map/', 'Real Estate Tools', 'Count the Cost', 'Every US metro, county, city and zip, colored by the numbers that matter to landlords.'],
+  ['realestate', '/housing-market-map/', 'Real Estate Tools', 'Housing Market Map', 'Every US metro, county, city and zip, colored by the numbers that matter to landlords.'],
   ['realestate', '/toolkit/', 'Real Estate Tools', 'Stewardship Toolkit', 'Deal analyzer, BRRRR, debt snowball, freedom number and more, in one place.'],
   ['realestate', '/triple-x/', 'Real Estate Tools', 'Triple X Factor planner', 'Plan the three crossovers and track your months against the plan.'],
   ['realestate', '/calculator/', 'Real Estate Tools', 'Run the Numbers', 'Rental cash flow calculator that autofills price, rent, tax and insurance.'],

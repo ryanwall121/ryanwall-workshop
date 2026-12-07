@@ -32,7 +32,7 @@
 /* VOICE: a careful underwriter's worksheet; plain, exact, every estimate sourced.
    IDEA: the deal sheet a buyer fills in at the kitchen table, with the verdict written large.
    PICTURE: the live monthly cash flow figure and its four pass/fail chips, beside the inputs.
-   COLOUR and TYPE: companion to the Count the Cost map: navy header, maroon accent, gold highlight; Lato caps + Montserrat.
+   COLOUR and TYPE: companion to the Housing Market Map: navy header, maroon accent, gold highlight; Lato caps + Montserrat.
    LAYOUT: navy band with title and area lookup; inputs left, sticky verdict right; sources at the foot. */
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141a20);--card:light-dark(#fff,#1c242c);--ink:light-dark(#1d2a36,#e8edf2);--mute:light-dark(#566472,#a3b0bd);--line:light-dark(#d5dde4,#33404c);--navy:#045080;--maroon:#560e10;--gold:#d79c62;--nv:light-dark(#045080,#9cc4e4);--ok:light-dark(#045080,#9cc4e4);--okbg:light-dark(#e3eef7,#1d3346);--no:light-dark(#8a1c22,#e08a8f);--nobg:light-dark(#f7e6e6,#3a2024);--estbg:light-dark(#fbf0e3,#3a2f22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -78,11 +78,15 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
 </style>
 </head>
 <body>
+<!-- workshop-bar -->
+<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
+<nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
+<!-- /workshop-bar -->
 <header class="top"><div class="band">
   <h1>Run the numbers</h1>
   <p class="sub">“Won’t you first sit down and estimate the cost to see if you have enough money to complete it?” Luke 14:28 (NIV)</p>
   <span class="tag">Independent tool built on WealthBuilders market principles</span>
-  <nav class="nav"><a href="/toolkit/#home">Stewardship Toolkit</a><a href="/map/">Market map</a></nav>
+  <nav class="nav"><a href="/toolkit/#home">Stewardship Toolkit</a><a href="/housing-market-map/">Market map</a></nav>
   <div class="look">
     <div class="search"><input id="q" type="search" placeholder="Zip, city, county or metro" autocomplete="off" aria-label="Look up an area" role="combobox" aria-expanded="false" aria-controls="sug" disabled><ul class="sug" id="sug" role="listbox" hidden></ul></div>
     <div class="area" id="area">Loading area data…</div>
