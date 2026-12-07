@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://__SLUG__.ryanwallworkshop.com/sitemap.xml

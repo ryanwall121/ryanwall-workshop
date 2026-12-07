@@ -1,0 +1,10 @@
+// Created from apps/_template by scripts/new-site.mjs.
+// "name" must match the Worker name in Cloudflare.
+{
+  "name": "rww-__SLUG__",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

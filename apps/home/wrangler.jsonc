@@ -1,0 +1,12 @@
+// Home page: ryanwallworkshop.com
+// Static-only Worker. No script, Cloudflare serves the files in ./public.
+// The "name" must match the Worker name in the Cloudflare dashboard.
+{
+  "name": "ryanwall-workshop",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

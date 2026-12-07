@@ -1,0 +1,45 @@
+# Cloudflare setup
+
+Each site in `apps/` is its own Worker with static assets, connected to this repo through Workers Builds. Cloudflare moves dashboard labels around now and then; if a name below doesn't match exactly, look for the closest one.
+
+## Before you start
+
+- The repo's default branch must be named `main` (Workers Builds watches that branch by default).
+- The domain ryanwallworkshop.com is already a zone in your Cloudflare account because you bought it through Cloudflare Registrar. Custom domains on Workers require that.
+
+## Home page (once)
+
+1. Go to https://dash.cloudflare.com and open the account that owns ryanwallworkshop.com.
+2. In the left sidebar, open **Compute (Workers)** > **Workers & Pages**.
+3. Click **Create application**.
+4. Choose **Import a repository** (or **Continue with GitHub**).
+5. First time only: click **Connect GitHub**. GitHub opens and asks to install the Cloudflare Workers and Pages app. Choose **Only select repositories**, pick **ryanwall-workshop**, click **Install & Authorize**.
+6. Back in Cloudflare, select **ryanwall-workshop** and click **Next**.
+7. Fill in the settings:
+   - **Project name:** `ryanwall-workshop` (must match `"name"` in `apps/home/wrangler.jsonc`)
+   - **Build command:** leave empty
+   - **Deploy command:** `npx wrangler deploy` (the default)
+   - Open **Advanced settings**. **Root directory** (may be labeled **Path**): `apps/home`
+8. Click **Create and deploy** (or **Deploy**). Watch the build log. It should end with a `*.workers.dev` URL. Open it to check the page.
+9. Attach the domain: open the Worker > **Settings** > **Domains & Routes** > **Add** > **Custom domain**. Enter `ryanwallworkshop.com` > **Add domain**. Cloudflare creates the DNS record and the certificate. Give it a few minutes.
+10. Do step 9 again with `www.ryanwallworkshop.com`.
+11. Send www to the bare domain: in the left sidebar open **Rules** > **Overview** > **Create rule** > **Redirect Rule** > pick the template **Redirect from WWW to root**. Confirm it targets ryanwallworkshop.com with a 301, and save.
+12. Avoid duplicate URLs: still under the Worker's **Settings** > **Domains & Routes**, turn **off** the `workers.dev` route and **Preview URLs**.
+13. Only rebuild home when home changes: Worker > **Settings** > **Build** > **Build watch paths** > include `apps/home/*` > **Save**.
+
+Test: https://ryanwallworkshop.com loads, https://www.ryanwallworkshop.com redirects to it, and https://ryanwallworkshop.com/nope shows the 404 page.
+
+## Each new sample site
+
+After `node scripts/new-site.mjs <slug> ...` is committed and pushed to `main`:
+
+1. **Workers & Pages** > **Create application** > **Import a repository** > **ryanwall-workshop** > **Next**.
+2. **Project name:** `rww-<slug>`. **Build command:** empty. **Root directory:** `apps/<slug>`.
+3. **Create and deploy**.
+4. **Settings** > **Domains & Routes** > **Add** > **Custom domain** > `<slug>.ryanwallworkshop.com`.
+5. Turn off the `workers.dev` route and Preview URLs.
+6. **Settings** > **Build** > **Build watch paths** > include `apps/<slug>/*`.
+
+## Search Console
+
+Add ryanwallworkshop.com as a **Domain** property in Google Search Console (DNS TXT record, added under **DNS** > **Records** in Cloudflare). A Domain property covers every subdomain, so new sample sites show up without extra verification. Submit `https://ryanwallworkshop.com/sitemap.xml`, and each site's own sitemap as it launches.

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ryan Wall | Workshop: JavaScript tools and experiments</title>
+  <meta name="description" content="Ryan Wall's workshop: small JavaScript tools and sites, each with its source code and notes on how it was built, tested and fixed.">
+  <link rel="canonical" href="https://ryanwallworkshop.com/">
+  <meta name="author" content="Ryan Wall">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Ryan Wall | Workshop">
+  <meta property="og:description" content="Small JavaScript tools and sites by Ryan Wall, with the code and build notes behind each one.">
+  <meta property="og:url" content="https://ryanwallworkshop.com/">
+  <meta property="og:image" content="https://ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://ryanwallworkshop.com/#ryan",
+        "name": "Ryan Wall",
+        "url": "https://ryanwallworkshop.com/",
+        "jobTitle": "Technical SEO and Marketer",
+        "knowsAbout": ["JavaScript", "Technical SEO", "Web performance", "WordPress"],
+        "sameAs": []
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://ryanwallworkshop.com/#website",
+        "name": "Ryan Wall Workshop",
+        "url": "https://ryanwallworkshop.com/",
+        "author": { "@id": "https://ryanwallworkshop.com/#ryan" },
+        "inLanguage": "en-US"
+      }
+    ]
+  }
+  </script>
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="Ryan Wall Workshop home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><text x="16" y="21.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="-.5">RW</text></svg>
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#about">About</a></li>
+          <!-- Add contact links once Ryan supplies them -->
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow">Workshop</p>
+      <h1 id="hero-title">Ryan Wall</h1>
+      <!-- DRAFT intro: Ryan to confirm or replace -->
+      <p class="lede">Marketer and technical SEO with eleven years in WordPress, site performance and local search. This is where I build small JavaScript tools with an AI pair programmer, then show the code, the tests and what broke along the way.</p>
+    </section>
+
+    <section id="projects" class="wrap section" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">Projects</h2>
+        <p class="muted">Each project runs on its own subdomain and links to its source.</p>
+      </div>
+
+      <!--
+        Add one <li> per project. Copy this block:
+
+        <li class="card">
+          <a class="card-link" href="https://SLUG.ryanwallworkshop.com/">
+            <h3>Project name</h3>
+            <p>One sentence on what it does and who it is for.</p>
+          </a>
+          <ul class="tags" aria-label="Built with">
+            <li>JavaScript</li><li>Canvas</li>
+          </ul>
+          <p class="card-meta"><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/SLUG">Source</a></p>
+        </li>
+      -->
+      <ul class="grid" id="project-grid">
+      </ul>
+      <p class="empty" data-empty-for="project-grid">The first projects are still on the bench. Check back soon.</p>
+    </section>
+
+    <section id="about" class="wrap section" aria-labelledby="about-title">
+      <h2 id="about-title">About this site</h2>
+      <p>Plain HTML, CSS and JavaScript. No framework, no build step, no tracking scripts. Every project here is a separate static site deployed on Cloudflare from one <a href="https://github.com/ryanwall121/ryanwall-workshop">public GitHub repository</a>, so the code is open for anyone to read.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>&copy; <span id="year">2026</span> Ryan Wall</p>
+      <p><a href="https://github.com/ryanwall121/ryanwall-workshop">Source on GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "ryanwall-workshop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "new-site": "node scripts/new-site.mjs",
+    "dev:home": "npx wrangler dev --config apps/home/wrangler.jsonc"
+  }
+}
