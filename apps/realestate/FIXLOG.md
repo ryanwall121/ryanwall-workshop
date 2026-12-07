@@ -11,6 +11,7 @@
 - **Calculator:** retired in the source; `/calculator/` and `/calculator/*` now 301 to `/toolkit/`. The redirect target has no hash, so a visitor's `#zip-80817-p325000-r1650` carries over and the toolkit's deal analyzer reads it.
 - **Also:** removed the "Source" and "View the source" GitHub links (Ryan's call).
 - **Guard:** `npm test` fails on any `data-src` folder, any file over 25 MiB, "Count the Cost", "Market map" nav labels, claude.ai artifact links or links to Ryan's GitHub. Checked it fails by planting a page with the old name and a `data-src` folder. The smoke test now opens `/housing-market-map/#zip-80817` and checks "Analyze a rental deal" goes to `/toolkit/#zip-80817`, and that a toolkit area link with price and rent loads.
+- **Search:** the whole site sends `X-Robots-Tag: noindex` until WealthBuilders approves promoting it (Ryan's choice). A test keeps it there; remove both when approved.
 - **Keeping up:** `.github/workflows/sync-realestate.yml` re-syncs weekly and opens a PR; setup in SYNC.md.
 
 ### 2026-12-07: Renamed "Count the Cost" to Housing Market Map, at /housing-market-map/

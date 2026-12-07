@@ -1,5 +1,8 @@
 # Cloudflare static asset headers
 /*
+  # Kept out of search results until WealthBuilders OKs promoting the site (Ryan, 2026-12-07).
+  # Shared links and share cards still work. Delete this line once approved.
+  X-Robots-Tag: noindex
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

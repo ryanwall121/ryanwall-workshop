@@ -234,3 +234,10 @@ test('real estate site deploys no pipeline output, no oversized files and no old
     }
   }
 });
+
+test('real estate site stays out of search results until WealthBuilders approves', async () => {
+  const headers = await readFile(join(apps, 'realestate', 'public', '_headers'), 'utf8');
+  assert.match(headers, /^\/\*
+(?:\s+#.*
+)*\s+X-Robots-Tag: noindex$/m);
+});
