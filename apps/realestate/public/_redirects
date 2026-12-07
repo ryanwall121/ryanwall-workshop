@@ -2,3 +2,7 @@
 # so Google passes the old URL's standing to the new one. #metro-... share links survive the hop.
 /map /housing-market-map/ 301
 /map/* /housing-market-map/:splat 301
+# The old standalone calculator was retired on 2026-12-07; the toolkit's deal analyzer replaced it.
+# No #run on the target, so the browser keeps the visitor's own hash (#zip-80817-p325000-r1650 works there too).
+/calculator /toolkit/ 301
+/calculator/* /toolkit/ 301

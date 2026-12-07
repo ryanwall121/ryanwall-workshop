@@ -1,5 +1,19 @@
 # Fix log: Real Estate Tools
 
+### 2026-12-07: Live site showed old tools and the old "Count the Cost" name
+- **Problem:** Ryan still saw "Count the Cost market map" on the hub. The repo already said Housing Market Map; the live site was a manual deploy from before that change, and nothing redeploys this Worker when main changes. The tools themselves were two days behind wealthbuilders-tools (no population data, old toolkit, Google-hosted fonts).
+- **Re-sync found five more problems:**
+  1. The map's pipeline output folder `data-src/` (about 20 MB the page never loads) would have been copied and deployed. The sync now skips it.
+  2. The sync deletes each tool folder before copying, which also deleted the `og.png` share images made in this repo. It now keeps them.
+  3. The tools now host their own fonts, and the CSP only allowed fonts from Google, so every tool would have fallen back to system fonts. `font-src 'self'` now, and Google Fonts is dropped.
+  4. The map's "Copy link" button pasted a relative link (`/housing-market-map/#metro-...`) that goes nowhere outside the site. It is a full URL now.
+  5. Nav buttons and the toolkit's map card still said "Market map". They say Housing Market Map now.
+- **Calculator:** retired in the source; `/calculator/` and `/calculator/*` now 301 to `/toolkit/`. The redirect target has no hash, so a visitor's `#zip-80817-p325000-r1650` carries over and the toolkit's deal analyzer reads it.
+- **Also:** removed the "Source" and "View the source" GitHub links (Ryan's call).
+- **Guard:** `npm test` fails on any `data-src` folder, any file over 25 MiB, "Count the Cost", "Market map" nav labels, claude.ai artifact links or links to Ryan's GitHub. Checked it fails by planting a page with the old name and a `data-src` folder. The smoke test now opens `/housing-market-map/#zip-80817` and checks "Analyze a rental deal" goes to `/toolkit/#zip-80817`, and that a toolkit area link with price and rent loads.
+- **Search:** the whole site sends `X-Robots-Tag: noindex` until WealthBuilders approves promoting it (Ryan's choice). A test keeps it there; remove both when approved.
+- **Keeping up:** `.github/workflows/sync-realestate.yml` re-syncs weekly and opens a PR; setup in SYNC.md.
+
 ### 2026-12-07: Renamed "Count the Cost" to Housing Market Map, at /housing-market-map/
 - **Why:** Ryan's naming rule: a visitor should know what a tool is from its name. The new path also says it.
 - **How:** The sync script keeps the source repo's folder (`apps/map`) and copies it to `housing-market-map/`, rewriting every `/map/` link, including the map's own share-link base (`PUB='/map/'`), which a search for `href="/map/` would have missed. `_redirects` sends `/map` and `/map/*` to the new path with a 301, so old links and `#metro-...` share links keep working.

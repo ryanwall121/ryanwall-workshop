@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Triple X Factor Planner | Real Estate Tools</title>
-<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<title>Triple X Factor Planner | Real Estate Tools</title><!-- workshop-head: added by scripts/sync-realestate.mjs -->
 <meta name="description" content="Plan the three crossovers from Billy Epperhart's teaching and track your months against the plan. Saved in your browser.">
 <link rel="canonical" href="https://realestate.ryanwallworkshop.com/triple-x/">
 <meta name="author" content="Ryan Wall">
@@ -26,8 +25,13 @@
 <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Triple X Factor planner","url":"https://realestate.ryanwallworkshop.com/triple-x/","description":"Plan the three crossovers from Billy Epperhart's teaching and track your months against the plan. Saved in your browser.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
 <!-- /workshop-head -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A planner that charts earned income, expenses, passive income and reinvested passive income over time to show when each of three crossing points arrives. Adjust inputs and levers, and log months to track progress against the plan.">
+<style>/* Fonts are hosted with the page (SIL Open Font License, see fonts/), so no visitor data goes to Google. */
+@font-face{font-family:'Lato';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lato-400.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lato-700.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/montserrat.woff2) format('woff2')}
+</style>
 <style>
 /* Triple X Factor planner. Companion to the Stewardship Toolkit: same navy band, maroon rule, gold focus, Lato caps + Montserrat.
    Chart palette validated (dataviz validate_palette.js, all pairs): light #1f6aa5,#e0622a,#00a37a,#8e4fd6 on #fff;
@@ -57,7 +61,7 @@ button{cursor:pointer}button:hover{border-color:var(--ink)}
 .xs .k{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--okbg);color:var(--nv);font:700 15px Lato,sans-serif}
 .xs li.no .k{background:var(--bg);color:var(--mute)}.xs b{display:block;font-size:15px}.xs span{font-size:13px;color:var(--mute);line-height:1.35;display:block}
 .xs em{font:700 18px Lato,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.xs li.no em{color:var(--mute);font-size:14px}
-.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:14px 0 0;font-size:14px}.stats dt{color:var(--mute)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.stats{display:grid;grid-template-columns:minmax(55%,1fr) minmax(0,auto);gap:4px 12px;margin:14px 0 0;font-size:14px}.stats dt{color:var(--mute)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button,.acts a{flex:1 1 auto}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:15px}a.btn:hover{background:var(--maroon)}
 .msg{font-size:13px;color:var(--mute);min-height:1.3em;margin:6px 0 0}.warn{color:var(--no);font-size:14px;margin:10px 0 0}
@@ -80,11 +84,31 @@ details.tbl summary{cursor:pointer;font-weight:600;color:var(--nv);min-height:36
 
 .vt{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 20px}
 .vt a{padding:10px 16px 8px;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px}
+.vt .shv{display:none}@media(max-width:600px){.vt .lg{display:none}.vt .shv{display:inline}.vt a{padding:10px 12px 8px}}
 .vt a:hover{color:var(--ink)}.vt a[aria-selected=true]{color:var(--nv);border-bottom-color:var(--gold)}
 .pre{display:flex;gap:8px;margin:0 0 8px}.pre button{flex:1 1 0}
 .steps ol{margin:0 0 10px;padding-left:1.3em;font-size:15px}.steps li{margin-bottom:6px}.steps a{color:var(--nv)}
 button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.pri:hover{background:var(--maroon);border-color:var(--maroon)}
 .yt button{min-height:36px;padding:0 10px;font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;align-items:start;margin-bottom:20px}
+.stats.kn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}.kn div{background:var(--bg);border-radius:8px;padding:8px 10px}.kn dt{font-size:13px;color:var(--mute);line-height:1.3}.kn dd{font:700 18px/1.2 Lato,sans-serif;text-align:left;margin-top:4px}
+@media(max-width:600px){.stats.kn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ontrack{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--okbg);color:var(--nv);font-size:14px;font-weight:600}.ontrack.behind{background:var(--nobg);color:var(--no)}
+.lev{margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}.lev ul{list-style:none;margin:0;padding:0}
+.lev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 8px;border-radius:8px;cursor:default}
+.lev li:hover,.lev li.on{background:var(--okbg)}.lev b{font-size:14px;display:block}.lev span{font-size:13px;color:var(--mute)}.lev em{font-style:normal;font-weight:700;color:var(--nv);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lev li{grid-template-columns:minmax(0,1fr) auto}.lev em{display:block;font-size:14px}.lev button{min-height:34px;padding:0 10px;font-size:13px}
+.hero .chart{margin:0}@media(min-width:861px){.hero .fig{height:560px}}.hero .out{position:static}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+.inputs .fine{grid-column:1/-1}.fine summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:0 0 10px;min-height:44px}
+.fine summary::-webkit-details-marker{display:none}.fine summary h2{margin:0}.fine summary h2::before{content:"▸ ";color:var(--gold)}.fine[open] summary h2::before{content:"▾ "}
+.fine summary span{font-size:14px;color:var(--mute)}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.sh3{font:700 14px/1.2 Lato,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 4px}
+.after{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:start;margin:4px 0 20px}.after .three{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}.three .full{grid-column:1/-1;margin:0}
+.after .steps{margin:0}
+@media(max-width:1100px){.after{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero .out{order:0}.inputs,.cols{grid-template-columns:minmax(0,1fr)}.after .three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero .chart{padding:12px 10px;margin:0 -6px}.fig{height:340px}.hero .out .stats{font-size:13px}}
 /* SHARED SHELL v2 (Dec 2026; v2 adds the More menu and the phone bar): the same block sits at the end of the styles in all three tools
    (Housing Market Map, Run the Numbers, Stewardship Toolkit). Change all three together. */
 .band{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -128,14 +152,14 @@ button{font-weight:600}
 
 </style>
 </head>
-<body>
-<!-- workshop-bar -->
+<body><!-- workshop-bar -->
 <style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
 <nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
 <!-- /workshop-bar -->
+
 <header class="top"><div class="band">
   <h1>Triple X Factor planner</h1>
-  <p class="sub">“A good man leaves an inheritance to his children’s children.” Proverbs 13:22 (NKJV)</p>
+  <p class="sub">“A good person leaves an inheritance for their children’s children.” Proverbs 13:22 (NIV)</p>
   <span class="tag">Independent tool built on WealthBuilders principles · Based on Billy Epperhart’s XXX Factor™ teaching</span>
   <nav class="tk" aria-label="WealthBuilders tools">
     <a href="/toolkit/#home"><span class="lg">Toolkit home</span><span class="sh">Home</span></a>
@@ -151,77 +175,31 @@ button{font-weight:600}
         <ul><li class="mh">Loans and taxes</li><li><a href="/toolkit/#refi">Refinance break-even</a></li><li><a href="/toolkit/#x1031">1031 exchange deadlines</a></li></ul>
       </div>
     </details>
-    <a class="mapbtn" href="/housing-market-map/"><span class="lg">Market map</span><span class="sh">Map</span></a>
+    <a class="mapbtn" href="/housing-market-map/"><span class="lg">Housing Market Map</span><span class="sh">Map</span></a>
   </nav>
 </div></header>
 
 <main class="band">
-<section class="three" aria-label="The three X's">
-  <div><span class="n">First X</span><h3>Asset acceleration</h3><p>Cut expenses below what you earn. The gap becomes money you invest every month.</p></div>
-  <div><span class="n">Second X</span><h3>Financial independence</h3><p>Income from your assets crosses your expenses. You are financially free: you don’t have to go to a job.</p></div>
-  <div><span class="n">Third X</span><h3>Kingdom building</h3><p>Once passive income reaches your target living allowance, everything above it goes to the Kingdom: given away, or invested in Kingdom causes. When those investments pay more than your own assets, the Third X forms.</p></div>
-</section>
 
-<div class="vt" role="tablist" aria-label="Views"><a href="#plan" id="t-plan" role="tab">Project my plan</a><a href="#track" id="t-track" role="tab">Track my real numbers</a></div>
+
+<div class="vt" role="tablist" aria-label="Views"><a href="#plan" id="t-plan" role="tab">Project my plan<span class="sr"> </span></a><a href="#track" id="t-track" role="tab">Track my numbers</a></div>
 <div id="v-plan">
+<div class="hero">
 <section class="chart" aria-labelledby="ch">
   <h2 id="ch">Your XXX Factor chart</h2>
   <p class="cap">Monthly dollars over time. Hover or tap the chart to read any month. The shaded stretch is the kingdom building season.</p>
   <div class="leg" id="leg"></div>
   <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Earned income, expenses, passive income and reinvested passive income by month"></svg><div class="tip" id="tip" hidden></div></div>
+  <dl class="stats kn" id="stats"></dl>
+  <p class="warn" id="warn" hidden></p>
   <details class="tbl"><summary>Show the numbers by year</summary><div class="scroll"><table class="yt" id="tbl"></table></div></details>
 </section>
-<div class="wrap">
-<form id="frm" onsubmit="return false">
-  <div class="grp"><h2>Today</h2>
-    <div class="f"><label for="inc">Take-home pay</label><div class="in pl"><span class="u">$</span><input id="inc" type="number" inputmode="decimal" min="0" step="50" value="5700"></div><small>Per month, after tax. This is your earned income line.</small></div>
-    <div class="f"><label for="incg">Raises</label><div class="in pr"><input id="incg" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="3"><span class="u ur">%</span></div><small>Per year. Billy’s first step: take value, not just time, to the marketplace, and your pay follows.</small></div>
-    <div class="f"><label for="exp">Monthly expenses now</label><div class="in pl"><span class="u">$</span><input id="exp" type="number" inputmode="decimal" min="0" step="50" value="6200"></div><small>Everything you spend, debt payments included, before giving.</small></div>
-    <div class="f"><label for="pas0">Passive income now</label><div class="in pl"><span class="u">$</span><input id="pas0" type="number" inputmode="decimal" min="0" step="50" value="0"></div><small>Per month, cash from assets you own: rent, dividends, royalties, bond or CD interest, business distributions. Not equity or retirement balances.</small></div>
-    <div class="f"><label for="cash0">Cash ready to invest</label><div class="in pl"><span class="u">$</span><input id="cash0" type="number" inputmode="decimal" min="0" step="1000" value="0"></div></div>
-  </div>
-
-  <div class="grp"><h2>First X: cut expenses</h2>
-    <p class="gnote">Billy’s split: live on 80% of take-home pay, give 10%, invest 10%. Aggressive: live on 70% and invest 20%.</p>
-    <div class="pre"><button type="button" data-live="80">Live on 80%</button><button type="button" data-live="70">Live on 70%</button></div>
-    <div class="f"><label for="allow">Living allowance target</label><div class="in pl"><span class="u">$</span><input id="allow" type="number" inputmode="decimal" min="0" step="50" value="3900"></div><small>What your family needs each month once the cuts are done. Billy calls this your target living allowance.</small></div>
-    <div class="f"><label for="cutm">Months to get there</label><div class="in"><input id="cutm" type="number" inputmode="numeric" min="0" max="120" step="1" value="12"></div><small>Paying off debts and trimming spending usually takes a while. 0 means you're already there.</small></div>
-    <div class="f"><label for="infl">Cost of living rises</label><div class="in pr"><input id="infl" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="2.5"><span class="u ur">%</span></div><small>Per year. Your assumption. Set 0 to match Billy's flat slide.</small></div>
-    <div class="f"><label for="give">Giving</label><div class="in pr"><input id="give" type="number" inputmode="decimal" min="0" max="100" step="1" value="10"><span class="u ur">%</span></div><small>Of all income, earned and passive, given before anything is invested. Money Mastery's split is live on 80%, give 10%, invest 10%.</small></div>
-  </div>
-
-  <div class="grp steps"><h2>Four steps to the First X</h2>
-    <ol>
-      <li><b>Become more valuable.</b> Invest in yourself first.</li>
-      <li><b>Live on 80%</b> (or 70%). Give 10%, invest the rest: half on your own so you learn, half with professionals.</li>
-      <li><b>Know an asset from a liability.</b> An asset puts money in your bank account, like apples from an orchard. Check a rental in the <a href="/toolkit/#run">Rental deal analyzer</a>.</li>
-      <li><b>Get out of debt</b> with the <a href="/toolkit/#debt">Debt snowball</a>.</li>
-    </ol>
-  </div>
-
-  <div class="grp"><h2>Second X: build passive income</h2>
-    <div class="f"><label for="mode">How you invest</label><div class="in"><select id="mode"><option value="rent">Rental properties</option><option value="yield">Cash yield (%)</option></select></div></div>
-    <div class="f" data-m="rent"><label for="cost">Cash needed per rental</label><div class="in pl"><span class="u">$</span><input id="cost" type="number" inputmode="decimal" min="1000" step="1000" value="50000"></div><small>Down payment, closing and repairs. Run a real deal in the <a href="/toolkit/#run">Rental deal analyzer</a>.</small></div>
-    <div class="f" data-m="rent"><label for="cf">Cash flow per rental</label><div class="in pl"><span class="u">$</span><input id="cf" type="number" inputmode="decimal" min="0" step="25" value="300"></div><small>Per month after the mortgage and every expense. WealthBuilders' rule of thumb is $300 or more.</small></div>
-    <div class="f" data-m="yield" hidden><label for="yld">Cash yield on money invested</label><div class="in pr"><input id="yld" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="10"><span class="u ur">%</span></div><small>Per year, paid out as cash. WealthBuilders looks for 10 to 20% cash-on-cash on rentals.</small></div>
-    <div class="f"><label for="rg">Passive income grows</label><div class="in pr"><input id="rg" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="2.5"><span class="u ur">%</span></div><small>Per year on assets you already hold, such as rent increases. Your assumption.</small></div>
-  </div>
-
-  <div class="grp"><h2>Third X: build the Kingdom</h2>
-    <p class="gnote">Billy gives away 100% of income past his target living allowance, part as gifts and part as Kingdom investments that pay income, like microfinance loans. He says this is the part people most often get wrong: it starts at your living allowance, not at a bigger lifestyle.</p>
-    <div class="f ck"><input id="quit" type="checkbox" checked><label for="quit">Quit the job at financial independence</label></div>
-    <div class="f"><label for="drop">Expenses fall after you quit</label><div class="in pl"><span class="u">$</span><input id="drop" type="number" inputmode="decimal" min="0" step="50" value="1000"></div><small>Per month, phased in over a year. Billy: once the green line grows, the house and cars get paid off and expenses go down. 0 to skip.</small></div>
-    <div class="f"><label for="rein">Into Kingdom investments</label><div class="in pr"><input id="rein" type="number" inputmode="decimal" min="0" max="100" step="5" value="100"><span class="u ur">%</span></div><small>Share of everything above your living allowance (and of what Kingdom investments pay back) that goes into income-producing Kingdom investments. The rest is given outright.</small></div>
-  </div>
-</form>
-
 <aside class="out panel" aria-live="polite">
   <h2>Kingdom building starts</h2>
   <div class="big" id="big">–</div>
   <p class="bigl" id="bigl"></p>
   <ol class="xs" id="xs"></ol>
-  <dl class="stats" id="stats"></dl>
-  <p class="warn" id="warn" hidden></p>
+  <div class="lev" id="levw"><h3 class="sh3">What moves the date</h3><p class="gnote">Point at one to see it as a dotted line on the chart.</p><ul id="lev"></ul></div>
   <div class="acts">
     <a class="btn" id="frlink" href="/toolkit/#freedom">Check my freedom number</a>
     <button type="button" id="reset">Reset</button>
@@ -230,38 +208,93 @@ button{font-weight:600}
 </aside>
 </div>
 
+<form id="frm" class="inputs" onsubmit="return false">
+  <div class="grp qs"><h2>Your numbers</h2>
+    <p class="gnote">Four numbers get you a plan. Everything else has a sensible default you can change below.</p>
+    <div class="f"><label for="inc">Take-home pay</label><div class="in pl"><span class="u">$</span><input id="inc" type="number" inputmode="decimal" min="0" step="50" value="5700"></div><small>Per month, after tax. This is your earned income line.</small></div>
+    <div class="f"><label for="exp">Monthly expenses now</label><div class="in pl"><span class="u">$</span><input id="exp" type="number" inputmode="decimal" min="0" step="50" value="6200"></div><small>Everything you spend, debt payments included, before giving.</small></div>
+    <div class="f"><label for="allow">Living allowance target</label><div class="in pl"><span class="u">$</span><input id="allow" type="number" inputmode="decimal" min="0" step="50" value="3900"></div><small>What your family needs each month once the cuts are done. Billy calls this your target living allowance.</small></div>
+    <div class="f"><label for="pas0">Passive income now</label><div class="in pl"><span class="u">$</span><input id="pas0" type="number" inputmode="decimal" min="0" step="50" value="0"></div><small>Per month, cash from assets you own: rent, dividends, royalties, bond or CD interest, business distributions. Not equity or retirement balances.</small></div>
+    <div class="pre"><button type="button" data-live="80">Live on 80%</button><button type="button" data-live="70">Live on 70%</button></div>
+    <p class="gnote">Billy’s split: live on 80% of take-home pay, give 10%, invest 10%. Aggressive: live on 70% and invest 20%.</p>
+  </div>
+  <div class="grp"><h2>Second X: build passive income</h2>
+    <div class="f"><label for="mode">How you invest</label><div class="in"><select id="mode"><option value="rent">Rental properties</option><option value="yield">Cash yield (%)</option></select></div></div>
+    <div class="f" data-m="rent"><label for="cost">Cash needed per rental</label><div class="in pl"><span class="u">$</span><input id="cost" type="number" inputmode="decimal" min="1000" step="1000" value="50000"></div><small>Down payment, closing and repairs. Run a real deal in the <a href="/toolkit/#run">Rental deal analyzer</a>.</small></div>
+    <div class="f" data-m="rent"><label for="cf">Cash flow per rental</label><div class="in pl"><span class="u">$</span><input id="cf" type="number" inputmode="decimal" min="0" step="25" value="300"></div><small>Per month after the mortgage and every expense. WealthBuilders' rule of thumb is $300 or more.</small></div>
+    <div class="f" data-m="yield" hidden><label for="yld">Cash yield on money invested</label><div class="in pr"><input id="yld" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="10"><span class="u ur">%</span></div><small>Per year, paid out as cash. WealthBuilders looks for 10 to 20% cash-on-cash on rentals.</small></div>
+    <div class="f"><label for="rg">Passive income grows</label><div class="in pr"><input id="rg" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="2.5"><span class="u ur">%</span></div><small>Per year on assets you already hold, such as rent increases. Your assumption.</small></div>
+  </div>
+  <details class="grp fine"><summary><h2>Fine-tune the assumptions</h2><span>Raises, inflation, giving, quitting and Kingdom investing</span></summary>
+    <div class="cols">
+      <div><h3 class="sh3">Getting to the First X</h3>
+    <div class="f"><label for="incg">Raises</label><div class="in pr"><input id="incg" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="3"><span class="u ur">%</span></div><small>Per year. Billy’s first step: take value, not just time, to the marketplace, and your pay follows.</small></div>
+    <div class="f"><label for="cash0">Cash ready to invest</label><div class="in pl"><span class="u">$</span><input id="cash0" type="number" inputmode="decimal" min="0" step="1000" value="0"></div></div>
+    <div class="f"><label for="cutm">Months to get there</label><div class="in"><input id="cutm" type="number" inputmode="numeric" min="0" max="120" step="1" value="12"></div><small>Paying off debts and trimming spending usually takes a while. 0 means you're already there.</small></div>
+    <div class="f"><label for="infl">Cost of living rises</label><div class="in pr"><input id="infl" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="2.5"><span class="u ur">%</span></div><small>Per year. Your assumption. Set 0 to match Billy's flat slide.</small></div>
+    <div class="f"><label for="give">Giving</label><div class="in pr"><input id="give" type="number" inputmode="decimal" min="0" max="100" step="1" value="10"><span class="u ur">%</span></div><small>Of all income, earned and passive, given before anything is invested. Money Mastery's split is live on 80%, give 10%, invest 10%.</small></div>
+      </div>
+      <div><h3 class="sh3">Third X: build the Kingdom</h3>
+    <p class="gnote">Billy gives away 100% of income past his target living allowance, part as gifts and part as Kingdom investments that pay income, like microfinance loans. He says this is the part people most often get wrong: it starts at your living allowance, not at a bigger lifestyle.</p>
+    <div class="f ck"><input id="quit" type="checkbox" checked><label for="quit">Quit the job at financial independence</label></div>
+    <div class="f"><label for="drop">Expenses fall after you quit</label><div class="in pl"><span class="u">$</span><input id="drop" type="number" inputmode="decimal" min="0" step="50" value="1000"></div><small>Per month, phased in over a year. Billy: once the green line grows, the house and cars get paid off and expenses go down. 0 to skip.</small></div>
+    <div class="f"><label for="rein">Into Kingdom investments</label><div class="in pr"><input id="rein" type="number" inputmode="decimal" min="0" max="100" step="5" value="100"><span class="u ur">%</span></div><small>Share of everything above your living allowance (and of what Kingdom investments pay back) that goes into income-producing Kingdom investments. The rest is given outright.</small></div>
+      </div>
+    </div>
+  </details>
+</form>
 
+<div class="after">
+<div class="grp steps"><h2>Four steps to the First X</h2>
+    <ol>
+      <li><b>Become more valuable.</b> Invest in yourself first.</li>
+      <li><b>Live on 80%</b> (or 70%). Give 10%, invest the rest: half on your own so you learn, half with professionals.</li>
+      <li><b>Know an asset from a liability.</b> An asset puts money in your bank account, like apples from an orchard. Check a rental in the <a href="/toolkit/#run">Rental deal analyzer</a>.</li>
+      <li><b>Get out of debt</b> with the <a href="/toolkit/#debt">Debt snowball</a>.</li>
+    </ol>
+  </div>
+<section class="three" aria-labelledby="hx">
+  <h2 id="hx" class="full">How the three X’s form</h2>
+  <div><span class="n">First X</span><h3>Asset acceleration</h3><p>Cut expenses below what you earn. The gap becomes money you invest every month.</p></div>
+  <div><span class="n">Second X</span><h3>Financial independence</h3><p>Income from your assets crosses your expenses. You are financially free: you don’t have to go to a job.</p></div>
+  <div><span class="n">Third X</span><h3>Kingdom building</h3><p>Once passive income reaches your target living allowance, everything above it goes to the Kingdom: given away, or invested in Kingdom causes. When those investments pay more than your own assets, the Third X forms.</p></div>
+</section>
+</div>
 </div>
 
 <div id="v-track" hidden>
+<div class="hero">
 <section class="chart" aria-labelledby="tch">
   <h2 id="tch">Your chart, month by month</h2>
   <div class="leg" id="tleg"></div>
   <div class="fig" id="tfig"><svg id="tsvg" role="img" aria-label="Your logged months"></svg><div class="tip" id="ttip" hidden></div></div>
-  <div class="scroll"><table class="yt" id="ttbl"></table></div>
 </section>
-<div class="wrap">
-<div>
-  <div class="grp"><h2>Log a month</h2>
-    <p class="gnote">Like Billy's wall chart: one dot per line each month. Count only passive income you can put in your pocket (rent, dividends), not equity or retirement balances.</p>
-    <div class="f"><label for="lm">Month</label><div class="in"><input id="lm" type="month"></div></div>
-    <div class="f"><label for="le">Expenses</label><div class="in pl"><span class="u">$</span><input id="le" type="number" inputmode="decimal" min="0" step="10"></div><small>Everything you spent this month.</small></div>
-    <div class="f"><label for="li">Earned income</label><div class="in pl"><span class="u">$</span><input id="li" type="number" inputmode="decimal" min="0" step="10"></div><small>From your job or jobs, after tax.</small></div>
-    <div class="f"><label for="lp">Passive income</label><div class="in pl"><span class="u">$</span><input id="lp" type="number" inputmode="decimal" min="0" step="10"></div><small>Cash from investments this month.</small></div>
-    <div class="f"><label for="lk">Reinvested (Kingdom) passive income</label><div class="in pl"><span class="u">$</span><input id="lk" type="number" inputmode="decimal" min="0" step="10"></div><small>Income from assets you bought by reinvesting passive income into Kingdom causes. 0 until you get there.</small></div>
-    <div class="acts"><button type="button" class="pri" id="lsave">Save month</button></div>
-    <p class="msg" id="lmsg"></p>
-  </div>
-</div>
 <aside class="out panel" aria-live="polite">
   <h2>Where you are</h2>
   <div class="big" id="tbig">–</div>
   <p class="bigl" id="tbigl">Log your first month to start your chart.</p>
   <ol class="xs" id="txs"></ol>
+  <p class="ontrack" id="tpace" hidden></p>
+  <div class="acts"><button type="button" id="tuse" hidden>Use my latest month in the plan</button></div>
   <p class="msg" id="tstore"></p>
 </aside>
 </div>
-
+<div class="inputs">
+<div class="grp"><h2>Log a month</h2>
+    <p class="gnote">Like Billy's wall chart: one dot per line each month. Count only passive income you can put in your pocket (rent, dividends), not equity or retirement balances.</p>
+    <div class="f"><label for="lm">Month</label><div class="in"><input id="lm" type="month"></div></div>
+    <div class="f"><label for="le">Expenses</label><div class="in pl"><span class="u">$</span><input id="le" type="number" inputmode="decimal" min="0" step="10"></div><small>Everything you spent this month.</small></div>
+    <div class="f"><label for="li">Earned income</label><div class="in pl"><span class="u">$</span><input id="li" type="number" inputmode="decimal" min="0" step="10"></div><small>From your job or jobs, after tax.</small></div>
+    <div class="f"><label for="lp">Passive income</label><div class="in pl"><span class="u">$</span><input id="lp" type="number" inputmode="decimal" min="0" step="10"></div><small>Cash from investments this month.</small></div>
+    <div class="f"><label for="lk">Kingdom investment income</label><div class="in pl"><span class="u">$</span><input id="lk" type="number" inputmode="decimal" min="0" step="10"></div><small>Income from assets you bought by reinvesting passive income into Kingdom causes. 0 until you get there.</small></div>
+    <div class="acts"><button type="button" class="pri" id="lsave">Save month</button></div>
+    <p class="msg" id="lmsg"></p>
+  </div>
+<div class="grp"><h2>Your months</h2>
+  <p class="gnote" id="tempty">Nothing logged yet.</p>
+  <div class="scroll"><table class="yt" id="ttbl"></table></div>
+</div>
+</div>
 </div>
 
 <section class="src">
@@ -296,7 +329,7 @@ const SER = [
   {k:'earn', n:'Earned income', s:'Earned', c:'--c-earn', dash:''},
   {k:'exp',  n:'Expenses', s:'Expenses', c:'--c-exp', dash:'7 5'},
   {k:'pas',  n:'Passive income', s:'Passive', c:'--c-pas', dash:''},
-  {k:'re',   n:'Reinvested (Kingdom) passive income', s:'Reinvested', c:'--c-re', dash:''}
+  {k:'re',   n:'Kingdom investment income', s:'Kingdom', c:'--c-re', dash:''}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = v => (v < 0 ? '-$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US');
@@ -370,10 +403,12 @@ function chart(ids, rows, marks, opts){
   const x = i => ml + (rows.length > 1 ? i / N : .5) * pw, y = v => mt + ph - (v / ymax) * ph;
   const ink = colorOf('--mute'), text = colorOf('--ink'), card = colorOf('--card');
   let s = '';
-  if (opts.phaseFrom != null) s += `<rect x="${x(opts.phaseFrom)}" y="${mt}" width="${Math.max(0, x(N) - x(opts.phaseFrom))}" height="${ph}" fill="${colorOf('--phase')}"/><text x="${x(opts.phaseFrom) + 8}" y="${mt + 16}" font-size="12" font-weight="700" fill="${ink}" font-family="Lato,sans-serif">Kingdom building</text>`;
+  if (opts.phaseFrom != null) s += `<rect x="${x(opts.phaseFrom)}" y="${mt}" width="${Math.max(0, x(N) - x(opts.phaseFrom))}" height="${ph}" fill="${colorOf('--phase')}"/><text x="${x(opts.phaseFrom) + 120 > ml + pw ? x(opts.phaseFrom) - 6 : x(opts.phaseFrom) + 8}" text-anchor="${x(opts.phaseFrom) + 120 > ml + pw ? 'end' : 'start'}" y="${mt + 16}" font-size="12" font-weight="700" fill="${ink}" font-family="Lato,sans-serif">Kingdom building</text>`;
   for (let v = 0; v <= ymax; v += st) s += `<line x1="${ml}" x2="${ml + pw}" y1="${y(v)}" y2="${y(v)}" stroke="${colorOf('--grid')}"/><text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="${ink}">${kfmt(v)}</text>`;
   opts.ticks(narrow).forEach(([i, l]) => s += `<line x1="${x(i)}" x2="${x(i)}" y1="${mt+ph}" y2="${mt+ph+5}" stroke="${ink}"/><text x="${x(i)}" y="${mt + ph + 22}" text-anchor="middle" font-size="12" fill="${ink}">${esc(l)}</text>`);
   s += `<line x1="${ml}" x2="${ml+pw}" y1="${mt+ph}" y2="${mt+ph}" stroke="${ink}"/>`;
+  if (opts.ghost) { let d = ''; opts.ghost.forEach((r, i) => { if (i > N) return; const v = r.pas + (r.re || 0); d += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(Math.min(v, ymax)).toFixed(1); }); s += `<path d="${d}" fill="none" stroke="${colorOf('--c-pas')}" stroke-width="2" stroke-dasharray="2 4" opacity=".8"/>`;
+    if (opts.ghostLab || opts.ghostText) s += `<text x="${ml + 8}" y="${mt + 34}" font-size="12" fill="${ink}">${opts.ghostText ? esc(opts.ghostText) : 'Dotted green: total passive income with “' + esc(opts.ghostLab) + '”'}</text>`; }
   const ends = [];
   SER.forEach(se => {
     const col = colorOf(se.c); let d = '', on = false, last = null;
@@ -390,7 +425,7 @@ function chart(ids, rows, marks, opts){
     ends.forEach(e => s += `<text x="${e.p[0] + 10}" y="${e.p[1] + 4}" font-size="12" font-weight="700" fill="${text}">${e.se.s}<tspan x="${e.p[0] + 10}" dy="14" font-weight="400" fill="${ink}">${kfmt(e.p[2])}/mo</tspan></text>`);
   }
   marks.forEach(mk => { if (mk.i == null) return; const cx = x(mk.i), cy = y(mk.v), left = cx > ml + pw * 0.62, below = cy < mt + 40;
-    s += `<circle cx="${cx}" cy="${cy}" r="8" fill="none" stroke="${text}" stroke-width="2.5"/><text x="${cx + (left ? -14 : 14)}" y="${cy + (below ? 26 : -14)}" text-anchor="${left ? 'end' : 'start'}" font-size="13" font-weight="700" fill="${text}" font-family="Lato,sans-serif">${mk.lab}${narrow ? '' : `<tspan font-weight="400" fill="${ink}"> ${mk.sub}</tspan>`}</text>`; });
+    s += `<circle cx="${cx}" cy="${cy}" r="8" fill="none" stroke="${text}" stroke-width="2.5"/><text x="${cx + (left ? -14 : 14)}" y="${cy + (below ? 26 : -14)}" text-anchor="${left ? 'end' : 'start'}" font-size="13" font-weight="700" fill="${text}" font-family="Lato,sans-serif">${mk.lab}${narrow ? '' : `<tspan dx="6" font-weight="400" fill="${ink}">${mk.sub}</tspan>`}</text>`; });
   s += `<line class="cx" x1="0" x2="0" y1="${mt}" y2="${mt+ph}" stroke="${ink}" visibility="hidden"/><rect class="hit" x="${ml - 6}" y="${mt}" width="${pw + 12}" height="${ph}" fill="transparent"/>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
   const hit = svg.querySelector('.hit'), cxl = svg.querySelector('.cx');
@@ -419,21 +454,45 @@ function renderPlan(){
   $('xs').innerHTML = xsHTML([
     ['1st', 'Asset acceleration', 'Expenses drop below take-home pay', when(R.x1)],
     ['2nd', 'Financial independence', P.quit ? 'Passive income covers expenses. Quit job.' : 'Passive income covers expenses', when(R.x2)],
-    ['3rd', 'Kingdom building', 'Reinvested income passes original passive income', when(R.x3)]]);
+    ['3rd', 'Kingdom building', 'Kingdom investment income passes your own passive income', when(R.x3)]]);
   const st = [];
-  if (R.freedomNum != null) st.push(['Freedom number (expenses at independence)', money(R.freedomNum) + '/mo']);
+  if (R.freedomNum != null) st.push(['Expenses at independence (future dollars)', money(R.freedomNum) + '/mo']);
   if (P.mode === 'rent' && R.props2 != null) st.push(['Rentals owned at independence', R.props2]);
   if (R.xPay != null) st.push(['Passive income passes your paycheck', when(R.xPay)]);
   if (R.giveAt3 != null) st.push(['Going to Kingdom work at the Third X', money(R.giveAt3) + '/mo']);
   st.push(['Living on 30%, giving 70% (Billy’s goal)', R.x70 == null ? 'Not in view' : when(R.x70)]);
   st.push(['Given over these ' + Math.round(R.end/12) + ' years', money(R.totalGive)]);
-  $('stats').innerHTML = st.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('stats').innerHTML = st.map(([a,b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const w = $('warn');
   if (R.shortMax > 0) { w.hidden = false; w.textContent = 'Expenses run ahead of income at first, and the gap peaks at ' + money(R.shortMax) + '. That comes out of savings or debt until the First X.'; } else w.hidden = true;
-  $('frlink').href = TK + '#freedom-' + Math.round(R.freedomNum != null ? R.freedomNum : P.allow);
-  drawPlan(); tablePlan();
+  $('frlink').href = TK + '#freedom-' + Math.round(P.allow);
+  GH = null; levers(); drawPlan(); tablePlan();
   try { localStorage.setItem('wbtx-plan', JSON.stringify(P)); } catch(e) {}
 }
+let GH = null, LV = [];
+function levers(){
+  const base = R, inc = P.inc, list = [
+    {lab:'Live on 70%', d:'Living allowance at 70% of take-home pay', ch:{allow: Math.round(inc * .7 / 10) * 10}, ok: P.allow > inc * .7 + 10},
+    {lab:'Cut expenses twice as fast', d:'Reach your allowance in ' + Math.max(1, Math.round(P.cutm / 2)) + ' months', ch:{cutm: Math.max(1, Math.round(P.cutm / 2))}, ok: P.cutm > 2},
+    P.mode === 'rent' ? {lab:'+$100 cash flow per rental', d:'Better deals: $' + (P.cf + 100) + '/mo per door', ch:{cf: P.cf + 100}, ok: true}
+                      : {lab:'+2% cash yield', d:(P.yld + 2) + '% instead of ' + P.yld + '%', ch:{yld: P.yld + 2}, ok: true},
+    P.mode === 'rent' ? {lab:'$10K less cash per rental', d:'BRRRR or seller financing: $' + Math.round((P.cost - 10000) / 1000) + 'K per door', ch:{cost: Math.max(5000, P.cost - 10000)}, ok: P.cost > 15000} : null,
+    {lab:'Bigger raises', d:'Take more value to the marketplace: ' + (P.incg + 2) + '% a year', ch:{incg: P.incg + 2}, ok: true},
+    {lab:'Keep the job after independence', d:'Your paycheck keeps buying assets', ch:{quit: false}, ok: P.quit},
+    {lab:'Start with $10K invested', d:'Cash ready to invest: $' + (P.cash0 + 10000).toLocaleString('en-US'), ch:{cash0: P.cash0 + 10000}, ok: true}
+  ].filter(l => l && l.ok);
+  LV = list.map(l => { const r = sim({...P, ...l.ch}); const s2 = base.x2 != null && r.x2 != null ? base.x2 - r.x2 : (base.x2 == null && r.x2 != null ? 999 : 0); const s3 = base.x3 != null && r.x3 != null ? base.x3 - r.x3 : (base.x3 == null && r.x3 != null ? 999 : 0); return {...l, r, s2, s3, score: s3 * 2 + s2}; })
+    .filter(l => l.score > 0).sort((a, b) => b.score - a.score).slice(0, 4);
+  const yrs = m => m >= 999 ? 'reached' : m >= 12 ? (Math.round(m / 6) / 2) + ' yrs sooner' : m + ' mo sooner';
+  $('levw').hidden = !LV.length;
+  $('lev').innerHTML = LV.map((l, i) => `<li data-i="${i}" tabindex="0"><div><b>${esc(l.lab)}</b><span>${esc(l.d)}</span><em>${l.s3 > 0 ? 'Kingdom building ' + yrs(l.s3) : 'Quit job ' + yrs(l.s2)}</em></div><button type="button" data-ap="${i}">Apply</button></li>`).join('');
+}
+function ghostOn(i){ const l = LV[i]; GH = l ? {rows: l.r.rows, lab: l.lab} : null; document.querySelectorAll('#lev li').forEach(li => li.classList.toggle('on', +li.dataset.i === i && !!l)); drawPlan(); }
+$('lev').addEventListener('mouseover', e => { const li = e.target.closest('li'); if (li && !li.classList.contains('on')) ghostOn(+li.dataset.i); });
+$('lev').addEventListener('focusin', e => { const li = e.target.closest('li'); if (li && !li.classList.contains('on')) ghostOn(+li.dataset.i); });
+$('lev').addEventListener('mouseleave', () => { if (!$('lev').contains(document.activeElement)) ghostOn(-1); });
+$('lev').addEventListener('click', e => { const b = e.target.closest('[data-ap]'); if (b) { const l = LV[+b.dataset.ap]; Object.entries(l.ch).forEach(([k, v]) => { const el = $(k); if (el.type === 'checkbox') el.checked = v; else el.value = v; }); GH = null; $('msg').textContent = 'Applied: ' + l.lab + '. Reset goes back to the sample plan.'; renderPlan(); return; }
+  const li = e.target.closest('li'); if (li) ghostOn(+li.dataset.i); });
 function drawPlan(){
   if ($('v-plan').hidden) return;
   const rows = R.rows, yrs = (rows.length - 1) / 12, ys = yrs <= 8 ? 1 : yrs <= 16 ? 2 : yrs <= 30 ? 5 : 10;
@@ -442,6 +501,7 @@ function drawPlan(){
   if (R.x2 != null) marks.push({i:R.x2, v:rows[R.x2].exp, lab:'2nd X', sub:P.quit ? 'Quit job' : 'Independence'});
   if (R.x3 != null) marks.push({i:R.x3, v:rows[R.x3].pas, lab:'3rd X', sub:''});
   chart({svg:'svg', fig:'fig', tip:'tip', leg:'leg'}, rows, marks, {
+    ghost: GH ? GH.rows : null, ghostLab: GH ? GH.lab : null,
     phaseFrom: R.x3,
     ticks: narrow => { const t = []; const step = narrow && ys < 2 ? 2 : ys; for (let y = 0; y <= yrs; y += step) t.push([y*12, y ? y + ' yr' : 'Now']); return t; },
     xlab: i => i ? 'Month ' + i + ' · ' + calDate(i) : 'Now',
@@ -487,7 +547,7 @@ async function saveMonth(){
   if (saving) return; saving = true;
   LOG[ym] = rec; saveLocal();
   try { if (store === 'db' && DB) await DB.doc(ym).set(rec); $('lmsg').textContent = ymLabel(ym) + ' saved.'; }
-  catch(e) { $('lmsg').textContent = ymLabel(ym) + ' saved in this browser; your account did not accept it.'; }
+  catch(e) { store = 'local'; $('lmsg').textContent = ymLabel(ym) + ' saved in this browser. This page can’t save to your account with the access you have.'; }
   saving = false;
   const [y, m] = ym.split('-').map(Number), nx = new Date(y, m, 1); $('lm').value = nx.getFullYear() + '-' + String(nx.getMonth() + 1).padStart(2, '0');
   renderTrack();
@@ -517,27 +577,36 @@ function renderTrack(){
     if (x3 == null && r.re > 0 && r.re >= r.pas) x3 = i; });
   const lab = i => i == null ? null : ymLabel(rows[i].k);
   const stage = x3 != null ? 'Third X' : x2 != null ? 'Second X' : x1 != null ? 'First X' : have.length ? 'Before the First X' : '–';
-  $('tbig').textContent = stage;
+  $('tbig').textContent = have.length ? stage : 'Not started';
   if (have.length) {
     const L = have[have.length - 1], gap = L.earn + L.pas - L.exp;
-    $('tbigl').textContent = x3 != null ? 'Kingdom building. Your reinvested income has passed your original passive income.' : x2 != null ? 'Financially independent: passive income covers expenses. Next: grow reinvested income past ' + money(L.pas) + '/mo.' : x1 != null ? 'Passive income covers ' + Math.round(100 * L.pas / Math.max(1, L.exp)) + '% of your latest expenses. Each month you invest ' + money(Math.max(0, gap)) + ' or so moves the green line up.' : 'Expenses are above take-home pay by ' + money(Math.max(0, L.exp - L.earn)) + '. Cutting that gap is the First X.';
+    $('tbigl').textContent = x3 != null ? 'Kingdom building. Income from your Kingdom investments has passed your own passive income.' : x2 != null ? 'Financially independent: passive income covers expenses. Next: grow Kingdom investment income past ' + money(L.pas) + '/mo.' : x1 != null ? 'Passive income covers ' + Math.round(100 * L.pas / Math.max(1, L.exp)) + '% of your latest expenses. Last month left about ' + money(Math.max(0, gap)) + ' to invest, and that is what moves the green line up.' : 'Expenses are above take-home pay by ' + money(Math.max(0, L.exp - L.earn)) + '. Cutting that gap is the First X.';
   } else $('tbigl').textContent = 'Log your first month to start your chart.';
+  const pace = $('tpace'), lastI = rows.map(r => r.exp != null).lastIndexOf(true);
+  if (R && have.length >= 2 && lastI < R.rows.length) {
+    const L = rows[lastI], planV = R.rows[lastI].pas + (R.rows[lastI].re || 0), act = L.pas + (L.re || 0), d = act - planV;
+    pace.hidden = false; pace.classList.toggle('behind', d < -25);
+    pace.textContent = Math.abs(d) <= 25 ? 'On plan: passive income is right where your plan expects.' : (d > 0 ? 'Ahead of plan by ' + money(d) + '/mo of passive income.' : 'Behind plan by ' + money(-d) + '/mo of passive income. Check the levers on the plan tab.');
+  } else pace.hidden = true;
+  $('tuse').hidden = !have.length;
   $('txs').innerHTML = xsHTML([
     ['1st', 'Asset acceleration', 'Expenses at or below earned income', lab(x1)],
     ['2nd', 'Financial independence', 'Passive income covers expenses', lab(x2)],
-    ['3rd', 'Kingdom building', 'Reinvested income passes passive income', lab(x3)]]);
+    ['3rd', 'Kingdom building', 'Kingdom investment income passes passive income', lab(x3)]]);
   if (!$('v-track').hidden) {
     const marks = []; if (x1 != null) marks.push({i:x1, v:rows[x1].exp, lab:'1st X', sub:''}); if (x2 != null) marks.push({i:x2, v:rows[x2].exp, lab:'2nd X', sub:''}); if (x3 != null) marks.push({i:x3, v:rows[x3].pas, lab:'3rd X', sub:''});
     chart({svg:'tsvg', fig:'tfig', tip:'ttip', leg:'tleg'}, rows, marks, {dots:true, phaseFrom:x3,
+      ghost: R && rows.length > 1 ? R.rows.slice(0, rows.length) : null, ghostText: 'Dotted green: your plan’s passive income, starting from your first logged month',
       ticks: narrow => { const n = rows.length, every = n <= 12 ? (narrow ? 3 : 1) : n <= 36 ? (narrow ? 12 : 6) : 12; const t = []; rows.forEach((r, i) => { if (i % every === 0) t.push([i, ymLabel(r.k)]); }); return t; },
       xlab: i => ymLabel(rows[i].k) + (rows[i].exp == null ? ' · not logged' : '')});
     $('tfig').hidden = !rows.length;
   }
   const keys = Object.keys(LOG).sort().reverse();
-  $('ttbl').innerHTML = keys.length ? '<thead><tr><th>Month</th><th>Expenses</th><th>Earned</th><th>Passive</th><th>Reinvested</th><th></th></tr></thead><tbody>' + keys.map(k => { const r = LOG[k]; return `<tr><td>${esc(ymLabel(k))}</td><td>${money(r.exp)}</td><td>${money(r.earn)}</td><td>${money(r.pas)}</td><td>${money(r.re || 0)}</td><td><button type="button" data-ed="${esc(k)}">Edit</button> <button type="button" data-del="${esc(k)}" aria-label="Remove ${esc(ymLabel(k))}">Remove</button></td></tr>`; }).join('') + '</tbody>' : '';
+  $('tempty').hidden = !!keys.length; $('ttbl').innerHTML = keys.length ? '<thead><tr><th>Month</th><th>Expenses</th><th>Earned</th><th>Passive</th><th>Kingdom</th><th></th></tr></thead><tbody>' + keys.map(k => { const r = LOG[k]; return `<tr><td>${esc(ymLabel(k))}</td><td>${money(r.exp)}</td><td>${money(r.earn)}</td><td>${money(r.pas)}</td><td>${money(r.re || 0)}</td><td><button type="button" data-ed="${esc(k)}">Edit</button> <button type="button" data-del="${esc(k)}" aria-label="Remove ${esc(ymLabel(k))}" title="Remove">✕</button></td></tr>`; }).join('') + '</tbody>' : '';
 }
 $('ttbl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.del) delMonth(b.dataset.del); if (b.dataset.ed) editMonth(b.dataset.ed); });
 $('lsave').addEventListener('click', saveMonth);
+$('tuse').addEventListener('click', () => { const have = trackRows().filter(r => r.exp != null); if (!have.length) return; const L = have[have.length - 1]; $('inc').value = L.earn; $('exp').value = L.exp; $('pas0').value = L.pas + (L.re || 0); $('msg').textContent = 'Plan now starts from ' + ymLabel(L.k) + ': pay, expenses and passive income.'; renderPlan(); location.hash = 'plan'; });
 
 /* ---------- Views and start-up ---------- */
 function route(){

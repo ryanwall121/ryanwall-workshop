@@ -1,0 +1,81 @@
+name: Sync real estate tools
+
+# Copies the latest tools from the private ryanwall121/wealthbuilders-tools repo into
+# apps/realestate/public, runs the tests, and opens a pull request if anything changed.
+# Nothing reaches main (or the live site) until a person merges it.
+#
+# Needs one repository secret, WEALTHBUILDERS_TOOLS_TOKEN: a fine-grained personal access token
+# limited to the wealthbuilders-tools repo with "Contents: Read-only". See apps/realestate/SYNC.md.
+on:
+  schedule:
+    - cron: '0 14 * * 1'   # Mondays, 7 AM Mountain. Picks up a merged quarterly data refresh within a week.
+  workflow_dispatch:        # "Run workflow" button on the Actions tab, for right after a merge.
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-realestate
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check out wealthbuilders-tools (private, read-only token)
+        uses: actions/checkout@v5
+        with:
+          repository: ryanwall121/wealthbuilders-tools
+          ref: main
+          token: ${{ secrets.WEALTHBUILDERS_TOOLS_TOKEN }}
+          path: wealthbuilders-tools
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Sync
+        run: node scripts/sync-realestate.mjs wealthbuilders-tools
+
+      - name: Anything changed?
+        id: diff
+        run: |
+          git add -A apps/realestate
+          if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; else echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Tests
+        if: steps.diff.outputs.changed == 'yes'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+          npm run test:realestate
+
+      - name: Open a pull request
+        if: steps.diff.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SRC=$(git -C wealthbuilders-tools log -1 --format='%h %cs %s')
+          BR="sync/realestate-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BR"
+          git commit -q -m "Sync real estate tools from wealthbuilders-tools" -m "Source: $SRC"
+          git push -f origin "$BR"
+          {
+            echo "Copies the latest real estate tools from wealthbuilders-tools ($SRC)."
+            echo "Tests passed. Merging deploys it to realestate.ryanwallworkshop.com."
+            echo
+            echo '```'
+            git diff --stat HEAD~1 -- apps/realestate | tail -25
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          gh pr list --head "$BR" --state open --json number --jq '.[0].number' | grep -q . \
+            || gh pr create --base main --head "$BR" --title "Sync real estate tools ($(date -u '+%b %-d'))" --body-file "$RUNNER_TEMP/body.md" --assignee ryanwall121 \
+            || echo "::warning::Could not open the PR. Turn on Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open one from branch $BR by hand."

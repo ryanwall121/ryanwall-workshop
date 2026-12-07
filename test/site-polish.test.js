@@ -9,7 +9,7 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readIco, buildIco } from '../scripts/icons/ico.mjs';
 import { faviconSvg, rasterSvg, STYLES } from '../scripts/icons/icon.mjs';
-import { addHead, addSiteBar, rewriteLinks, TOOL_META, TOOLS } from '../scripts/realestate-pages.mjs';
+import { addHead, addSiteBar, rewriteLinks, TOOL_META, TOOLS, MAX_FILE_BYTES } from '../scripts/realestate-pages.mjs';
 import { PAGES } from '../scripts/make-share-images.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -177,12 +177,15 @@ test('realestate head block is added once, even when a sync runs twice', () => {
 test('realestate sync renames the map and adds the site bar once', () => {
   const src = '<body>\n<header class="top"><h1>Count the cost before you build</h1>'
     + '<a href="https://claude.ai/artifact/FqFjnPjhkGZaSTfsMMzWnR#metro-1" target="_blank" rel="noopener">Market map ↗</a></header>'
+    + '<a class="mapbtn" href="https://claude.ai/artifact/FqFjnPjhkGZaSTfsMMzWnR"><span class="lg">Market map</span></a>'
     + "<script>const PUB='/map/';</script></body>";
   const once = addSiteBar(rewriteLinks(src));
   assert.equal(addSiteBar(rewriteLinks(once)), once);
   assert.match(once, /<h1>Housing Market Map<\/h1>/);
+  assert.match(once, /<span class="lg">Housing Market Map<\/span>/);
   assert.match(once, /<a href="\/housing-market-map\/#metro-1">Market map<\/a>/);
-  assert.match(once, /PUB='\/housing-market-map\/'/);
+  // Copy link pastes PUB + '#metro-...' elsewhere, so it must be a full URL.
+  assert.match(once, /PUB='https:\/\/realestate\.ryanwallworkshop\.com\/housing-market-map\/'/);
   assert.equal((once.match(/class="rww-bar"/g) || []).length, 1);
   assert.match(once, /<a href="https:\/\/ryanwallworkshop\.com\/">Ryan Wall Workshop<\/a>/);
 });
@@ -193,7 +196,11 @@ test('old real estate map URLs redirect to the new one', async () => {
   assert.deepEqual(rules, [
     ['/map', '/housing-market-map/', '301'],
     ['/map/*', '/housing-market-map/:splat', '301'],
+    // No hash on the target, so the visitor's #zip-80817 survives the redirect.
+    ['/calculator', '/toolkit/', '301'],
+    ['/calculator/*', '/toolkit/', '301'],
   ]);
+  assert.ok(!(await exists(join(apps, 'realestate', 'public', 'calculator'))), 'retired calculator folder is still deployed');
   for (const [, to] of rules) {
     assert.ok(await exists(join(apps, 'realestate', 'public', 'housing-market-map', 'index.html')), to);
   }
@@ -219,4 +226,31 @@ test('new-site.mjs leaves binary files alone', async () => {
   const TEXT = new RegExp(src.match(/export const TEXT = \/(.+)\/;/)[1]);
   for (const f of ['index.html', 'app.css', 'robots.txt', 'sitemap.xml', '_headers', 'site.webmanifest', 'favicon.svg']) assert.ok(TEXT.test(f), f);
   for (const f of ['favicon.ico', 'icon-192.png', 'og.png']) assert.ok(!TEXT.test(f), f);
+});
+
+test('real estate site deploys no pipeline output, no oversized files and no old names', async () => {
+  const pub = join(apps, 'realestate', 'public');
+  const walk = async (dir) => (await Promise.all((await readdir(dir, { withFileTypes: true })).map((e) => {
+    const p = join(dir, e.name);
+    return e.isDirectory() ? walk(p) : [p];
+  }))).flat();
+  for (const file of await walk(pub)) {
+    const rel = relative(pub, file).split(sep).join('/');
+    assert.ok(!rel.split('/').includes('data-src'), `${rel}: data-src is pipeline output and should not be deployed`);
+    assert.ok((await stat(file)).size <= MAX_FILE_BYTES, `${rel} is over Cloudflare's 25 MiB per-file limit`);
+    if (/\.(html|js)$/.test(rel)) {
+      const text = await readFile(file, 'utf8');
+      assert.doesNotMatch(text, /Count the Cost/i, `${rel} still says Count the Cost`);
+      assert.doesNotMatch(text, /claude\.ai\/artifact/, `${rel} still links to a claude.ai artifact`);
+      assert.doesNotMatch(text, /<span class="lg">Market map<\/span>/, `${rel} nav still says Market map`);
+      // Ryan, 2026-12-07: no links to his GitHub on this site.
+      assert.doesNotMatch(text, /github\.com\/ryanwall121/i, `${rel} links to Ryan's GitHub`);
+    }
+  }
+});
+
+test('real estate site stays out of search results until WealthBuilders approves', async () => {
+  const headers = await readFile(join(apps, 'realestate', 'public', '_headers'), 'utf8');
+  // Under the site-wide /* rule, so every page and file gets it.
+  assert.match(headers, /^\/\*\r?\n(?:[ \t]+#.*\r?\n)*[ \t]+X-Robots-Tag: noindex\r?$/m);
 });

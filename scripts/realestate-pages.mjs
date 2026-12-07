@@ -9,7 +9,16 @@ const ORIGIN = 'https://realestate.ryanwallworkshop.com';
 
 // Folder in wealthbuilders-tools -> folder (and URL path) on this site.
 // The market map is published here as "Housing Market Map" (Ryan, 2026-12-07); /map/ redirects (see _redirects).
-export const TOOLS = { map: 'housing-market-map', calculator: 'calculator', toolkit: 'toolkit', 'triple-x': 'triple-x' };
+// The old standalone calculator (apps/calculator there) is retired: /calculator/ redirects to the toolkit,
+// whose deal analyzer replaced it and reads the same #zip-80817 style links.
+export const TOOLS = { map: 'housing-market-map', toolkit: 'toolkit', 'triple-x': 'triple-x' };
+
+// Folders inside a tool that are never copied here. data-src is the map pipeline's full-size output;
+// the page only loads the optimized copies in data/.
+export const SKIP_DIRS = new Set(['data-src']);
+
+// Cloudflare refuses to deploy any single file over 25 MiB.
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const PATHS = Object.values(TOOLS).join('|');
 
 // Each tool was first published as a claude.ai artifact; these are those artifact ids.
@@ -28,6 +37,8 @@ export function rewriteLinks(text) {
   }
   // The source repo links to the map as /map/; here it lives at /housing-market-map/.
   out = out.replace(/(["'`])\/map\//g, '$1/housing-market-map/');
+  // The map's "Copy link" button pastes PUB + '#metro-...'. It has to be a full URL to work when pasted elsewhere.
+  out = out.replace(/const PUB='\/housing-market-map\/'/, `const PUB='${ORIGIN}/housing-market-map/'`);
   // Links between the tools now stay on this site, so they no longer need a new tab.
   out = out.replace(new RegExp(`(<a\\b[^>]*href="\\/(?:${PATHS})\\/[^"]*")\\s+target="_blank"(?:\\s+rel="noopener")?`, 'g'), '$1');
   // Drop the "opens elsewhere" arrow from those links: as plain text, in a <small>, or in a JS link object.
@@ -39,6 +50,9 @@ export function rewriteLinks(text) {
   // The map's name here.
   out = out.replace('<h1>Count the cost before you build</h1>', '<h1>Housing Market Map</h1>');
   out = out.replaceAll('Count the Cost map', 'Housing Market Map').replaceAll('Count the Cost', 'Housing Market Map');
+  // The nav buttons and the toolkit's "Still choosing where to buy?" card call it "Market map".
+  out = out.replaceAll('<span class="lg">Market map</span>', '<span class="lg">Housing Market Map</span>');
+  out = out.replace('The market map compares', 'The Housing Market Map compares').replace('Open the market map', 'Open the Housing Market Map');
   return out;
 }
 
@@ -75,11 +89,6 @@ export const TOOL_META = {
     name: 'Triple X Factor planner',
     title: 'Triple X Factor Planner | Real Estate Tools',
     description: "Plan the three crossovers from Billy Epperhart's teaching and track your months against the plan. Saved in your browser.",
-  },
-  calculator: {
-    name: 'Run the Numbers',
-    title: 'Run the Numbers: Rental Cash Flow Calculator',
-    description: 'Rental cash flow calculator that autofills price, rent, tax and insurance by zip, county, metro or city.',
   },
 };
 
