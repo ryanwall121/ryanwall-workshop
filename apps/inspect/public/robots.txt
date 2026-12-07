@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://inspect.ryanwallworkshop.com/sitemap.xml

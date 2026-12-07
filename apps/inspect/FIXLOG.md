@@ -1,0 +1,24 @@
+# Fix log: Page Inspector
+
+What broke while building this, how it was found, and how it was fixed. Newest first.
+
+### 2026-12-07: Heading outline hid every heading that skipped a level
+- **Symptom:** The outline said "Heading outline (3)" but showed two headings. The missing one was the H4 the checks had just flagged.
+- **Found by:** Looking at the end-to-end test's screenshot. Every assertion had passed.
+- **Cause:** Rows that skip a level got the class `skip`. The shared stylesheet from the home page already uses `.skip` for the "Skip to content" link, which is moved off screen (`left: -999px`) until focused. So the flagged headings were positioned off screen.
+- **Fix:** Renamed the class to `level-skip`. The e2e test now checks that every outline row is visible, so a style collision can't hide rows silently again.
+- **Lesson:** Generic class names and a shared stylesheet don't mix. Prefix anything site-specific.
+
+### 2026-12-07: Screenshot showed a score of 27 while the status said 73
+- **Not a bug,** but worth recording because it looked like one. The score ring counts up over 0.9 seconds and the screenshot was taken mid-animation.
+- **Fix:** The e2e test runs with reduced motion turned on (the ring skips the animation for people who ask for that, so this tests that path too) and asserts the ring and the status line show the same number.
+
+### 2026-12-07: "1 links have no text", "1 scripts block rendering"
+- **Found by:** Reading the screenshot.
+- **Fix:** A small `plural()` helper in `checks.js` for every count-based message.
+
+### 2026-12-07: Mistakes in the tests themselves
+- The word-count assertion looked for "About N words", but a thin page says "Only about N words". Changed to a case-insensitive match on the number, and tightened it to the exact count (13) so it also proves `<script>` text isn't counted.
+- The blocked-URL test used `http://localhost:8080/` and expected the "not on the public internet" message, but the port check runs first. The guard was right; the test now uses `http://localhost/admin`.
+- Chrome logs every 4xx response as a console error, so the "no console errors" check failed on the deliberate 400 from the blocked URL. The test now ignores "Failed to load resource" lines and still fails on real script errors.
+- `node --test test/` on Node 22 treats the folder name as a file. Use a glob: `node --test "test/*.test.js"`.

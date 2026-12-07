@@ -31,6 +31,16 @@ node scripts/new-site.mjs snowball "Debt Snowball" "Plan which debt to pay off f
 
 That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-snowball`), page title, canonical URL, sitemap and structured data. Build the project in `apps/snowball/public/`, then follow "Each new sample site" in [docs/cloudflare-setup.md](docs/cloudflare-setup.md) and add a card to the projects grid in `apps/home/public/index.html`.
 
+## Sites
+
+| Site | What it is |
+|---|---|
+| [apps/inspect](apps/inspect/) | Page Inspector. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
+
+## Tests
+
+`npm test` runs every site's unit tests with Node's built-in runner. `npm run test:e2e` runs the browser tests (needs `npm install` once for Playwright).
+
 ## Run locally
 
 Any static server works, for example `npx serve apps/home/public`. To run it the way Cloudflare will: `npx wrangler dev --config apps/home/wrangler.jsonc`.
