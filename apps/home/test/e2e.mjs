@@ -65,50 +65,6 @@ await check('loads with no console errors or CSP violations, dot field runs in a
   await context.close();
 });
 
-await check('particle portrait flies in, explodes on click, settles again', async () => {
-  const { page, context, errors } = await openPage();
-  await page.waitForSelector('#field[data-portrait-kind="mark"]', { timeout: 5000 });
-  const count = Number(await page.getAttribute('#field', 'data-particles'));
-  assert.ok(count > 300, `expected a few hundred particles, got ${count}`);
-  const unrest = () => page.$eval('#field', (c) => Number(c.dataset.unrest));
-  await page.waitForFunction(() => Number(document.getElementById('field').dataset.unrest) < 1, null, { timeout: 8000 });
-  await page.screenshot({ path: join(shots, 'portrait.png') });
-
-  await page.mouse.click(1150, 140);         // empty hero space, right side
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: join(shots, 'burst.png') });
-  await page.waitForFunction(() => Number(document.getElementById('field').dataset.unrest) > 20, null, { timeout: 3000 });
-  await page.mouse.move(10, 850);            // leave the hero, or the pointer keeps pushing particles around
-  await page.waitForFunction(() => Number(document.getElementById('field').dataset.unrest) < 1, null, { timeout: 8000 });
-
-  // Clicking the text must not explode anything (people select text to copy it).
-  await page.click('.lede');
-  await page.waitForTimeout(600);            // a few unrest reports
-  assert.ok(await unrest() < 1, 'a click on the intro paragraph left the portrait alone');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-await check('ASCII mode: button and palette both toggle it', async () => {
-  const { page, context, errors } = await openPage();
-  await page.waitForSelector('#ascii-toggle:not([hidden])');
-  await page.click('#ascii-toggle');
-  assert.equal(await page.getAttribute('#ascii-toggle', 'aria-pressed'), 'true');
-  assert.equal(await page.getAttribute('#field', 'data-mode'), 'ascii');
-  await page.mouse.move(1000, 250);
-  await page.mouse.move(1010, 260, { steps: 6 });
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: join(shots, 'ascii.png') });
-
-  await page.keyboard.press('Control+k');
-  await page.keyboard.type('ascii');
-  await page.keyboard.press('Enter');
-  assert.equal(await page.getAttribute('#ascii-toggle', 'aria-pressed'), 'false');
-  assert.equal(await page.getAttribute('#field', 'data-mode'), 'dots');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
 await check('metrics panel measures this page, INP appears after a click', async () => {
   const { page, context, errors } = await openPage();
   for (const m of ['TTFB', 'FCP', 'LCP', 'CLS']) {
@@ -205,8 +161,6 @@ await check('no layout shift even when the scripts arrive after first paint', as
 await check('reduced motion: field draws one still frame', async () => {
   const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
   await page.waitForSelector('#field[data-state="still"]', { timeout: 5000 });
-  await page.waitForSelector('#field[data-portrait-kind="mark"]', { timeout: 5000 });
-  await page.screenshot({ path: join(shots, 'still.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -230,7 +184,6 @@ await check('works with JavaScript off', async () => {
   assert.equal(await page.textContent('h1'), 'Ryan Wall');
   assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
   assert.ok(await page.$eval('#palette-open', (b) => b.hidden), 'palette button stays hidden without JS');
-  assert.ok(await page.$eval('#ascii-toggle', (b) => b.hidden), 'ASCII button stays hidden without JS');
   await context.close();
 });
 

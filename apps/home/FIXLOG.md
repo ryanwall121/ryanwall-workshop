@@ -9,18 +9,6 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Fix:** The hidden button keeps its space (`visibility: hidden` instead of `display: none`), so showing it moves nothing. A new e2e test delays the script on purpose and asserts there are no layout-shift entries at all. It reads raw entries because the panel rounds anything under 0.001 to "0", which is how the delayed run first looked like a pass.
 - **Lesson:** A test machine that's faster than your visitors hides a whole class of bugs. Make the slow path happen on purpose.
 
-### 2026-12-07: Explosion test never saw the explosion, then never saw it settle
-- **Symptom:** The e2e test clicked the hero and waited for the particles to be "unsettled". It timed out, but the screenshot taken 250 ms after the click clearly showed them flying.
-- **Cause 1:** The worker reported how settled the particles were once a second, alongside the fps. With stiff springs the whole explosion was over between two reports.
-- **Fix 1:** Softer springs (it also looks better: about two seconds of drift home instead of a snap) and a separate report every 200 ms.
-- **Cause 2:** The test clicked at the portrait and left the mouse there, so the pointer kept shoving particles and they could never settle. The code was right; the test was standing in the way.
-- **Fix 2:** The test moves the mouse out of the hero after the click, the way a person would.
-
-### 2026-12-07: The RW mark vanished into its own shading
-- **Symptom:** Screenshot of the settled portrait showed a speckled square with letters you had to squint to find.
-- **Cause:** The mark has a grey gradient behind the letters so the dithering has something to do. At 30% grey, Floyd–Steinberg turned it into enough dots to drown out the letters.
-- **Fix:** 14% grey. Still visibly dithered, letters readable at a glance.
-
 ### 2026-12-07: Design review fixes
 - The search box had `outline: none`, so keyboard users couldn't see focus land in it. It now has an inset accent ring; the e2e test checks the outline isn't `none`.
 - Cards lifted on `:hover`, which sticks after a tap on phones. The rule is now inside `@media (hover: hover)` (in the shared `styles.css`, so Page Inspector gets the fix too). The phone e2e test hovers a card and checks it didn't move.

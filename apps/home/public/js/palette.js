@@ -15,10 +15,8 @@ export function collectCommands(doc = document) {
     const tags = [...card.querySelectorAll('.tags li')].map((li) => li.textContent).join(' ');
     cmds.push({ group: 'Open', label: card.querySelector('h3').textContent.trim(), keywords: `tool ${tags} ${card.querySelector('p')?.textContent || ''}`, href: link.href });
   }
-  for (const el of doc.querySelectorAll('[data-palette-action]')) {
-    if (el.hidden && el.tagName === 'BUTTON') continue; // a feature that didn't start has no command
-    // Links navigate; buttons get clicked, so the palette runs the exact same code as the button.
-    cmds.push({ group: 'Do', label: el.dataset.paletteAction, keywords: el.dataset.keywords || '', href: el.getAttribute('href'), button: el.tagName === 'BUTTON' ? el : null });
+  for (const a of doc.querySelectorAll('[data-palette-action]')) {
+    cmds.push({ group: 'Do', label: a.dataset.paletteAction, keywords: a.dataset.keywords || '', href: a.href });
   }
   return cmds;
 }
@@ -67,9 +65,7 @@ export function startPalette(dialog, trigger) {
 
   function run(cmd) {
     dialog.close();
-    if (cmd.button) {
-      cmd.button.click();
-    } else if (cmd.href.startsWith('#')) {
+    if (cmd.href.startsWith('#')) {
       const target = document.querySelector(cmd.href);
       history.pushState(null, '', cmd.href);
       target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
