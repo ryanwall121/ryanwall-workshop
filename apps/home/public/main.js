@@ -20,6 +20,16 @@ const fps = document.querySelector('[data-fps]');
 const features = {
   field: () => startField(document.getElementById('field'), document.querySelector('.hero'), {
     onFps: (n) => { if (fps) fps.textContent = `${n} fps, drawn in a Web Worker`; },
+    onState: (state) => {
+      // Say what the dots actually do on this device, instead of promising something they won't do.
+      const hint = document.querySelector('.hero-hint');
+      if (hint) {
+        // Same length, one line, and visibility instead of display: swapping the text mustn't shift the layout.
+        hint.style.visibility = state === 'unsupported' || state === 'error' ? 'hidden' : '';
+        if (state === 'still') hint.textContent = 'Less motion is on, so the dots just light up under your pointer.';
+      }
+      if (fps && state === 'still') fps.textContent = 'The dot field is drawn in a Web Worker, holding still because your system asks for reduced motion.';
+    },
   }),
   metrics: () => startMetrics(document.getElementById('metrics')),
   polish: () => startPolish(),

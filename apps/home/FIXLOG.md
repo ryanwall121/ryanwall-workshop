@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-07: "Move your pointer over the dots" and the dots didn't move
+- **Symptom:** Ryan, on Windows Chrome: the hint invites you to move your pointer, but nothing happened.
+- **Cause (most likely, not confirmed on his PC):** Windows with "Animation effects" turned off makes Chrome report `prefers-reduced-motion: reduce`. In that mode the worker drew one still frame and then ignored the pointer completely, while the hint kept making a promise the page wasn't keeping. Every e2e test ran with motion on, except one that only checked the still frame existed.
+- **Fix:** With reduced motion the dots don't drift or get pushed, but the ones under the pointer still light up, drawn once per pointer move instead of on a loop. The hint changes to say so ("Less motion is on, so the dots just light up under your pointer."), kept to one line and swapped with `visibility` so it can't shift the layout. The under-the-hood panel says why the field is holding still.
+- **Test:** New e2e checks compare screenshots of the dot area before and after moving the pointer, with motion on and with reduced motion. The reduced-motion one fails on the old code and passes now.
+- **Lesson:** Test the setting your visitors actually have, not just the default. Reduced motion is common on Windows, where it's one switch in Settings.
+
 ### 2026-12-07: Polish that would have slowed the page it was polishing
 - **Not a bug that shipped,** but a trade-off worth writing down. The preview faded the intro paragraph in word by word. Chrome doesn't count an element as painted while it has `opacity: 0`, and that paragraph is the page's Largest Contentful Paint. The fade would have moved LCP from about 0.1 s to about 1 s, on a page whose own panel reports LCP.
 - **Fix:** Dropped the word fade. The name keeps its light sweep, which only moves a gradient across text that is visible the whole time. Scroll reveals skip anything already on screen at load, for the same reason and to avoid a flash.

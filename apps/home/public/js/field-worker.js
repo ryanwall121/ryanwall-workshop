@@ -1,7 +1,7 @@
 // Draws the hero dot field on an OffscreenCanvas, inside a Web Worker.
 // The main thread only forwards pointer positions, so the animation can't slow down
 // scrolling, clicks or typing, and the page's INP stays clean while it runs.
-import { gridPoints, displace, approach } from './field-math.js';
+import { gridPoints, displace, approach, DEFAULTS } from './field-math.js';
 
 let ctx, canvas, w = 0, h = 0, dpr = 1;
 let pts = new Float32Array(0);
@@ -27,7 +27,7 @@ function resize(width, height, ratio) {
   pts = gridPoints(w, h, SPACING);
 }
 
-function draw(t) {
+function draw(t, opts = DEFAULTS) {
   ctx.clearRect(0, 0, w, h);
   // Cool dots go in one path and one fill call; only the few hot ones are drawn one by one.
   ctx.fillStyle = colors.dot;
@@ -35,7 +35,7 @@ function draw(t) {
   ctx.beginPath();
   const hot = [];
   for (let i = 0; i < pts.length; i += 2) {
-    displace(pts[i], pts[i + 1], t, pointer, tmp);
+    displace(pts[i], pts[i + 1], t, pointer, tmp, opts);
     if (tmp[2] > 0.02) { hot.push(tmp[0], tmp[1], tmp[2]); continue; }
     ctx.moveTo(tmp[0] + 1.3, tmp[1]);
     ctx.arc(tmp[0], tmp[1], 1.3, 0, Math.PI * 2);
@@ -51,6 +51,9 @@ function draw(t) {
   }
   ctx.globalAlpha = 1;
 }
+
+const NO_PUSH = { ...DEFAULTS, drift: 0, push: 0 };
+function drawStill() { draw(0, NO_PUSH); }
 
 function tick(now) {
   if (!running) return;
@@ -85,18 +88,27 @@ self.onmessage = ({ data }) => {
       colors = data.colors;
       still = data.still;
       resize(data.width, data.height, data.dpr);
-      draw(0);                       // one frame right away, so there's never an empty hero
+      still ? drawStill() : draw(0); // one frame right away, so there's never an empty hero
       self.postMessage({ type: 'ready' });
       start();
       break;
-    case 'resize': resize(data.width, data.height, data.dpr); draw(performance.now()); break;
-    case 'colors': colors = data.colors; if (!running) draw(performance.now()); break;
-    case 'pointer': target = data.x == null ? null : { x: data.x, y: data.y }; break;
+    case 'resize': resize(data.width, data.height, data.dpr); still ? drawStill() : draw(performance.now()); break;
+    case 'colors': colors = data.colors; if (!running) (still ? drawStill() : draw(performance.now())); break;
+    case 'pointer':
+      target = data.x == null ? null : { x: data.x, y: data.y };
+      // Reduced motion: no drift and no push, but the dots under the pointer still light up,
+      // drawn once per pointer move instead of on a loop. (See FIXLOG: on a Windows PC with
+      // animations turned off, the dots used to ignore the pointer completely.)
+      if (still && ctx) {
+        if (target) { pointer.x = target.x; pointer.y = target.y; pointer.strength = 1; } else pointer.strength = 0;
+        drawStill();
+      }
+      break;
     case 'play': start(); break;
     case 'pause': running = false; break;
     case 'still':
       still = data.still;
-      if (still) { running = false; pointer.strength = 0; draw(0); } else start();
+      if (still) { running = false; pointer.strength = 0; drawStill(); } else start();
       break;
   }
 };

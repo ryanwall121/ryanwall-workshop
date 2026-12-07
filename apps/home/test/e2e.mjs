@@ -184,6 +184,40 @@ await check('polish: below-the-fold blocks rise in, on-screen ones never hide, n
   await context.close();
 });
 
+// The dots must answer the pointer. Compared with screenshots of the canvas area, with the
+// polish glow switched off so only the dot field can make the difference.
+async function dotsReact(page) {
+  await page.evaluate(() => { document.documentElement.classList.remove('up-glow'); document.querySelector('.hero-glow')?.remove(); });
+  const clip = { x: 820, y: 140, width: 280, height: 260 };
+  await page.mouse.move(10, 790);
+  await page.waitForTimeout(400);
+  const before = await page.screenshot({ clip });
+  await page.mouse.move(960, 270, { steps: 8 });
+  await page.waitForTimeout(600);
+  return !before.equals(await page.screenshot({ clip }));
+}
+
+await check('dots react to the pointer', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForSelector('#field[data-state="running"]');
+  assert.ok(await dotsReact(page));
+  assert.match(await page.textContent('.hero-hint'), /Move your pointer over the dots/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('with reduced motion the dots still light up under the pointer, and the hint says so', async () => {
+  // Windows with "Animation effects" off reports reduced motion. Before this fix the dots ignored the pointer
+  // there while the hint still invited people to move it.
+  const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
+  await page.waitForSelector('#field[data-state="still"]');
+  assert.ok(await dotsReact(page));
+  assert.match(await page.textContent('.hero-hint'), /Less motion is on/);
+  assert.match(await page.textContent('[data-fps]'), /reduced motion/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 await check('reduced motion: field draws one still frame', async () => {
   const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
   await page.waitForSelector('#field[data-state="still"]', { timeout: 5000 });
