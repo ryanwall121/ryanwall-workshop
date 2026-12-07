@@ -6,11 +6,17 @@
 kbd { font: 600 .78em/1 var(--mono); padding: .2em .4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); color: var(--text); }
 code { font: .92em var(--mono); }
 
+/* Status colors for the vitals panel. "Poor" is a crimson, well away from the rust accent,
+   so a bad score never looks like a link or a highlight. */
+:root { --status-poor: #c2185b; }
+
 /* Header: nav + palette button */
 .header-nav { display: flex; align-items: center; gap: 1.25rem; }
 .kbd-btn { display: inline-flex; gap: .2rem; align-items: center; padding: .3rem .4rem; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
 .kbd-btn:hover { border-color: var(--accent); }
-.kbd-btn[hidden] { display: none; }
+/* Hidden until JS starts the palette, but it keeps its space: if it popped in, the nav links
+   would slide left after first paint, which is a layout shift (see FIXLOG). */
+.kbd-btn[hidden] { display: inline-flex; visibility: hidden; }
 @media (max-width: 34rem) { .kbd-btn { display: none; } .header-nav .nav li:nth-child(2) { display: none; } }
 
 /* Hero with the dot field behind it */
@@ -21,7 +27,7 @@ code { font: .92em var(--mono); }
   mask-image: radial-gradient(ellipse 70% 90% at 75% 50%, #000 30%, transparent 85%);
 }
 @media (max-width: 40rem) { .field { mask-image: linear-gradient(#0000, #0003 40%, #0006); } }
-.hero-hint { font-size: .9rem; margin: 0; }
+.hero-hint { font-size: .9rem; margin: 0; max-width: 40rem; }
 @media (hover: none) { .hero-hint { display: none; } }
 .hero-inner h1 { max-width: 12ch; }
 
@@ -51,24 +57,28 @@ section[tabindex="-1"]:focus { outline: none; }
 .m-rating { font: 500 .72rem/1 var(--mono); padding: .3rem .45rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .m-rating[data-rating="good"] { color: #1d7a43; border-color: currentColor; }
 .m-rating[data-rating="needs-improvement"] { color: #9a6500; border-color: currentColor; }
-.m-rating[data-rating="poor"] { color: #b3261e; border-color: currentColor; }
+.m-rating[data-rating="poor"] { color: var(--status-poor); border-color: currentColor; }
 @media (prefers-color-scheme: dark) {
   .m-rating[data-rating="good"] { color: #5fd08f; }
   .m-rating[data-rating="needs-improvement"] { color: #f2b84b; }
-  .m-rating[data-rating="poor"] { color: #ff8a80; }
+  :root { --status-poor: #ff7096; }
 }
 /* Three equal bands: good | needs work | poor. vitals.js position() maps values onto it. */
 .m-track {
   grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px;
-  background: linear-gradient(90deg, #1d7a4355 0 33.33%, #9a650055 0 66.66%, #b3261e55 0);
+  background: linear-gradient(90deg, #1d7a4355 0 33.33%, #9a650055 0 66.66%, #c2185b55 0);
 }
 .m-marker {
-  position: absolute; top: 50%; left: calc(var(--pos, 0) * 100%); width: 12px; height: 12px; margin: -6px 0 0 -6px;
-  border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface);
-  transition: left .5s cubic-bezier(.2, .8, .2, 1);
+  /* The marker is a full-width layer slid along with transform (cheap, no layout), and the
+     dot is its ::before at the left edge. translateX(%) is relative to the element's own width,
+     which is the track's width, so --pos maps straight onto the track. */
+  position: absolute; inset: 0; transform: translateX(calc(var(--pos, 0) * 100%));
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.metrics li[data-state="waiting"] .m-marker, .metrics li[data-state="unsupported"] .m-marker { opacity: 0; }
-.metrics li[data-state="unsupported"] { opacity: .6; }
+.m-marker::before {
+  content: ""; position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface);
+}
 @media (prefers-reduced-motion: reduce) { .m-marker { transition: none; } }
 
 .how dl { margin: 0; }
@@ -79,7 +89,8 @@ section[tabindex="-1"]:focus { outline: none; }
 /* Command palette */
 .palette { width: min(100% - 2rem, 36rem); margin: 12vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 24px 60px #0004; }
 .palette::backdrop { background: #0006; backdrop-filter: blur(2px); }
-.palette input { width: 100%; font: inherit; font-size: 1.1rem; padding: 1rem 1.1rem; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; outline: none; }
+.palette input { width: 100%; font: inherit; font-size: 1.1rem; padding: 1rem 1.1rem; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; border-radius: var(--radius) var(--radius) 0 0; }
+.palette input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .palette [role="listbox"] { list-style: none; margin: 0; padding: .4rem; max-height: min(50vh, 22rem); overflow-y: auto; }
 .palette [role="option"] { display: flex; gap: .75rem; align-items: baseline; padding: .6rem .7rem; border-radius: 8px; cursor: pointer; }
 .palette [role="option"][aria-selected="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
