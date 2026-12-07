@@ -40,7 +40,8 @@ async function siteNames(site) {
   // Home screens cut labels off around 12 characters.
   const SHORT = { home: 'Workshop', realestate: 'Real Estate' };
   const short = SHORT[site] ?? title.split('|')[0].trim();
-  return { name: title.replace(/&amp;/g, '&'), short: short.replace(/&amp;/g, '&') };
+  const name = site === 'home' ? 'Ryan Wall Workshop' : title;
+  return { name: name.replace(/&amp;/g, '&'), short: short.replace(/&amp;/g, '&') };
 }
 
 export function manifest({ name, short }) {
