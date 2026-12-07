@@ -2,9 +2,10 @@
 // forwards pointer positions, size changes and visibility. All drawing happens in
 // field-worker.js. Purely decorative, so any failure just leaves the canvas blank.
 
-export function startField(canvas, host, { onFps } = {}) {
+export function startField(canvas, host, { onFps, onState } = {}) {
   if (!canvas || !('transferControlToOffscreen' in canvas) || typeof Worker === 'undefined') {
     canvas?.setAttribute('data-state', 'unsupported');
+    onState?.('unsupported');
     return null;
   }
 
@@ -13,6 +14,7 @@ export function startField(canvas, host, { onFps } = {}) {
     worker = new Worker(new URL('./field-worker.js', import.meta.url), { type: 'module' });
   } catch {
     canvas.setAttribute('data-state', 'unsupported');
+    onState?.('unsupported');
     return null;
   }
 
@@ -31,11 +33,12 @@ export function startField(canvas, host, { onFps } = {}) {
     dpr: Math.min(2, devicePixelRatio || 1), colors: readColors(), still: motion.matches,
   }, [offscreen]);
 
+  const setState = (state) => { canvas.setAttribute('data-state', state); onState?.(state); };
   worker.onmessage = ({ data }) => {
-    if (data.type === 'ready') canvas.setAttribute('data-state', motion.matches ? 'still' : 'running');
+    if (data.type === 'ready') setState(motion.matches ? 'still' : 'running');
     if (data.type === 'fps') onFps?.(data.fps);
   };
-  worker.onerror = () => canvas.setAttribute('data-state', 'error');
+  worker.onerror = () => setState('error');
 
   // Pointer: coordinates relative to the canvas. Sent at most once per frame.
   let pending = null, queued = false;
@@ -61,7 +64,7 @@ export function startField(canvas, host, { onFps } = {}) {
 
   motion.addEventListener('change', () => {
     worker.postMessage({ type: 'still', still: motion.matches });
-    canvas.setAttribute('data-state', motion.matches ? 'still' : 'running');
+    setState(motion.matches ? 'still' : 'running');
   });
   scheme.addEventListener('change', () => worker.postMessage({ type: 'colors', colors: readColors() }));
 
