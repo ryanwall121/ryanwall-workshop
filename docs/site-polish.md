@@ -1,0 +1,59 @@
+# Site polish: what every page has, and why
+
+The small things visitors and search engines notice. `npm test` checks all of them on every page
+of every site (`test/site-polish.test.js`), so a new page that forgets one fails the build.
+
+| Item | What it does | Where |
+|---|---|---|
+| Favicon set | The RW icon in browser tabs, bookmarks, Google results and phone home screens | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-*.png` from `npm run icons` |
+| Web manifest | Name, colors and icons used when someone adds the site to a phone home screen | `site.webmanifest` |
+| theme-color | Tints the browser bar on phones to match the page, light and dark | `<meta name="theme-color">` |
+| Title and description | What shows in Google results. Titles under 60 characters, descriptions 50 to 160 | `<title>`, `<meta name="description">` |
+| Canonical URL | Tells Google which URL is the real one for the page, and must match the sitemap | `<link rel="canonical">`, `sitemap.xml` |
+| Share card | The preview image and text in Slack, LinkedIn, X, iMessage | `og:*` and `twitter:card` tags, `og.png` (1200x630) from `npm run share-images` |
+| Structured data | JSON-LD that tells Google what the page is (a tool, a site, its author) | `<script type="application/ld+json">` |
+| 404 page | A real "not found" page that search engines are told to skip | `404.html` with `noindex` |
+| Security headers | Tell browsers what the page may load and do | `_headers` |
+
+## The favicon
+
+The two-tone RW mark (Ryan picked it on 2026-12-07; the options are in `scripts/icons/icon.mjs`).
+Change the design in `scripts/icons/style.mjs`, then run `npm run icons && npm run share-images`.
+The SVG switches to lighter colors when the browser is in dark mode. The letters are outlines of
+Inter ExtraBold, so every device draws the same shapes.
+
+Every site serves its own copy because each subdomain is its own site to a browser and to Google:
+browsers ask each host for `/favicon.ico`, and Google picks the icon for search results from each
+host's home page.
+
+## Still open
+
+- **HSTS** (`Strict-Transport-Security`): tells browsers to only ever use HTTPS. Worth adding once
+  "Always Use HTTPS" is on in Cloudflare. Hard to undo for the length of its max-age, so start short.
+- **Real estate tool pages** have no link back to the hub or the main site. They're synced from the
+  wealthbuilders-tools repo, so the link belongs there, or the sync script can inject one.
+- **security.txt** needs a contact address for security reports. Skipped until there is one.
+- **Person structured data** on the home page has only the name and URL. `sameAs` links (GitHub,
+  LinkedIn) and a job title can go in once Ryan's bio and links are final.
+
+## Fix log
+
+### 2026-12-07: The favicon's letters depended on the visitor's fonts
+- **Problem:** `favicon.svg` drew "RW" with `<text>` in `system-ui`, so Windows, Mac and Android each drew
+  different letters, and rasterizing it for `.ico` and PNGs would have baked in whatever font the build machine had.
+- **Fix:** Traced the two letters from Inter ExtraBold into SVG paths once (`scripts/icons/mark.mjs`).
+- **Guard:** The test fails if any `favicon.svg` contains `<text>`.
+
+### 2026-12-07: Subdomains had no /favicon.ico
+- **Problem:** seotools and realestate linked to the home page's SVG favicon. Browsers and crawlers still ask
+  each host for `/favicon.ico`, which returned the 404 page, and Safari and older browsers don't use SVG favicons.
+- **Fix:** Each site now has the full set, with relative links.
+
+### 2026-12-07: new-site.mjs would have corrupted the template's images
+- **Found by:** Reading the script before adding PNGs to `apps/_template`. It read every file as text to fill in
+  `__SLUG__`, then wrote it back, which mangles binary files.
+- **Fix:** It only fills in text files now (`TEXT` pattern). The test checks the pattern skips `.png` and `.ico`.
+
+### 2026-12-07: Manifest name too long for a phone home screen
+- **Found by:** The new test. "Real Estate Tools" is 17 characters; home screens cut labels off around 12.
+- **Fix:** `short_name` overrides in `make-icons.mjs` ("Real Estate", "Workshop").

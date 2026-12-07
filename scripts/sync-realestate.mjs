@@ -7,6 +7,7 @@ import { cp, rm, readdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addHead } from './realestate-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = process.argv[2] && resolve(process.argv[2]);
@@ -57,7 +58,9 @@ for (const tool of TOOLS) {
   await walk(to, async (file) => {
     if (!/\.(html|js)$/.test(file)) return;
     const before = await readFile(file, 'utf8');
-    const after = rewriteLinks(before);
+    let after = rewriteLinks(before);
+    // Each tool's own page gets the workshop's search, share and icon tags.
+    if (file === join(to, 'index.html')) after = addHead(after, tool);
     if (after !== before) { await writeFile(file, after); changed++; }
   });
 }
