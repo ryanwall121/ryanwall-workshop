@@ -10,7 +10,7 @@ export function collectCommands(doc = document) {
   for (const a of doc.querySelectorAll('[data-palette-section]')) {
     cmds.push({ group: 'Go to', label: a.dataset.paletteSection, keywords: a.dataset.keywords || '', href: a.getAttribute('href') });
   }
-  for (const card of doc.querySelectorAll('#project-grid > .card')) {
+  for (const card of doc.querySelectorAll('#project-grid > .card, #re-grid > .card')) {
     const link = card.querySelector('.card-link');
     const tags = [...card.querySelectorAll('.tags li')].map((li) => li.textContent).join(' ');
     cmds.push({ group: 'Open', label: card.querySelector('h3').textContent.trim(), keywords: `tool ${tags} ${card.querySelector('p')?.textContent || ''}`, href: link.href });

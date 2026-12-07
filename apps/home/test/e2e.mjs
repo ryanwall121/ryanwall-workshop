@@ -95,6 +95,12 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   await page.keyboard.press('Escape');
   assert.equal(await page.$eval('#palette', (d) => d.open), false);
 
+  // The real estate card is in the palette too.
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('real');
+  assert.equal(await first.locator('.cmd-label').textContent(), 'Real Estate Tools');
+  await page.keyboard.press('Escape');
+
   // Focus goes back where it was: the button if you clicked it, a link if you were on one.
   await page.click('#palette-open');
   await page.keyboard.press('Escape');
@@ -153,7 +159,7 @@ await check('JSON-LD parses and lists every tool card', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'));
   const list = data['@graph'].find((n) => n['@type'] === 'ItemList');
-  const cards = await page.$$eval('#project-grid .card-link', (as) => as.map((a) => a.href));
+  const cards = await page.$$eval('#project-grid .card-link, #re-grid .card-link', (as) => as.map((a) => a.href));
   assert.deepEqual(list.itemListElement.map((i) => i.item.url), cards);
   await context.close();
 });

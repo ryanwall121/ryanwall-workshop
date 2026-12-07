@@ -64,6 +64,19 @@
               "isAccessibleForFree": true,
               "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
             }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@type": "WebApplication",
+              "name": "Real Estate Tools",
+              "url": "https://realestate.ryanwallworkshop.com/",
+              "applicationCategory": "FinanceApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
           }
         ]
       }
@@ -147,13 +160,22 @@
     <section id="real-estate" class="wrap section" aria-labelledby="re-title" tabindex="-1">
       <div class="section-head">
         <h2 id="re-title">Real estate tools</h2>
-        <p class="muted">Calculators and maps for real estate investors, all in one place.</p>
+        <p class="muted">Maps and calculators for real estate investors, on their own subdomain.</p>
       </div>
-      <!-- One card linking to the real estate subdomain (name TBD), same markup as the Tools grid.
-           Add it to the JSON-LD ItemList too. -->
-      <ul class="grid" id="re-grid"></ul>
-      <p class="empty" data-empty-for="re-grid">Moving in soon. They are packing.</p>
-    </section>
+      <ul class="grid" id="re-grid">
+        <li class="card card-feature">
+          <a class="card-link" href="https://realestate.ryanwallworkshop.com/">
+            <p class="card-kicker">Buy and hold</p>
+            <h3>Real Estate Tools</h3>
+            <p>A US market map, a rental deal analyzer and a set of planning calculators for buy-and-hold investors. Size up a market, run the numbers on a deal, then plan the path to financial freedom.</p>
+          </a>
+          <ul class="tags" aria-label="Built with">
+            <li>SVG map</li><li>Open data</li><li>Calculators</li>
+          </ul>
+          <p class="card-meta"><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/realestate">Source</a></p>
+        </li>
+      </ul>
+          </section>
 
     <section id="under-the-hood" class="wrap section" aria-labelledby="hood-title" tabindex="-1">
       <div class="section-head">
