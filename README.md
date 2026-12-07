@@ -35,6 +35,12 @@ node scripts/new-site.mjs snowball "Debt Snowball" "Plan which debt to pay off f
 
 That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-snowball`), page title, canonical URL, sitemap and structured data. Build the project in `apps/snowball/public/`, then follow "Each new sample site" in [docs/cloudflare-setup.md](docs/cloudflare-setup.md) and add a card to the Tools grid in `apps/home/public/index.html` (plus a matching entry in its JSON-LD `ItemList`; the e2e test checks they match). The Ctrl+K search picks up new cards on its own.
 
+## Sites
+
+| Site | What it is |
+|---|---|
+| [apps/seotools](apps/seotools/) | SEO Tools hub, starting with Page Inspector at `/page-inspector/`. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
+
 ## Run locally
 
 Any static server works, for example `npx serve apps/home/public`. To run it the way Cloudflare will: `npx wrangler dev --config apps/home/wrangler.jsonc`.
@@ -45,6 +51,7 @@ Any static server works, for example `npx serve apps/home/public`. To run it the
 npm install            # once, for Playwright
 npm test               # unit tests for every site (node:test, no dependencies)
 npm run test:e2e:home  # home page in a real browser, with the production CSP applied
+npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at a fixture page
 ```
 
 Screenshots from the e2e run go to `test-results/` (git-ignored).

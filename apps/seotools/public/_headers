@@ -1,0 +1,21 @@
+# Cloudflare static asset headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+# Short cache on CSS/JS since file names are not hashed; bump if you add hashing later
+/*.css
+  Cache-Control: public, max-age=3600
+/*.js
+  Cache-Control: public, max-age=3600
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/og.png
+  Cache-Control: public, max-age=604800
+
+# Pages never load anything from the sites they inspect: scripts and data come from this
+# origin only, and the shared stylesheet from the home page. Applies to the hub and every tool.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://ryanwallworkshop.com 'unsafe-inline'; img-src 'self' https://ryanwallworkshop.com data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'

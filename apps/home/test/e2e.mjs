@@ -15,7 +15,7 @@ const shots = join(here, '..', '..', '..', 'test-results', 'home');
 await mkdir(shots, { recursive: true });
 
 const headers = await readFile(join(pub, '_headers'), 'utf8');
-const csp = headers.match(/^\/\n\s+Content-Security-Policy: (.+)$/m)?.[1];
+const csp = headers.match(/^\/\r?\n\s+Content-Security-Policy: (.+)$/m)?.[1];
 assert.ok(csp, '_headers should set a CSP for /');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -150,7 +150,7 @@ await check('dark mode and a phone-sized screen', async () => {
 await check('works with JavaScript off', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   assert.equal(await page.textContent('h1'), 'Ryan Wall');
-  assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://inspect.ryanwallworkshop.com/');
+  assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
   assert.ok(await page.$eval('#palette-open', (b) => b.hidden), 'palette button stays hidden without JS');
   await context.close();
 });

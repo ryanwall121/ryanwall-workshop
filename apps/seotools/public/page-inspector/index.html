@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Inspector | Ryan Wall Workshop</title>
+  <meta name="description" content="Paste any URL and see what search engines see: redirects, headings, structured data, snippet preview and the problems worth fixing.">
+  <link rel="canonical" href="https://seotools.ryanwallworkshop.com/page-inspector/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Page Inspector">
+  <meta property="og:description" content="Paste any URL and see what search engines see: redirects, headings, structured data, snippet preview and the problems worth fixing.">
+  <meta property="og:url" content="https://seotools.ryanwallworkshop.com/page-inspector/">
+  <link rel="icon" href="https://ryanwallworkshop.com/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <link rel="stylesheet" href="/app.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Page Inspector",
+    "url": "https://seotools.ryanwallworkshop.com/page-inspector/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "author": { "@id": "https://ryanwallworkshop.com/#ryan", "@type": "Person", "name": "Ryan Wall", "url": "https://ryanwallworkshop.com/" }
+  }
+  </script>
+  <script src="/page-inspector/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="https://ryanwallworkshop.com/">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="/">SEO Tools</a></li>
+          <li><a href="https://ryanwallworkshop.com/#projects">All projects</a></li>
+          <li><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/seotools">Source</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap section-tight">
+    <h1>Page Inspector</h1>
+    <p class="lede">Paste any URL and see what search engines see: redirects, headings, structured data, snippet preview and the problems worth fixing.</p>
+    <form id="inspect-form" class="inspect-form" role="search" autocomplete="off">
+      <label for="url" class="visually-hidden">Page URL</label>
+      <input id="url" name="url" type="text" inputmode="url" spellcheck="false" placeholder="example.com/services/roof-repair" required>
+      <button type="submit">Inspect</button>
+    </form>
+    <p class="hint muted">Press <kbd>/</kbd> to jump here. Results stay in this browser; nothing is stored on a server.</p>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="recent" class="recent" hidden aria-labelledby="recent-title">
+      <h2 id="recent-title" class="small-head">Recent</h2>
+      <ul id="recent-list"></ul>
+      <button type="button" id="clear-history" class="link-button">Clear history</button>
+    </section>
+
+    <div id="results" hidden></div>
+    <noscript><p>This tool runs in your browser and needs JavaScript.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Built by <a href="https://ryanwallworkshop.com/">Ryan Wall</a></p>
+      <p><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/seotools">View the source</a></p>
+    </div>
+  </footer>
+</body>
+</html>
