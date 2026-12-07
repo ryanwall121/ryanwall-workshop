@@ -1,0 +1,558 @@
+{
+ "AL": {
+  "name": "Alabama",
+  "grade": "Leans landlord",
+  "score": 9,
+  "trend": "Loosening",
+  "blurb": "State law blocks local rent control and has no just-cause rule. Deposits are capped at one month's rent, and tenants get 7 business days to pay before filing.",
+  "watch": [
+   "HB 182 (2024): sworn-affidavit removal of squatters; renting property you have no right to lease is a crime. Effective June 1, 2024."
+  ]
+ },
+ "AK": {
+  "name": "Alaska",
+  "grade": "Leans landlord",
+  "score": 9,
+  "trend": "Stable",
+  "blurb": "No rent control and no just-cause rule, though state law does not forbid cities from trying. Deposits are capped at two months' rent.",
+  "watch": [
+   "No major statewide landlord-tenant changes found in 2024-2026 sources reviewed."
+  ]
+ },
+ "AZ": {
+  "name": "Arizona",
+  "grade": "Landlord-friendly",
+  "score": 11,
+  "trend": "Stable",
+  "blurb": "One of the more landlord-friendly legal climates: rent control is preempted, there is no just-cause rule, and the pay-or-quit notice is 5 days.",
+  "watch": [
+   "SB 1131 (2023): ended city sales tax on residential rent. Effective January 1, 2025.",
+   "2026 session passed no major landlord-tenant changes, per the Arizona Multihousing Association."
+  ]
+ },
+ "AR": {
+  "name": "Arkansas",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Loosening",
+  "blurb": "Long ranked among the most landlord-friendly states: short notices, no rent control, and few tenant-side rules. Recent laws widened state control over local rental rules.",
+  "watch": [
+   "Act 459 of 2025 (SB 91): bars local regulation of rent, application fees and deposits.",
+   "Act 238 of 2025 (HB 1049): creates an unlawful squatting offense."
+  ]
+ },
+ "CA": {
+  "name": "California",
+  "grade": "Tenant-leaning",
+  "score": 2,
+  "trend": "Tightening",
+  "blurb": "Statewide rent cap, statewide just cause, and a one-month deposit cap make this the toughest big state for landlords. Many cities add their own rent control on top.",
+  "watch": [
+   "AB 12 (2023): deposits capped at one month's rent. Effective July 1, 2024.",
+   "SB 567 (2023): tightened no-fault just-cause rules and added penalties. Effective April 1, 2024.",
+   "AB 628 (2025): landlords must provide a working stove and refrigerator. Effective January 1, 2026."
+  ]
+ },
+ "CO": {
+  "name": "Colorado",
+  "grade": "Mixed",
+  "score": 7,
+  "trend": "Tightening",
+  "blurb": "Rent control is still banned statewide, but since 2024 landlords need cause to end most tenancies, and the legislature adds tenant rules nearly every session.",
+  "watch": [
+   "HB25-1168 (2025): a victim-survivor who gives notice and documentation may change the locks; landlord cannot block it, charge for it, or retaliate. Early lease exit limits liability to at most one month's rent. Signed May 22, 2025.",
+   "HB24-1098 (2024): cause required to end most tenancies after the first 12 months. Effective April 19, 2024.",
+   "SB23-184 (2023): deposit capped at two months' rent; limits on income requirements.",
+   "HB25-1090 (2025): all-in rent advertising; HB25-1249: deposit deduction rules. Both effective January 1, 2026.",
+   "HB26-1196 (2026): tenant screening transparency and PII protection in evictions. Effective January 1, 2027."
+  ]
+ },
+ "CT": {
+  "name": "Connecticut",
+  "grade": "Mixed",
+  "score": 7,
+  "trend": "Tightening",
+  "blurb": "No true rent control, but fair rent commissions can roll back increases, and protected tenants (62+ or disabled) can only be evicted for cause. Expanded just-cause bills have failed three years running.",
+  "watch": [
+   "Nov. Special Session P.A. 25-1: bans revenue-management software using nonpublic competitor data. Effective January 1, 2026.",
+   "P.A. 24-143: 45-day notice for rent increases. Effective October 1, 2024.",
+   "SB 257 (2026): statewide expanded just cause failed again; expect it back."
+  ]
+ },
+ "DE": {
+  "name": "Delaware",
+  "grade": "Mixed",
+  "score": 7,
+  "trend": "Tightening",
+  "blurb": "No rent control or just-cause rule, but deposits are capped at one month's rent on year-long leases and the nonpayment notice just got longer.",
+  "watch": [
+   "SB 116 (2026): nonpayment notice rises to 7 days; adds tenant redemption rights. Effective September 1, 2026.",
+   "HB 311 (2026): landlords must give a state rights-and-responsibilities guide at lease signing and renewal."
+  ]
+ },
+ "DC": {
+  "name": "District of Columbia",
+  "grade": "Tenant-leaning",
+  "score": 0,
+  "trend": "Mixed",
+  "blurb": "The most tenant-protective jurisdiction on this list: rent stabilization, just cause, 30 days' notice before filing, and tenant purchase rights. The 2025 RENTAL Act trimmed some of that.",
+  "watch": [
+   "RENTAL Act of 2025 (D.C. Law 26-80): changed eviction process; exempts newer buildings from TOPA. Effective December 31, 2025.",
+   "Extreme Heat Eviction Protection (D.C. Law 26-108): no evictions when forecast is above 95F. Effective April 16, 2026."
+  ]
+ },
+ "FL": {
+  "name": "Florida",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Loosening",
+  "blurb": "Very landlord-friendly on paper: 3-day notice, no deposit cap, and a 2023 law that wiped out local tenant ordinances. Watch insurance and HOA costs more than statutes here.",
+  "watch": [
+   "HB 1417 (2023): preempts local landlord-tenant regulation. Effective July 1, 2023.",
+   "HB 1293 (2026): fraudulent entry into a dwelling becomes a third-degree felony. Effective October 1, 2026.",
+   "SB 948 (2025): flood history disclosure for leases of a year or more. Effective October 1, 2025."
+  ]
+ },
+ "GA": {
+  "name": "Georgia",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Mixed",
+  "blurb": "Still landlord-friendly, but the 2024 Safe at Home Act added a habitability duty, a 3-business-day notice before filing, and a two-month deposit cap.",
+  "watch": [
+   "HB 404 Safe at Home Act (2024): habitability standard, deposit cap, 3-business-day notice. Effective July 1, 2024.",
+   "HB 399 (2025): out-of-state owners need a Georgia-licensed broker to deal with tenants of single-family homes and duplexes. Effective July 1, 2025.",
+   "SB 406 (2026): courts may make some eviction records nonpublic. Effective January 1, 2027."
+  ]
+ },
+ "HI": {
+  "name": "Hawaii",
+  "grade": "Mixed",
+  "score": 7,
+  "trend": "Tightening",
+  "blurb": "No rent control, but a one-month deposit cap and a new pre-eviction mediation pilot slow nonpayment cases down.",
+  "watch": [
+   "Act 278 (2025): 10-day notice and tenant right to request mediation before a nonpayment eviction. Pilot runs February 5, 2026 to February 4, 2028."
+  ]
+ },
+ "ID": {
+  "name": "Idaho",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Loosening",
+  "blurb": "Short notices, no deposit cap, and a 2024 law stopping cities from regulating rent, fees, deposits or voucher acceptance.",
+  "watch": [
+   "H 545 (2024): bars local rules on rent, fees, deposits and voucher mandates. Effective July 1, 2024.",
+   "S 1327 (2024): dismissed eviction records shielded."
+  ]
+ },
+ "IL": {
+  "name": "Illinois",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Tightening",
+  "blurb": "State law scores landlord-friendly, but Chicago and Cook County have their own tenant ordinances that change the picture. Repeal of the rent control ban keeps coming up.",
+  "watch": [
+   "HB 3564 (P.A. 104-0479): junk-fee ban and $50 cap on most application fees. Effective July 1, 2026.",
+   "Landlord Retaliation Act (P.A. 103-831). Effective January 1, 2025.",
+   "Ongoing push to repeal the Rent Control Preemption Act (per NAA, 2025)."
+  ]
+ },
+ "IN": {
+  "name": "Indiana",
+  "grade": "Landlord-friendly",
+  "score": 11,
+  "trend": "Loosening",
+  "blurb": "Landlord-friendly, with state law steadily limiting what cities can do to rentals.",
+  "watch": [
+   "HEA 1210 (2026): cities and towns cannot restrict private rentals. Effective July 1, 2026.",
+   "SEA 157 (2025): faster squatter removal; SEA 142 (2025): sealing of paid eviction judgments. Effective July 1, 2025."
+  ]
+ },
+ "IA": {
+  "name": "Iowa",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Classic landlord-friendly Midwest rules: 3-day notice, two-month deposit cap, no rent control.",
+  "watch": [
+   "No major statewide landlord-tenant changes found in 2025-2026 sources reviewed."
+  ]
+ },
+ "KS": {
+  "name": "Kansas",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Stable",
+  "blurb": "Fast notices and no rent control, offset by a fairly tight deposit cap.",
+  "watch": [
+   "Sub. for HB 2357 (2026): eviction record expungement; courts must consider mediation. Effective July 1, 2026."
+  ]
+ },
+ "KY": {
+  "name": "Kentucky",
+  "grade": "Landlord-friendly",
+  "score": 11,
+  "trend": "Loosening",
+  "blurb": "Landlord-friendly; note the 7-day notice comes from the uniform act that applies only where a city or county adopted it.",
+  "watch": [
+   "2024 Ky. Acts ch. 3: bans local landlord-tenant ordinances that conflict with state law. Effective March 6, 2024.",
+   "2025 Ky. Acts ch. 63: police may remove non-tenant occupants. Effective June 27, 2025."
+  ]
+ },
+ "LA": {
+  "name": "Louisiana",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "One of the fastest eviction processes: the notice is to vacate, not to pay, and there is no deposit cap.",
+  "watch": [
+   "Act 63 of 2026 (HB 292): adjusts deposit itemization timing. Effective August 1, 2026."
+  ]
+ },
+ "ME": {
+  "name": "Maine",
+  "grade": "Leans landlord",
+  "score": 9,
+  "trend": "Tightening",
+  "blurb": "Scores as leaning landlord on state law, but Portland has local rent control and recent laws limit move-in costs and fees.",
+  "watch": [
+   "LD 1490 (2023): only first month, deposit and recurring fees allowed at signing; application fees limited to actual cost. Effective January 1, 2025.",
+   "LD 701 (2023): 75-day notice for rent increases of 10% or more."
+  ]
+ },
+ "MD": {
+  "name": "Maryland",
+  "grade": "Mixed",
+  "score": 7,
+  "trend": "Tightening",
+  "blurb": "The state keeps adding tenant rules, and the two big DC-suburb counties have rent stabilization. Baltimore and the rest of the state do not.",
+  "watch": [
+   "HB 693 Renters' Rights and Stabilization Act (2024): deposit cap cut to one month. Effective October 1, 2024.",
+   "HB 273 (2025): late fee cap. Effective October 1, 2025.",
+   "SB 937 (2026): Fair Chance in Housing limits criminal-history screening. Effective October 1, 2026."
+  ]
+ },
+ "MA": {
+  "name": "Massachusetts",
+  "grade": "Mixed",
+  "score": 8,
+  "trend": "Tightening",
+  "blurb": "Rent control is banned, but long notices, strict deposit-handling rules and slow courts make it tough for landlords. Rent control keeps coming back as a ballot and legislative fight.",
+  "watch": [
+   "Rent control ballot question was blocked by the state's top court in June 2026 (Cella v. Attorney General); a local-option bill is pending.",
+   "St. 2025 c. 9: landlord-hired broker fees cannot be passed to tenants. Effective August 1, 2025.",
+   "Eviction record sealing (St. 2024 c. 150). Effective May 3, 2025."
+  ]
+ },
+ "MI": {
+  "name": "Michigan",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Tightening",
+  "blurb": "Middle of the pack: rent control is preempted but there is active pressure to change that, and source-of-income protection is new.",
+  "watch": [
+   "2024 PA 180: landlords with 5+ units cannot refuse tenants based on lawful income source such as vouchers. Effective April 2, 2025.",
+   "New court eviction rules (MCR 4.201). Effective May 1, 2024."
+  ]
+ },
+ "MN": {
+  "name": "Minnesota",
+  "grade": "Mixed",
+  "score": 8,
+  "trend": "Tightening",
+  "blurb": "Long notice periods and a run of tenant-protection packages since 2023. St. Paul has voter-approved rent stabilization.",
+  "watch": [
+   "2023 law: 14-day notice before nonpayment eviction. Effective January 1, 2024.",
+   "2024 Minn. Laws ch. 118: tenant protection package. Effective January 1, 2025."
+  ]
+ },
+ "MS": {
+  "name": "Mississippi",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Very landlord-friendly statutes: 3-day notice, no deposit cap, no rent control.",
+  "watch": [
+   "SB 2328 (2025): eviction removal procedure and 72-hour window to retrieve belongings. Effective April 10, 2025."
+  ]
+ },
+ "MO": {
+  "name": "Missouri",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Loosening",
+  "blurb": "No pay-or-quit notice is required, rent control is banned, and recent laws expanded state control over local rental rules.",
+  "watch": [
+   "HB 2062 (2024): bans local eviction moratoriums; fast squatter removal. Effective August 28, 2024.",
+   "HBs 595 & 343 (2025): expanded preemption of local rental rules. Effective August 28, 2025."
+  ]
+ },
+ "MT": {
+  "name": "Montana",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Loosening",
+  "blurb": "Landlord-friendly statutes with a 3-day notice and no deposit cap.",
+  "watch": [
+   "SB 101 (2025): unlawful squatting offense and occupant removal. Effective October 1, 2025."
+  ]
+ },
+ "NE": {
+  "name": "Nebraska",
+  "grade": "Leans landlord",
+  "score": 9,
+  "trend": "Loosening",
+  "blurb": "Rent control was banned outright in 2025. The one-month deposit cap is the main limit on landlords.",
+  "watch": [
+   "LB266 (2025): local governments may not enact rent control. Effective September 3, 2025.",
+   "LB 185 (2025): electronic notices allowed with tenant consent."
+  ]
+ },
+ "NV": {
+  "name": "Nevada",
+  "grade": "Leans landlord",
+  "score": 9,
+  "trend": "Tightening",
+  "blurb": "Fairly landlord-friendly with a generous deposit cap, though 2025 brought new fee and pricing rules.",
+  "watch": [
+   "AB 121 (2025): all-in rent advertising, fee refunds, payment options. Effective October 1, 2025."
+  ]
+ },
+ "NH": {
+  "name": "New Hampshire",
+  "grade": "Mixed",
+  "score": 5,
+  "trend": "Loosening",
+  "blurb": "Historically required a reason to evict from most rentals. A 2025 law lets landlords end a tenancy at lease expiration starting July 1, 2026, which moves it toward landlords.",
+  "watch": [
+   "HB 60 (2025): lease expiration becomes a valid eviction ground. Effective July 1, 2026."
+  ]
+ },
+ "NJ": {
+  "name": "New Jersey",
+  "grade": "Tenant-leaning",
+  "score": 3,
+  "trend": "Tightening",
+  "blurb": "Among the toughest states for landlords: the oldest statewide just-cause law, local rent control in many towns, and slow eviction courts.",
+  "watch": [
+   "FAIR Act (A3497, 2026): bans algorithmic rent setting. Signed July 20, 2026; takes effect July 2027.",
+   "P.L. 2025, c. 405: $50 cap on application fees. Effective May 1, 2026."
+  ]
+ },
+ "NM": {
+  "name": "New Mexico",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Tightening",
+  "blurb": "State law scores landlord-friendly, but recent laws capped late fees and screening fees.",
+  "watch": [
+   "SB 267 (2025): late fee cap cut to 5%, $50 screening fee cap. Effective June 20, 2025."
+  ]
+ },
+ "NY": {
+  "name": "New York",
+  "grade": "Tenant-leaning",
+  "score": 2,
+  "trend": "Tightening",
+  "blurb": "NYC has rent stabilization and the 2024 Good Cause law, and upstate towns keep opting in. One of the hardest states for landlords.",
+  "watch": [
+   "Good Cause Eviction Law (L. 2024, ch. 56, Part HH). Effective April 20, 2024; expires 2034.",
+   "S7882 (2025): bans algorithmic rent setting. Effective December 15, 2025.",
+   "NYC rent freeze push for stabilized units (2026); not enacted as of this writing."
+  ]
+ },
+ "NC": {
+  "name": "North Carolina",
+  "grade": "Landlord-friendly",
+  "score": 11,
+  "trend": "Loosening",
+  "blurb": "Landlord-friendly, with state law blocking cities from requiring voucher acceptance.",
+  "watch": [
+   "S.L. 2024-47: local governments cannot require landlords to accept housing vouchers. Effective September 9, 2024."
+  ]
+ },
+ "ND": {
+  "name": "North Dakota",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Stable",
+  "blurb": "Short notice and no rent control, with a one-month deposit cap.",
+  "watch": [
+   "SB 2238 (2025): eviction record sealing. Effective August 1, 2025."
+  ]
+ },
+ "OH": {
+  "name": "Ohio",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Landlord-friendly statutes with no deposit cap and a 3-day notice.",
+  "watch": [
+   "SB 237 (2025): minors cannot be named in an eviction when a parent or guardian is. Effective April 9, 2025."
+  ]
+ },
+ "OK": {
+  "name": "Oklahoma",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Landlord-friendly statutes with a 5-day notice and no deposit cap.",
+  "watch": [
+   "No major statewide landlord-tenant changes found in 2024-2026 sources reviewed."
+  ]
+ },
+ "OR": {
+  "name": "Oregon",
+  "grade": "Tenant-leaning",
+  "score": 3,
+  "trend": "Tightening",
+  "blurb": "First state with statewide rent control and just cause. No deposit cap is the one landlord-friendly piece.",
+  "watch": [
+   "2026 rent cap 9.5%; 2027 cap 10%. Effective January 1 each year.",
+   "HB 2134 (2025): tenants may leave early on 90-day notice. Effective January 1, 2026.",
+   "HB 3522 (2025): squatter removal process. Effective January 1, 2026."
+  ]
+ },
+ "PA": {
+  "name": "Pennsylvania",
+  "grade": "Leans landlord",
+  "score": 9,
+  "trend": "Stable",
+  "blurb": "Leans landlord at the state level, but Philadelphia's local rules are much stricter than the rest of the state.",
+  "watch": [
+   "Act 88 of 2024: squatters excluded from landlord-tenant protections. Effective September 15, 2024.",
+   "HB 72 (2025-26): survivor early lease termination, introduced."
+  ]
+ },
+ "RI": {
+  "name": "Rhode Island",
+  "grade": "Mixed",
+  "score": 8,
+  "trend": "Tightening",
+  "blurb": "Short notice period, but a run of tenant laws: rental registry, application fee ban, longer rent-increase notice. A just-cause bill was introduced in 2026.",
+  "watch": [
+   "Statewide rental registry (P.L. 2023 ch. 156/157). Effective October 1, 2024.",
+   "Application fee ban (2024) and 60-day rent increase notice (2024).",
+   "Survivor Early Lease Termination Act signed June 2026; SB 2294 just cause introduced 2026."
+  ]
+ },
+ "SC": {
+  "name": "South Carolina",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Landlord-friendly: 5-day notice, no deposit cap, no rent control.",
+  "watch": [
+   "No major statewide landlord-tenant changes found in 2024-2026 sources reviewed."
+  ]
+ },
+ "SD": {
+  "name": "South Dakota",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Stable",
+  "blurb": "Fast eviction process with a one-month deposit cap.",
+  "watch": [
+   "SB 4 (2026): deposit return deadline extended to 21 days. Effective July 1, 2026.",
+   "SB 89 and SB 90 (2024): shorter tenancy-at-will notice and revised eviction procedure."
+  ]
+ },
+ "TN": {
+  "name": "Tennessee",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Loosening",
+  "blurb": "Landlord-friendly overall, though the nonpayment notice is 14 days in larger counties.",
+  "watch": [
+   "SB 350 (2026): tenant firearm rights in leases. Effective January 1, 2027.",
+   "SB 795 (2024): sheriff removal of squatters. Effective July 1, 2024."
+  ]
+ },
+ "TX": {
+  "name": "Texas",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Loosening",
+  "blurb": "Among the most landlord-friendly states, and SB 38 made evictions faster and more uniform starting in 2026.",
+  "watch": [
+   "SB 38 (2025): sets 10-21 day trial window, summary disposition, tighter appeal rules; bars local courts from adding steps. Effective January 1, 2026.",
+   "SB 1333 (2025): squatter removal by sworn form. Effective September 1, 2025."
+  ]
+ },
+ "UT": {
+  "name": "Utah",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Fast notices and no deposit cap. Property managers will need a state license starting in 2027.",
+  "watch": [
+   "HB 337 (2025) and HB 377 (2026): property manager license now starts January 1, 2027.",
+   "Domestic violence lease-termination amendment (2026). Effective January 1, 2027."
+  ]
+ },
+ "VT": {
+  "name": "Vermont",
+  "grade": "Mixed",
+  "score": 8,
+  "trend": "Tightening",
+  "blurb": "Long notice period and active pressure for just cause; a 2026 just-cause bill (H.772) was introduced.",
+  "watch": [
+   "H.772 (2026): just cause eviction, introduced.",
+   "Act 69 (2025): application rules. Effective July 1, 2025."
+  ]
+ },
+ "VA": {
+  "name": "Virginia",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Tightening",
+  "blurb": "Still leans landlord, but the legislature has been adding tenant rules each year, including a longer nonpayment notice and payment-plan offers.",
+  "watch": [
+   "Nonpayment notice extended from 5 to 14 days (Va. Code 55.1-1245(F)). Effective July 1, 2026.",
+   "HB 95 (2026): landlords with 5+ units must offer a payment plan before a nonpayment eviction. Effective July 1, 2027.",
+   "HB 678 (2026): 90-day notice of rent increases for landlords with 5+ units. Effective July 1, 2027."
+  ]
+ },
+ "WA": {
+  "name": "Washington",
+  "grade": "Tenant-leaning",
+  "score": 2,
+  "trend": "Tightening",
+  "blurb": "Added statewide rent stabilization in 2025 on top of just cause and a 14-day notice. One of the toughest states for landlords.",
+  "watch": [
+   "HB 1217 (2025): rent increases capped at 7% + CPI or 10%; 90-day notice. Effective May 7, 2025; expires 2040.",
+   "Smart-lock law: non-biometric key alternative required. Effective January 1, 2027."
+  ]
+ },
+ "WV": {
+  "name": "West Virginia",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Stable",
+  "blurb": "Landlords may file immediately for nonpayment, and there is no deposit cap.",
+  "watch": [
+   "HB 3272 (2025): eviction hearing scheduling. Effective July 11, 2025."
+  ]
+ },
+ "WI": {
+  "name": "Wisconsin",
+  "grade": "Landlord-friendly",
+  "score": 12,
+  "trend": "Stable",
+  "blurb": "Landlord-friendly statutes with a 5-day notice and no deposit cap.",
+  "watch": [
+   "2025 Wis. Act 90: sexual assault victims may end a lease early. Effective March 8, 2026."
+  ]
+ },
+ "WY": {
+  "name": "Wyoming",
+  "grade": "Leans landlord",
+  "score": 10,
+  "trend": "Stable",
+  "blurb": "Very light regulation: 3-day notice, no deposit cap, no just cause.",
+  "watch": [
+   "No major statewide landlord-tenant changes found in 2024-2026 sources reviewed."
+  ]
+ }
+}

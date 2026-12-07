@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run the Numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful underwriter's worksheet; plain, exact, every estimate sourced.
+   IDEA: the deal sheet a buyer fills in at the kitchen table, with the verdict written large.
+   PICTURE: the live monthly cash flow figure and its four pass/fail chips, beside the inputs.
+   COLOUR and TYPE: companion to the Count the Cost map: navy header, maroon accent, gold highlight; Lato caps + Montserrat.
+   LAYOUT: navy band with title and area lookup; inputs left, sticky verdict right; sources at the foot. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141a20);--card:light-dark(#fff,#1c242c);--ink:light-dark(#1d2a36,#e8edf2);--mute:light-dark(#566472,#a3b0bd);--line:light-dark(#d5dde4,#33404c);--navy:#045080;--maroon:#560e10;--gold:#d79c62;--nv:light-dark(#045080,#9cc4e4);--ok:light-dark(#045080,#9cc4e4);--okbg:light-dark(#e3eef7,#1d3346);--no:light-dark(#8a1c22,#e08a8f);--nobg:light-dark(#f7e6e6,#3a2024);--estbg:light-dark(#fbf0e3,#3a2f22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.top{background:var(--navy);color:#fff}
+h1{font:400 clamp(30px,3.6vw,46px)/1.05 Lato,sans-serif;text-transform:uppercase;margin:0 0 8px;letter-spacing:.01em;text-wrap:balance}
+h2{font:700 15px/1.2 Lato,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;color:var(--nv)}
+.sub{margin:0;color:#d6e4ef;max-width:68ch}.tag{display:inline-block;border:1px solid #ffffff80;border-radius:999px;padding:2px 12px;font-size:13px;margin-top:10px}
+.look{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.search{position:relative;flex:1 1 300px;max-width:460px}.search input{width:100%;color:var(--ink)}
+.sug{position:absolute;z-index:5;left:0;right:0;top:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;margin:0;padding:4px 0;list-style:none;box-shadow:0 8px 24px #0003;max-height:320px;overflow:auto}
+.sug li{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.sug li span{color:var(--mute);font-size:13px;white-space:nowrap}.sug li[aria-selected=true],.sug li:hover{background:var(--bg)}
+.area{font-size:14px;color:#d6e4ef}.area b{color:#fff}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 16px 6px;margin-bottom:16px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.grp h2+.f{border-top:0}
+.f label{font-weight:600;font-size:15px}.f .in{position:relative;display:flex;align-items:center}
+.f input,.f select{width:100%;text-align:right;font-variant-numeric:tabular-nums}.f .u{position:absolute;left:10px;color:var(--mute);font-size:14px;pointer-events:none}.f .ur{left:auto;right:10px}.f .pr input{padding-right:30px}.f .pl input{padding-left:24px}
+.f small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+.f.est input{background:var(--estbg)}.est small b{color:light-dark(#8a5a1e,#e3b583);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.out{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--maroon);border-radius:10px;padding:18px}
+.big{font:700 clamp(44px,6vw,64px)/1 Lato,sans-serif;font-variant-numeric:tabular-nums;color:var(--ok)}.big.neg{color:var(--no)}
+.bigl{color:var(--mute);font-size:14px;margin:2px 0 14px}
+.chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chip{border-radius:8px;padding:10px 12px;background:var(--nobg);color:var(--no)}.chip.ok{background:var(--okbg);color:var(--ok)}.chip.na{background:var(--bg);color:var(--mute)}
+.chip b{display:block;font:700 22px/1.1 Lato,sans-serif;font-variant-numeric:tabular-nums}.chip span{font-size:13px;line-height:1.3;display:block}.chip i{font-style:normal;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:16px 0 0;font-size:14px}.stats dt{color:var(--mute)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.bars{margin:14px 0 0;padding:0;list-style:none;font-size:13px}.bars li{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;padding:3px 0}.bars i{display:block;height:10px;border-radius:2px;background:var(--navy)}.bars li.pi i{background:var(--maroon)}.bars li.cf i{background:var(--gold)}.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button{flex:1 1 auto}
+.mute{color:var(--mute);font-size:14px}.msg{font-size:13px;color:var(--mute);min-height:1.3em;margin:6px 0 0}
+.src{font-size:14px;max-width:80ch;color:var(--mute)}.src h2{margin-top:6px}.src li{margin-bottom:6px}.src a{color:var(--nv)}
+.nav{display:inline-flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 10px;vertical-align:top}.nav a{display:inline-flex;align-items:center;min-height:30px;padding:2px 14px;border-radius:999px;background:var(--gold);color:#1d2a36;font-weight:600;font-size:14px;text-decoration:none}.nav a:hover{background:#fff}
+.prog{height:3px;background:#ffffff30;border-radius:2px;overflow:hidden;margin-top:8px;max-width:460px}.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) minmax(0,140px)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+  <h1>Run the numbers</h1>
+  <p class="sub">“Won’t you first sit down and estimate the cost to see if you have enough money to complete it?” Luke 14:28 (NIV)</p>
+  <span class="tag">Independent tool built on WealthBuilders market principles</span>
+  <nav class="nav"><a href="/toolkit/#home">Stewardship Toolkit</a><a href="/map/">Market map</a></nav>
+  <div class="look">
+    <div class="search"><input id="q" type="search" placeholder="Zip, city, county or metro" autocomplete="off" aria-label="Look up an area" role="combobox" aria-expanded="false" aria-controls="sug" disabled><ul class="sug" id="sug" role="listbox" hidden></ul></div>
+    <div class="area" id="area">Loading area data…</div>
+  </div>
+  <div class="prog" id="prog"><i></i></div>
+</div></header>
+
+<main class="band">
+<div class="wrap">
+<form id="frm" autocomplete="off">
+  <section class="grp"><h2>Purchase</h2>
+    <div class="f" data-k="price"><label for="price">Purchase price</label><div class="in pl"><span class="u">$</span><input id="price" inputmode="numeric" value="250,000"></div><small></small></div>
+    <div class="f" data-k="close"><label for="close">Closing costs</label><div class="in pr"><input id="close" inputmode="decimal" value="3"><span class="u ur">%</span></div><small>Your assumption; 2-5% of price is common. Counts toward cash invested.</small></div>
+    <div class="f" data-k="rehab"><label for="rehab">Repairs at purchase</label><div class="in pl"><span class="u">$</span><input id="rehab" inputmode="numeric" value="0"></div></div>
+  </section>
+  <section class="grp"><h2>Loan</h2>
+    <div class="f" data-k="down"><label for="down">Down payment</label><div class="in pr"><input id="down" inputmode="decimal" value="25"><span class="u ur">%</span></div><small>Investor loans usually need 15-25% down.</small></div>
+    <div class="f" data-k="rate"><label for="rate">Interest rate</label><div class="in pr"><input id="rate" inputmode="decimal" value="7.21"><span class="u ur">%</span></div><small>Freddie Mac 30-yr average, 7.21% on Dec 3, 2026. That survey is for owner-occupied loans; investment property loans usually price higher, so use your lender’s quote.</small></div>
+    <div class="f" data-k="term"><label for="term">Term</label><div class="in"><select id="term"><option value="30">30 years</option><option value="15">15 years</option><option value="0">Cash, no loan</option></select></div></div>
+  </section>
+  <section class="grp"><h2>Income</h2>
+    <div class="f" data-k="rent"><label for="rent">Monthly rent</label><div class="in pl"><span class="u">$</span><input id="rent" inputmode="numeric" value="2,000"></div><small></small></div>
+    <div class="f" data-k="beds"><label for="beds">Rent estimate based on</label><div class="in"><select id="beds"><option value="3">HUD 3-bedroom</option><option value="2">HUD 2-bedroom</option><option value="g">Census median, all rentals</option></select></div></div>
+    <div class="f" data-k="oth"><label for="oth">Other income / mo</label><div class="in pl"><span class="u">$</span><input id="oth" inputmode="numeric" value="0"></div></div>
+  </section>
+  <section class="grp"><h2>Expenses</h2>
+    <div class="two">
+      <div class="f" data-k="taxp"><label for="taxp">Property tax rate</label><div class="in pr"><input id="taxp" inputmode="decimal" value="1.00"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="tax"><label for="tax">Property tax / yr</label><div class="in pl"><span class="u">$</span><input id="tax" inputmode="numeric" value="2,500"></div></div>
+    </div>
+    <div class="f" data-k="taxn" style="border-top:0;padding-top:0"><small id="taxnote">Rate and dollars stay linked; edit either one.</small></div>
+    <div class="f" data-k="ins"><label for="ins">Insurance / yr</label><div class="in pl"><span class="u">$</span><input id="ins" inputmode="numeric" value="1,800"></div><small></small></div>
+    <div class="f" data-k="hoa"><label for="hoa">HOA / mo</label><div class="in pl"><span class="u">$</span><input id="hoa" inputmode="numeric" value="0"></div></div>
+    <div class="f" data-k="util"><label for="util">Owner-paid utilities / mo</label><div class="in pl"><span class="u">$</span><input id="util" inputmode="numeric" value="0"></div></div>
+    <div class="two">
+      <div class="f" data-k="vac"><label for="vac">Vacancy</label><div class="in pr"><input id="vac" inputmode="decimal" value="6"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="mgmt"><label for="mgmt">Management</label><div class="in pr"><input id="mgmt" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="rep"><label for="rep">Repairs</label><div class="in pr"><input id="rep" inputmode="decimal" value="5"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="capx"><label for="capx">CapEx reserve</label><div class="in pr"><input id="capx" inputmode="decimal" value="5"><span class="u ur">%</span></div></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Percentages are of monthly rent. These are common starting assumptions, not data; set them for the house in front of you. Older homes usually need more repairs and CapEx.</small></div>
+  </section>
+</form>
+
+<aside class="out" aria-live="polite">
+  <div class="big" id="cf">$0</div>
+  <div class="bigl">Monthly cash flow after every expense and the mortgage</div>
+  <div class="chips" id="chips"></div>
+  <dl class="stats" id="stats"></dl>
+  <ul class="bars" id="bars" aria-label="Where the rent goes"></ul>
+  <div class="acts"><button type="button" id="copy">Copy summary</button><button type="button" id="reset">Reset to area estimates</button></div>
+  <p class="msg" id="msg"></p>
+</aside>
+</div>
+
+<section class="src">
+  <h2>Where the estimates come from</h2>
+  <ul>
+    <li>Fields shaded tan are estimates for the area you picked. Change any of them and the shading goes away. Check every one against the listing, the county assessor and real quotes before you offer.</li>
+    <li><b>Price:</b> Redfin Data Center median single-family sale price, latest month (cities lag about two months). Areas with under 10 sales that month get no price. Redfin data is for non-commercial use with attribution.</li>
+    <li><b>Rent:</b> HUD FY2027 Fair Market Rents by bedroom count (Small Area FMRs for zips, county FMRs for counties; metros and cities use the middle of their zips). FMR is the 40th-percentile rent plus utilities for recent movers. Or switch to Census ACS median gross rent, which covers all rental types, apartments included.</li>
+    <li><b>Property tax:</b> ACS median real estate taxes paid divided by median home value, for owner-occupied homes. Rentals can be taxed higher where owners get a homestead break (Texas, Florida and Michigan, for example).</li>
+    <li><b>Insurance:</b> U.S. Treasury Federal Insurance Office average homeowners premium per policy by zip, 2022 (counties and metros use the middle of their zips), scaled from the area’s median price to yours. Where that is missing: NerdWallet state averages (Quadrant sample rates, $400K dwelling, May 2026). Premiums have climbed since 2022, and a landlord (dwelling fire) policy is priced differently. Get a quote.</li>
+    <li><b>Rate:</b> <a href="https://www.freddiemac.com/pmms">Freddie Mac Primary Mortgage Market Survey</a>, Dec 3, 2026.</li>
+    <li><b>Tests:</b> $300+ monthly cash flow, 10-20% cash-on-cash and rent at 1-1.5% of price come from WealthBuilders’ published market rules. Cap rate and DSCR are shown for reference with no pass line. This is an independent tool; WealthBuilders did not make or review it, and it is not financial advice.</li>
+  </ul>
+  <p id="asof"></p>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = id => { const v = parseFloat(String($(id).value).replace(/[^0-9.\-]/g, '')); return isFinite(v) ? v : 0; };
+const fmt0 = n => Math.round(n).toLocaleString('en-US');
+const usd = n => (n < 0 ? '−$' : '$') + fmt0(Math.abs(n));
+const pct = (n, d = 1) => isFinite(n) ? n.toFixed(d) + '%' : '–';
+const MONEY = ['price','rehab','rent','oth','tax','ins','hoa','util'];
+// NerdWallet state averages, $400K dwelling, Quadrant sample rates, May 2026
+const INS = {AL:4285,AK:1385,AZ:3415,AR:4955,CA:1820,CO:3910,CT:2135,DE:1365,FL:2845,GA:3225,HI:900,ID:2195,IL:3240,IN:2985,IA:3765,KS:5455,KY:3795,LA:2020,ME:1525,MD:2375,MA:1645,MI:2415,MN:3615,MS:4445,MO:3805,MT:3765,NE:6015,NV:1635,NH:1500,NJ:1480,NM:2800,NY:1710,NC:3025,ND:3510,OH:2080,OK:7255,OR:1705,PA:1720,RI:2230,SC:3205,SD:3965,TN:4220,TX:4915,UT:1810,VT:1170,VA:2265,WA:1880,DC:1645,WV:2465,WI:2175,WY:1805};
+// national average premium by dwelling coverage: $200K 1,480, $300K 1,975, $400K 2,490 (linear fit)
+const insEst = (st, price) => INS[st] ? Math.round(INS[st] * (465 + 5.06 * Math.max(price, 80000) / 1000) / 2490 / 10) * 10 : null;
+
+let D = null, area = null, est = {};
+const KEY = 'wb-rentcalc-v1';
+
+function setEst(k, val, note) {
+  const f = document.querySelector(`.f[data-k="${k}"]`); if (!f) return;
+  $(k).value = MONEY.includes(k) ? fmt0(val) : val;
+  f.classList.add('est'); est[k] = true;
+  const s = f.querySelector('small'); if (s && note) s.innerHTML = '<b>Estimate.</b> ' + esc(note);
+}
+function clearEst(k) {
+  const f = document.querySelector(`.f[data-k="${k}"]`); if (!f) return;
+  f.classList.remove('est'); delete est[k];
+  const s = f.querySelector('small'); if (s && s.dataset.base !== undefined) s.textContent = s.dataset.base;
+}
+document.querySelectorAll('.f small').forEach(s => s.dataset.base = s.textContent);
+
+function syncTax(from) {
+  const p = num('price');
+  if (from === 'tax' && p > 0) $('taxp').value = (num('tax') / p * 100).toFixed(2);
+  else $('tax').value = fmt0(p * num('taxp') / 100);
+}
+
+function payment(L, r, yrs) {
+  if (!yrs || L <= 0) return 0;
+  const i = r / 1200, n = yrs * 12;
+  return i ? L * i / (1 - (1 + i) ** -n) : L / n;
+}
+
+function calc() {
+  const P = num('price'), R = num('rent'), O = num('oth'), yrs = +$('term').value;
+  const dn = yrs ? num('down') / 100 : 1;
+  const loan = P * (1 - dn), pi = payment(loan, num('rate'), yrs);
+  const pctR = (num('vac') + num('mgmt') + num('rep') + num('capx')) / 100;
+  const taxM = num('tax') / 12, insM = num('ins') / 12, hoa = num('hoa'), util = num('util');
+  const varM = R * pctR;
+  const opex = taxM + insM + hoa + util + varM;
+  const noi = (R + O - opex) * 12;
+  const cf = R + O - opex - pi;
+  const cash = P * dn + P * num('close') / 100 + num('rehab');
+  const coc = cash > 0 ? cf * 12 / cash * 100 : NaN;
+  const rtp = P > 0 ? R / P * 100 : NaN;
+  const cap = P > 0 ? noi / P * 100 : NaN;
+  const dscr = pi > 0 ? noi / (pi * 12) : NaN;
+  // break-evens for $300/mo
+  const k = (yrs ? payment(1 - dn, num('rate'), yrs) : 0) + num('taxp') / 1200;
+  const fixedNoTax = insM + hoa + util;
+  const maxP = k > 0 ? (R + O - varM - fixedNoTax - 300) / k : NaN;
+  const needR = (1 - pctR) > 0 ? (300 + taxM + insM + hoa + util + pi - O) / (1 - pctR) : NaN;
+  return {P, R, O, pi, taxM, insM, hoa, util, varM, cf, cash, coc, rtp, cap, dscr, maxP, needR, noi, loan, pctR};
+}
+
+function chip(ok, label, val, note) {
+  const c = ok === null ? 'na' : ok ? 'ok' : '';
+  const word = ok === null ? 'No data' : ok ? 'Pass' : 'Miss';
+  return `<div class="chip ${c}"><i>${word}</i><b>${val}</b><span>${note}</span></div>`;
+}
+
+function render() {
+  const r = calc();
+  $('cf').textContent = usd(r.cf);
+  $('cf').classList.toggle('neg', r.cf < 300);
+  $('chips').innerHTML = [
+    chip(r.cf >= 300, '', usd(r.cf) + '/mo', 'Cash flow, goal $300+'),
+    chip(isFinite(r.coc) ? r.coc >= 10 : null, '', pct(r.coc), 'Cash-on-cash, goal 10-20%'),
+    chip(isFinite(r.rtp) ? r.rtp >= 1 : null, '', pct(r.rtp, 2), 'Rent to price, goal 1-1.5%'),
+    `<div class="chip na"><i>Reference</i><b>${pct(r.cap)}</b><span>Cap rate (NOI ÷ price)</span></div>`
+  ].join('');
+  const rows = [
+    ['Cash invested', usd(r.cash)],
+    ['Loan amount', usd(r.loan)],
+    ['Mortgage (P&I) / mo', usd(r.pi)],
+    ['Net operating income / yr', usd(r.noi)],
+    ['Debt coverage (DSCR)', isFinite(r.dscr) ? r.dscr.toFixed(2) + '×' : '–'],
+    ['Rent needed for $300/mo', isFinite(r.needR) ? usd(r.needR) : '–'],
+    ['Max price for $300/mo at this rent', isFinite(r.maxP) && r.maxP > 0 ? usd(r.maxP) : 'None works']
+  ];
+  $('stats').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const inc = r.R + r.O || 1;
+  const parts = [['Mortgage', r.pi, 'pi'], ['Tax', r.taxM], ['Insurance', r.insM], ['HOA + utilities', r.hoa + r.util], ['Vacancy, mgmt, repairs, CapEx', r.varM], ['Cash flow', Math.max(r.cf, 0), 'cf']].filter(p => p[1] > 0.5);
+  $('bars').innerHTML = parts.map(([n, v, c]) => `<li class="${c || ''}"><span>${n}</span><i style="width:${Math.min(100, v / inc * 100).toFixed(1)}%"></i><em>${usd(v)}</em></li>`).join('');
+  save();
+}
+
+function save() {
+  try { const o = {}; document.querySelectorAll('#frm input,#frm select').forEach(e => o[e.id] = e.value); localStorage.setItem(KEY, JSON.stringify({v: o, est, area})); } catch (e) {}
+}
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return false;
+    Object.entries(s.v).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+    Object.keys(s.est || {}).forEach(k => { const f = document.querySelector(`.f[data-k="${k}"]`); if (f) { f.classList.add('est'); est[k] = true; } });
+    area = s.area || null; return area;
+  } catch (e) { return false; }
+}
+
+// ---------- area lookup ----------
+const KIND = {z: 'Zip', c: 'County', m: 'Metro', pl: 'City'};
+function rec(kind, id) {
+  const a = D[kind][id]; if (!a) return null;
+  if (kind === 'z') return {kind, id, name: id + (a[0] ? ' · ' + a[0] + ', ' + a[1] : ''), st: a[1], cbsa: a[2], p: a[3], lv: a[4], g: a[5], t: a[6], s: a[7], f2: a[8], f3: a[9], ins: a[10]};
+  if (kind === 'pl') return {kind, id, name: a[0], st: a[1], cbsa: a[2], p: a[3], lv: a[4], g: a[5], t: a[6], s: a[7], f2: a[8], f3: a[9], ins: a[10]};
+  return {kind, id, name: a[0], st: a[1], p: a[2], lv: a[3], g: a[4], t: a[5], s: a[6], f2: a[7], f3: a[8], ins: a[9]};
+}
+const curve = P => 465 + 5.06 * Math.max(P, 80000) / 1000;
+function ctx(a) { const parent = a.cbsa && D.m[a.cbsa] ? rec('m', a.cbsa) : null;
+  return f => a[f] ? [a[f], a.name] : parent && parent[f] ? [parent[f], parent.name + ' metro'] : [0, '']; }
+function rentEst(a, pick = ctx(a)) {
+  const b = $('beds').value;
+  if (b !== 'g') { const [f, fn] = pick('f' + b);
+    if (f) return setEst('rent', f, `HUD FY2027 Fair Market Rent, ${b} bedrooms, ${fn}${a.kind === 'z' ? ' (Small Area FMR)' : ''}. FMR is the 40th-percentile rent plus utilities for recent movers, so trim it if the tenant pays utilities. Housing vouchers are usually set near it.`); }
+  const [g, gn] = pick('g');
+  if (g) setEst('rent', g, `Census median gross rent, all rentals, ${gn} (${D.meta.acs}). Includes apartments, so houses usually rent higher.`);
+}
+function insFill(a, pick = ctx(a)) {
+  const [fi, fn] = pick('ins'), [ap] = pick('p'), P = num('price');
+  if (fi && ap) setEst('ins', Math.round(fi * curve(P) / curve(ap) / 10) * 10, `Average homeowners premium per policy in ${fn}, 2022 (U.S. Treasury FIO), scaled from the area’s median price to this one. Premiums have risen since 2022, so treat this as a floor and get a landlord policy quote.`);
+  else { const ie = insEst(a.st, P); if (ie) setEst('ins', ie, `${a.st} state average homeowners premium scaled to this price (NerdWallet/Quadrant, May 2026). Get a landlord policy quote.`); }
+}
+function applyArea(a, opt = {}) {
+  area = {kind: a.kind, id: a.id};
+  const parent = a.cbsa && D.m[a.cbsa] ? rec('m', a.cbsa) : null;
+  const pick = f => a[f] ? [a[f], a.name] : parent && parent[f] ? [parent[f], parent.name + ' metro'] : [0, ''];
+  const [p, pn] = opt.price ? [opt.price, 'link'] : pick('p');
+  const [t, tn] = pick('t');
+  ['price','rent','taxp','tax','ins'].forEach(clearEst);
+  if (p) setEst('price', p, pn === 'link' ? 'Price passed from the map.' : `Median single-family sale, ${pn} (Redfin ${D.meta.price.match(/\d{4}-\d{2}/)?.[0] || ''}). Use the list price of the house you’re looking at.`);
+  if (opt.rent) setEst('rent', opt.rent, 'Rent passed from the map.'); else rentEst(a, pick);
+  if (t) { setEst('taxp', t.toFixed(2)); $('tax').closest('.f').classList.add('est'); est.tax = true; syncTax('taxp');
+    $('taxnote').innerHTML = `<b>Estimate.</b> Effective rate for owner-occupied homes, ${esc(tn)} (${esc(D.meta.acs)}). Check the county assessor; rentals can be taxed higher.`; }
+  insFill(a, pick);
+  $('area').innerHTML = `Area: <b>${esc(a.name)}</b> · ${KIND[a.kind]}` + (a.s && a.s < 10 && a.kind !== 'z' ? ' · few sales' : '');
+  $('q').value = '';
+  try { if (location.hash !== '#' + hashOf(a)) history.replaceState(null, '', '#' + hashOf(a)); } catch (e) {}
+  render();
+}
+const hashOf = a => ({z: 'zip', c: 'county', m: 'metro', pl: 'city'}[a.kind]) + '-' + a.id;
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if (!h) return false;
+  const m = h.match(/^(zip|county|metro|cbsa|city|place)-([0-9]+)((?:-[a-z][0-9]+)*)$/); if (!m) return false;
+  const kind = {zip: 'z', county: 'c', metro: 'm', cbsa: 'm', city: 'pl', place: 'pl'}[m[1]];
+  const id = kind === 'z' ? m[2].padStart(5, '0') : kind === 'c' ? m[2].padStart(5, '0') : m[2];
+  const a = rec(kind, id); if (!a) { $('area').textContent = 'No data for that area. Enter your own numbers.'; return true; }
+  const opt = {}; (m[3] || '').split('-').filter(Boolean).forEach(x => { const v = +x.slice(1); if (x[0] === 'p') opt.price = v; if (x[0] === 'r') opt.rent = v; });
+  applyArea(a, opt); return true;
+}
+
+let IDX = [];
+function buildIndex() {
+  for (const [k, a] of Object.entries(D.pl)) IDX.push(['pl', k, a[0].toLowerCase(), a[0]]);
+  for (const [k, a] of Object.entries(D.c)) IDX.push(['c', k, a[0].toLowerCase(), a[0]]);
+  for (const [k, a] of Object.entries(D.m)) IDX.push(['m', k, a[0].toLowerCase(), a[0] + ' metro']);
+}
+let hits = [], sel = -1;
+function suggest() {
+  const q = $('q').value.trim().toLowerCase(); hits = [];
+  if (/^\d{3,5}$/.test(q)) { for (const z in D.z) if (z.startsWith(q)) { hits.push(['z', z]); if (hits.length > 7) break; } }
+  else if (q.length >= 2) {
+    for (const r of IDX) if (r[2].startsWith(q)) { hits.push([r[0], r[1]]); if (hits.length > 9) break; }
+    if (hits.length < 10) for (const r of IDX) if (!r[2].startsWith(q) && r[2].includes(q)) { hits.push([r[0], r[1]]); if (hits.length > 9) break; }
+  }
+  sel = -1;
+  $('sug').innerHTML = hits.map(([k, id], i) => { const a = rec(k, id); return `<li role="option" id="o${i}" data-i="${i}"><b>${esc(a.name)}</b><span>${KIND[k]}${a.p ? ' · ' + usd(a.p) : ''}</span></li>`; }).join('');
+  $('sug').hidden = !hits.length; $('q').setAttribute('aria-expanded', String(!!hits.length));
+}
+function choose(i) { const h = hits[i]; if (!h) return; $('sug').hidden = true; applyArea(rec(h[0], h[1])); }
+
+$('q').addEventListener('input', suggest);
+$('q').addEventListener('keydown', e => {
+  if ($('sug').hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+    [...$('sug').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel))); }
+  else if (e.key === 'Enter') { e.preventDefault(); choose(sel < 0 ? 0 : sel); }
+  else if (e.key === 'Escape') $('sug').hidden = true;
+});
+$('sug').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); choose(+li.dataset.i); } });
+$('q').addEventListener('blur', () => setTimeout(() => $('sug').hidden = true, 120));
+
+// ---------- inputs ----------
+$('frm').addEventListener('input', e => {
+  const k = e.target.id;
+  if (est[k]) clearEst(k);
+  if (k === 'taxp' || k === 'tax') { clearEst('taxp'); clearEst('tax'); $('taxnote').textContent = 'Rate and dollars stay linked; edit either one.'; syncTax(k); }
+  if (k === 'price') { syncTax('taxp'); if (est.ins && area) { const a = rec(area.kind, area.id); if (a) insFill(a); } }
+  render();
+});
+$('frm').addEventListener('focusout', e => { if (MONEY.includes(e.target.id)) { e.target.value = fmt0(num(e.target.id)); } });
+$('frm').addEventListener('submit', e => e.preventDefault());
+$('term').addEventListener('change', render);
+$('beds').addEventListener('change', () => { if (D && area) { const a = rec(area.kind, area.id); if (a) rentEst(a); } render(); });
+
+$('reset').addEventListener('click', () => {
+  if (!D || !area) { $('msg').textContent = 'Pick an area first.'; return; }
+  applyArea(rec(area.kind, area.id)); $('msg').textContent = 'Area estimates restored.';
+});
+$('copy').addEventListener('click', async () => {
+  const r = calc(), a = area && D ? rec(area.kind, area.id) : null;
+  const t = [`Deal check${a ? ' – ' + a.name : ''}`,
+    `Price ${usd(r.P)} · Rent ${usd(r.R)}/mo · ${$('down').value}% down at ${$('rate').value}% (${$('term').selectedOptions[0].text})`,
+    `Cash flow ${usd(r.cf)}/mo (goal $300+): ${r.cf >= 300 ? 'pass' : 'miss'}`,
+    `Cash-on-cash ${pct(r.coc)} (goal 10-20%): ${r.coc >= 10 ? 'pass' : 'miss'}`,
+    `Rent to price ${pct(r.rtp, 2)} (goal 1%+): ${r.rtp >= 1 ? 'pass' : 'miss'}`,
+    `Cap rate ${pct(r.cap)} · DSCR ${isFinite(r.dscr) ? r.dscr.toFixed(2) : '–'} · Cash invested ${usd(r.cash)}`,
+    Object.keys(est).length ? 'Includes area estimates; verify before offering.' : ''].filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(t); $('msg').textContent = 'Summary copied.'; } catch (e) { $('msg').textContent = 'Copy was blocked by the browser.'; }
+});
+
+// ---------- load ----------
+const restored = restore();
+render();
+(async () => {
+  try {
+    const res = await fetch('data/lookup.json'); const rd = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; document.querySelector('#prog i').style.width = Math.min(96, got / 2.5e6 * 100) + '%'; }
+    D = JSON.parse(await new Blob(parts).text());
+    buildIndex(); $('q').disabled = false; $('prog').hidden = true;
+    $('asof').textContent = `Data: ${D.meta.price}; ${D.meta.acs}.`;
+    if (!fromHash()) {
+      if (restored && rec(restored.kind, restored.id)) { const a = rec(restored.kind, restored.id); $('area').innerHTML = `Area: <b>${esc(a.name)}</b> · ${KIND[a.kind]} · your saved numbers`; render(); }
+      else applyArea(rec('z', '80817'));
+    }
+    addEventListener('hashchange', fromHash);
+  } catch (e) { $('area').textContent = 'Area data did not load. You can still enter every number yourself.'; $('prog').hidden = true; }
+})();
+}
+</script>
+</body>
+</html>
