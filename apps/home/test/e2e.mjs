@@ -158,9 +158,36 @@ await check('no layout shift even when the scripts arrive after first paint', as
   } finally { delayMain = 0; }
 });
 
+await check('polish: below-the-fold blocks rise in, on-screen ones never hide, numbers land on the real value', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForSelector('.hero-glow');
+  // Nothing in the first screen is hidden (that would flash and could delay LCP).
+  const hiddenAbove = await page.$$eval('.rv', (els) => els.filter((e) => e.getBoundingClientRect().top < innerHeight).length);
+  assert.equal(hiddenAbove, 0);
+  assert.ok(await page.$$eval('.rv:not(.in)', (els) => els.length) > 0, 'blocks further down wait to be revealed');
+  // The intro paragraph is still plain text, one node, unchanged by the polish.
+  assert.match(await page.textContent('.hero .lede'), /^Marketer and technical SEO/);
+
+  await page.locator('#metrics').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  assert.equal(await page.$$eval('#under-the-hood .rv:not(.in)', (els) => els.length), 0, 'everything in view has arrived');
+  // After the roll, each value reads exactly what metrics.js measured (no half-finished number left behind).
+  const lcp = await page.textContent('[data-metric="LCP"] .m-value');
+  assert.match(lcp, /^\d+ ms$|^\d+\.\d\d s$/);
+  const raw = await page.evaluate(() => new Promise((ok) => new PerformanceObserver((l) => ok(l.getEntries().at(-1).startTime)).observe({ type: 'largest-contentful-paint', buffered: true })));
+  assert.equal(lcp, raw >= 1000 ? `${(raw / 1000).toFixed(2)} s` : `${Math.round(raw)} ms`);
+
+  // The grain overlay must never catch clicks.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::after').pointerEvents), 'none');
+  await page.screenshot({ path: join(shots, 'polish-hood.png') });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 await check('reduced motion: field draws one still frame', async () => {
   const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
   await page.waitForSelector('#field[data-state="still"]', { timeout: 5000 });
+  assert.equal(await page.$$eval('.rv', (els) => els.length), 0, 'no reveal animation for people who ask for less motion');
   assert.deepEqual(errors, []);
   await context.close();
 });

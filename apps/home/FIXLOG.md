@@ -2,6 +2,12 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-07: Polish that would have slowed the page it was polishing
+- **Not a bug that shipped,** but a trade-off worth writing down. The preview faded the intro paragraph in word by word. Chrome doesn't count an element as painted while it has `opacity: 0`, and that paragraph is the page's Largest Contentful Paint. The fade would have moved LCP from about 0.1 s to about 1 s, on a page whose own panel reports LCP.
+- **Fix:** Dropped the word fade. The name keeps its light sweep, which only moves a gradient across text that is visible the whole time. Scroll reveals skip anything already on screen at load, for the same reason and to avoid a flash.
+- **Test:** The e2e check asserts nothing in the first screen gets the reveal class, and that every vitals number ends on exactly the value `PerformanceObserver` reported, not a half-rolled one.
+- Also: `test/site-polish.test.js` matched `<html lang="en">` exactly, so adding classes to `<html>` failed it. It now allows attributes after `lang`.
+
 ### 2026-12-07: Layout shift on Ryan's PC, none in the cloud
 - **Symptom:** The e2e test expects CLS of 0. On Ryan's Windows PC it read 0.002, on `main` too. Here it passed every time.
 - **Cause:** The search button in the header is `hidden` until JavaScript starts the palette. Unhiding it adds its width to the nav, so Tools / Under the hood / About slide left. On a fast machine that happens before the first paint, and shifts before the first paint don't count. On a slower one the page paints first, then the links move.

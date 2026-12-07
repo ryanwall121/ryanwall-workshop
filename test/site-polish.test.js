@@ -82,7 +82,7 @@ for (const site of sites) {
     const is404 = rel === '404.html';
 
     test(`${site}/${rel}: head basics`, () => {
-      assert.match(html, /<html lang="en">/i);
+      assert.match(html, /<html lang="en"[\s>]/i);
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
       assert.ok(title, 'missing <title>');
       assert.ok(title.length <= 60, `title is ${title.length} characters; Google cuts off around 60`);
