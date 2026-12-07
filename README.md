@@ -40,7 +40,7 @@ That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-sn
 | Site | What it is |
 |---|---|
 | [apps/realestate](apps/realestate/) | Real Estate Tools: market map, toolkit, Triple X planner, calculator. Copied from wealthbuilders-tools by `npm run sync:realestate`; edit them there. |
-| [apps/inspect](apps/inspect/) | Page Inspector. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
+| [apps/seotools](apps/seotools/) | SEO Tools hub, starting with Page Inspector at `/page-inspector/`. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
 
 ## Run locally
 
@@ -52,7 +52,7 @@ Any static server works, for example `npx serve apps/home/public`. To run it the
 npm install            # once, for Playwright
 npm test               # unit tests for every site (node:test, no dependencies)
 npm run test:e2e:home  # home page in a real browser, with the production CSP applied
-npm run test:e2e:inspect  # Page Inspector in a real browser, fetcher pointed at a fixture page
+npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at a fixture page
 ```
 
 Screenshots from the e2e run go to `test-results/` (git-ignored).

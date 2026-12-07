@@ -34,7 +34,7 @@ test('blocks public raw IPs too, and credentials, and odd ports', () => {
 });
 
 test('refuses to inspect itself', () => {
-  assert.equal(checkTarget('https://inspect.ryanwallworkshop.com/api/fetch?url=x').ok, false);
+  assert.equal(checkTarget('https://seotools.ryanwallworkshop.com/api/fetch?url=x').ok, false);
   assert.equal(checkTarget('https://ryanwallworkshop.com/').ok, false);
   assert.equal(checkTarget('https://notryanwallworkshop.com/').ok, true);
 });

@@ -15,7 +15,7 @@
 /og.png
   Cache-Control: public, max-age=604800
 
-# The page never loads anything from the sites it inspects: scripts and data come from this
-# origin only, and the shared stylesheet from the home page.
-/
+# Pages never load anything from the sites they inspect: scripts and data come from this
+# origin only, and the shared stylesheet from the home page. Applies to the hub and every tool.
+/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://ryanwallworkshop.com 'unsafe-inline'; img-src 'self' https://ryanwallworkshop.com data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseJsonLd, checkSchema, schemaPhones, digits } from '../public/js/schema.js';
+import { parseJsonLd, checkSchema, schemaPhones, digits } from '../public/page-inspector/js/schema.js';
 
 test('flattens @graph and finds nested typed objects', () => {
   const { nodes, errors } = parseJsonLd([JSON.stringify({

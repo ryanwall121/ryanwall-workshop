@@ -36,7 +36,7 @@ export function toMarkdown({ url, facts, result, data }) {
     `- URL: ${data.finalUrl}`,
     `- Score: ${result.score}/100`,
     `- HTTP ${data.status}, ${Math.round(data.bytes / 1024)} KB, ${data.chain.length - 1} redirect(s)`,
-    `- Checked: ${new Date().toISOString().slice(0, 10)} with https://inspect.ryanwallworkshop.com/`,
+    `- Checked: ${new Date().toISOString().slice(0, 10)} with https://seotools.ryanwallworkshop.com/page-inspector/`,
     '',
   ];
   for (const sev of ['fail', 'warn']) {

@@ -1,7 +1,7 @@
 // Past inspections, saved in this browser with IndexedDB. Nothing leaves the visitor's machine.
 // diffRuns() is pure and compares two saved runs so the page can say what changed since last time.
 
-const DB = 'rww-inspect';
+const DB = 'page-inspector';
 const STORE = 'runs';
 const KEEP = 60; // total runs kept; oldest are dropped
 
