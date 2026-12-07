@@ -1,6 +1,6 @@
 // End-to-end check in a real browser. Serves public/ and runs the real Worker handler for /api/fetch,
 // with the outside internet replaced by fixture pages, so results are the same every run.
-// Run: npm run test:e2e   (set PW_CHANNEL=chrome to use an installed Chrome instead of Playwright's)
+// Run: npm run test:e2e:inspect (set PW_CHANNEL=chrome to use an installed Chrome instead of Playwright's)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';

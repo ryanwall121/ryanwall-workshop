@@ -39,7 +39,7 @@ Not covered in code: a script outside a browser can still call `/api/fetch` dire
 
 ```
 npm test            # unit tests, Node's built-in runner, no dependencies
-npm run test:e2e    # real browser via Playwright; set PW_CHANNEL=chrome to use installed Chrome
+npm run test:e2e:inspect  # real browser via Playwright; set PW_CHANNEL=chrome to use installed Chrome
 ```
 
 The end-to-end test runs the real Worker handler with the internet swapped for a fixture page (`test/fixtures/contractor.html`) that has known problems planted in it, then checks the UI finds each one. It also saves desktop and mobile screenshots to `test/` (git-ignored).

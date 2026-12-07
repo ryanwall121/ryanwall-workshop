@@ -12,8 +12,12 @@ apps/
     wrangler.jsonc      Worker name + where the files are
     public/             everything that gets served
       index.html
-      styles.css        shared base styles (sample sites load this too)
-      main.js
+      styles.css        shared base styles (sample sites load this too; keep class names generic-safe)
+      home.css          home page only
+      main.js           starts each feature on its own
+      js/               field (Web Worker dot field), metrics (live Core Web Vitals), palette (Ctrl+K search)
+    test/               unit tests for the pure modules, e2e.mjs for the browser
+    FIXLOG.md           what broke and how it was fixed
       404.html, robots.txt, sitemap.xml, _headers, favicon.svg, og.png
   _template/            starting point for each new sample site
   <slug>/               one folder per sample site -> <slug>.ryanwallworkshop.com
@@ -29,7 +33,7 @@ docs/
 node scripts/new-site.mjs snowball "Debt Snowball" "Plan which debt to pay off first."
 ```
 
-That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-snowball`), page title, canonical URL, sitemap and structured data. Build the project in `apps/snowball/public/`, then follow "Each new sample site" in [docs/cloudflare-setup.md](docs/cloudflare-setup.md) and add a card to the projects grid in `apps/home/public/index.html`.
+That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-snowball`), page title, canonical URL, sitemap and structured data. Build the project in `apps/snowball/public/`, then follow "Each new sample site" in [docs/cloudflare-setup.md](docs/cloudflare-setup.md) and add a card to the Tools grid in `apps/home/public/index.html` (plus a matching entry in its JSON-LD `ItemList`; the e2e test checks they match). The Ctrl+K search picks up new cards on its own.
 
 ## Sites
 
@@ -38,10 +42,17 @@ That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-sn
 | [apps/realestate](apps/realestate/) | Real Estate Tools: market map, toolkit, Triple X planner, calculator. Copied from wealthbuilders-tools by `npm run sync:realestate`; edit them there. |
 | [apps/inspect](apps/inspect/) | Page Inspector. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
 
-## Tests
-
-`npm test` runs every site's unit tests with Node's built-in runner. `npm run test:e2e` runs the browser tests (needs `npm install` once for Playwright).
-
 ## Run locally
 
 Any static server works, for example `npx serve apps/home/public`. To run it the way Cloudflare will: `npx wrangler dev --config apps/home/wrangler.jsonc`.
+
+## Tests
+
+```
+npm install            # once, for Playwright
+npm test               # unit tests for every site (node:test, no dependencies)
+npm run test:e2e:home  # home page in a real browser, with the production CSP applied
+npm run test:e2e:inspect  # Page Inspector in a real browser, fetcher pointed at a fixture page
+```
+
+Screenshots from the e2e run go to `test-results/` (git-ignored).
