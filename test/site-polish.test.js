@@ -82,7 +82,7 @@ for (const site of sites) {
     const is404 = rel === '404.html';
 
     test(`${site}/${rel}: head basics`, () => {
-      assert.match(html, /<html lang="en">/i);
+      assert.match(html, /<html lang="en"[\s>]/i);
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
       assert.ok(title, 'missing <title>');
       assert.ok(title.length <= 60, `title is ${title.length} characters; Google cuts off around 60`);
@@ -93,6 +93,14 @@ for (const site of sites) {
       assert.match(html, /<meta name="theme-color"/);
       assert.doesNotMatch(title, /\u2014/, 'no em dashes in titles');
     });
+
+    // Ryan, 2026-12-07: the code is shared on request, not linked from the public sites.
+    // Home and realestate are switched over in their own threads; add them here once they are.
+    if (['seotools'].includes(site)) {
+      test(`${site}/${rel}: no links to the GitHub repo`, () => {
+        assert.doesNotMatch(html, /href="https:\/\/github\.com\//);
+      });
+    }
 
     if (is404) {
       test(`${site}/404.html: kept out of search`, () => {
@@ -204,6 +212,12 @@ test('every real estate tool page links back to the hub and the main site', asyn
     assert.match(html, /<nav class="rww-bar" aria-label="Breadcrumb">/, tool);
     assert.match(html, /href="https:\/\/ryanwallworkshop\.com\/"/, tool);
     assert.match(html, /<li><a href="\/">Real Estate Tools<\/a><\/li>/, tool);
+  }
+});
+
+test('template has no links to the GitHub repo', async () => {
+  for (const f of ['index.html', '404.html']) {
+    assert.doesNotMatch(await readFile(join(apps, '_template', 'public', f), 'utf8'), /github\.com/i, f);
   }
 });
 

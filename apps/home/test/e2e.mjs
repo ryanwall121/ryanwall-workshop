@@ -19,8 +19,10 @@ const csp = headers.match(/^\/\r?\n\s+Content-Security-Policy: (.+)$/m)?.[1];
 assert.ok(csp, '_headers should set a CSP for /');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+let delayMain = 0; // ms; simulates a slow machine where scripts run after the first paint
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
+  if (path === '/main.js' && delayMain) await new Promise((r) => setTimeout(r, delayMain));
   const file = path === '/' ? 'index.html' : path.slice(1);
   try {
     const body = await readFile(join(pub, file));
@@ -72,6 +74,9 @@ await check('metrics panel measures this page, INP appears after a click', async
   await page.click('#hood-title');
   await page.waitForSelector('[data-metric="INP"][data-state="measured"]', { timeout: 5000 });
   assert.match(await page.textContent('[data-weight]'), /^\d+ requests, .+ over the wire, .+ of it JavaScript/);
+  // The marker slides with transform (no layout work), not left.
+  assert.match(await page.$eval('[data-metric="LCP"] .m-marker', (el) => getComputedStyle(el).transitionProperty), /^transform$/);
+  assert.notEqual(await page.$eval('[data-metric="LCP"] .m-marker', (el) => getComputedStyle(el).transform), 'none');
   // A static page that jumps around would be embarrassing given the section's claims.
   assert.equal(await page.textContent('[data-metric="CLS"] .m-value'), '0');
   await page.locator('#under-the-hood').screenshot({ path: join(shots, 'metrics.png') });
@@ -85,6 +90,9 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   await page.keyboard.press('Control+k');
   assert.ok(await page.$eval('#palette', (d) => d.open));
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'combobox');
+
+  const ring = await page.$eval('#palette input', (el) => getComputedStyle(el).outlineStyle);
+  assert.notEqual(ring, 'none', 'the search box shows where focus is');
 
   await page.keyboard.type('insp');
   const first = page.locator('#palette-list [role="option"]').first();
@@ -105,10 +113,10 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   await page.click('#palette-open');
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'palette-open', 'focus returns to the button');
-  await page.focus('.card-meta a');
+  await page.focus('.nav a');
   await page.keyboard.press('Control+k');
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source', 'focus returns to the link');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Tools', 'focus returns to the link');
 
   await page.keyboard.press('/');
   assert.ok(await page.$eval('#palette', (d) => d.open), '"/" opens it too');
@@ -130,9 +138,56 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   await context.close();
 });
 
+await check('no layout shift even when the scripts arrive after first paint', async () => {
+  // On a fast machine main.js runs before the first paint, and shifts before paint don't count.
+  // Ryan's Windows PC was slower, and CLS read 0.002. Delaying the script reproduces that here.
+  delayMain = 400;
+  try {
+    const { page, context, errors } = await openPage();
+    await page.waitForSelector('#palette-open:not([hidden])');
+    await page.waitForTimeout(500);
+    // Read the raw entries: the panel rounds anything under 0.001 to "0", which hid this once.
+    const shifts = await page.evaluate(() => new Promise((resolve) => {
+      new PerformanceObserver((list, obs) => { obs.disconnect(); resolve(list.getEntries().map((e) => e.value)); })
+        .observe({ type: 'layout-shift', buffered: true });
+      setTimeout(() => resolve([]), 300); // no entries at all: the observer never fires
+    }));
+    assert.deepEqual(shifts, [], `layout shifts: ${shifts}`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  } finally { delayMain = 0; }
+});
+
+await check('polish: below-the-fold blocks rise in, on-screen ones never hide, numbers land on the real value', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForSelector('.hero-glow');
+  // Nothing in the first screen is hidden (that would flash and could delay LCP).
+  const hiddenAbove = await page.$$eval('.rv', (els) => els.filter((e) => e.getBoundingClientRect().top < innerHeight).length);
+  assert.equal(hiddenAbove, 0);
+  assert.ok(await page.$$eval('.rv:not(.in)', (els) => els.length) > 0, 'blocks further down wait to be revealed');
+  // The intro paragraph is still plain text, one node, unchanged by the polish.
+  assert.match(await page.textContent('.hero .lede'), /^Marketer and technical SEO/);
+
+  await page.locator('#metrics').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  assert.equal(await page.$$eval('#under-the-hood .rv:not(.in)', (els) => els.length), 0, 'everything in view has arrived');
+  // After the roll, each value reads exactly what metrics.js measured (no half-finished number left behind).
+  const lcp = await page.textContent('[data-metric="LCP"] .m-value');
+  assert.match(lcp, /^\d+ ms$|^\d+\.\d\d s$/);
+  const raw = await page.evaluate(() => new Promise((ok) => new PerformanceObserver((l) => ok(l.getEntries().at(-1).startTime)).observe({ type: 'largest-contentful-paint', buffered: true })));
+  assert.equal(lcp, raw >= 1000 ? `${(raw / 1000).toFixed(2)} s` : `${Math.round(raw)} ms`);
+
+  // The grain overlay must never catch clicks.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::after').pointerEvents), 'none');
+  await page.screenshot({ path: join(shots, 'polish-hood.png') });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 await check('reduced motion: field draws one still frame', async () => {
   const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
   await page.waitForSelector('#field[data-state="still"]', { timeout: 5000 });
+  assert.equal(await page.$$eval('.rv', (els) => els.length), 0, 'no reveal animation for people who ask for less motion');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -140,6 +195,10 @@ await check('reduced motion: field draws one still frame', async () => {
 await check('dark mode and a phone-sized screen', async () => {
   const { page, context, errors } = await openPage({ colorScheme: 'dark', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await page.waitForSelector('#field[data-state="running"]', { timeout: 5000 });
+  // Tapping a card must not leave it lifted (sticky :hover on touch screens).
+  await page.hover('#project-grid .card');
+  await page.waitForTimeout(250);
+  assert.equal(await page.$eval('#project-grid .card', (el) => getComputedStyle(el).transform), 'none', 'card stays put on a touch screen');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.equal(overflow, 0, 'no sideways scrolling');
   await page.screenshot({ path: join(shots, 'phone-dark.png'), fullPage: true });
@@ -164,8 +223,9 @@ await check('JSON-LD parses and lists every tool card', async () => {
   await context.close();
 });
 
-await check('no public copy says "portfolio" or uses em dashes', async () => {
+await check('no public copy says "portfolio", uses em dashes or links to GitHub', async () => {
   const html = await readFile(join(pub, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /github\.com/i, 'Ryan shares the repo on request; the public site does not link it');
   assert.doesNotMatch(html, /portfolio/i);
   assert.doesNotMatch(html, /—/);
 });

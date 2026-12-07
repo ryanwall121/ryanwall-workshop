@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="up-reveal up-glow up-intro up-cards up-count up-grain up-links">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ryan Wall | Workshop: JavaScript tools and experiments</title>
-  <meta name="description" content="Ryan Wall's workshop: JavaScript tools you can use, each with its source code, tests and notes on what broke while building it.">
+  <meta name="description" content="Ryan Wall's workshop: JavaScript tools you can use, built and tested by hand in plain JavaScript.">
   <link rel="canonical" href="https://ryanwallworkshop.com/">
   <meta name="author" content="Ryan Wall">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -28,6 +28,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/polish.css">
   <link rel="modulepreload" href="/js/field.js">
 
   <script type="application/ld+json">
@@ -40,8 +41,7 @@
         "name": "Ryan Wall",
         "url": "https://ryanwallworkshop.com/",
         "jobTitle": "Technical SEO and Marketer",
-        "knowsAbout": ["JavaScript", "Technical SEO", "Web performance", "WordPress"],
-        "sameAs": ["https://github.com/ryanwall121"]
+        "knowsAbout": ["JavaScript", "Technical SEO", "Web performance", "WordPress"]
       },
       {
         "@type": "WebSite",
@@ -95,7 +95,7 @@
   <header class="site-header">
     <div class="wrap header-row">
       <a class="brand" href="/" aria-label="Ryan Wall Workshop home">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><text x="16" y="21.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="-.5">RW</text></svg>
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
         <span>Ryan Wall <em>Workshop</em></span>
       </a>
       <nav aria-label="Main" class="header-nav">
@@ -120,7 +120,7 @@
         <p class="eyebrow">Workshop</p>
         <h1 id="hero-title">Ryan Wall</h1>
         <!-- DRAFT intro: Ryan to confirm or replace -->
-        <p class="lede">Marketer and technical SEO with eleven years in WordPress, site performance and local search. This is where I build JavaScript tools with an AI pair programmer, then publish the code, the tests and the list of everything that broke.</p>
+        <p class="lede">Marketer and technical SEO with eleven years in WordPress, site performance and local search. This is where I build JavaScript tools with an AI pair programmer, then test them properly and keep notes on everything that broke.</p>
         <p class="hero-hint muted">Move your pointer over the dots. They have opinions about personal space.</p>
       </div>
     </section>
@@ -128,7 +128,7 @@
     <section id="tools" class="wrap section" aria-labelledby="tools-title" tabindex="-1">
       <div class="section-head">
         <h2 id="tools-title">Tools</h2>
-        <p class="muted">Free to use. Each one runs on its own subdomain and links to its source.</p>
+        <p class="muted">Free to use. Each one runs on its own subdomain.</p>
       </div>
 
       <!--
@@ -142,7 +142,6 @@
           <ul class="tags" aria-label="Built with">
             <li>JavaScript</li><li>Canvas</li>
           </ul>
-          <p class="card-meta"><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/SLUG">Source</a></p>
         </li>
       -->
       <ul class="grid" id="project-grid">
@@ -155,7 +154,6 @@
           <ul class="tags" aria-label="Built with">
             <li>Cloudflare Worker</li><li>DOMParser</li><li>IndexedDB</li><li>Canvas text metrics</li>
           </ul>
-          <p class="card-meta"><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/seotools">Source</a> · <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/seotools/FIXLOG.md">What broke</a></p>
         </li>
       </ul>
       <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
@@ -176,7 +174,6 @@
           <ul class="tags" aria-label="Built with">
             <li>SVG map</li><li>Open data</li><li>Calculators</li>
           </ul>
-          <p class="card-meta"><a href="https://github.com/ryanwall121/ryanwall-workshop/tree/main/apps/realestate">Source</a></p>
         </li>
       </ul>
           </section>
@@ -225,13 +222,13 @@
           <h3>How the page does it</h3>
           <dl>
             <dt>The dots</dt>
-            <dd>An <code>OffscreenCanvas</code> handed to a Web Worker. The main thread only forwards pointer positions, so the animation can't make a click feel slow. It pauses when it's off screen or the tab is hidden, and holds still if your system asks for reduced motion. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/public/js/field-worker.js">field-worker.js</a></dd>
+            <dd>An <code>OffscreenCanvas</code> handed to a Web Worker. The main thread only forwards pointer positions, so the animation can't make a click feel slow. It pauses when it's off screen or the tab is hidden, and holds still if your system asks for reduced motion.</dd>
             <dt>The numbers</dt>
-            <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same rules Chrome reports to Google. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/public/js/vitals.js">vitals.js</a></dd>
+            <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same rules Chrome reports to Google.</dd>
             <dt>The search</dt>
-            <dd>Press <kbd data-mod-key>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>. A fuzzy matcher scores every alignment of your letters with a small dynamic program, favoring word starts and runs. It builds its list from the page, so new tools show up without extra code. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/public/js/fuzzy.js">fuzzy.js</a></dd>
+            <dd>Press <kbd data-mod-key>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>. A fuzzy matcher scores every alignment of your letters with a small dynamic program, favoring word starts and runs. It builds its list from the page, so new tools show up without extra code.</dd>
             <dt>The rest</dt>
-            <dd>Plain HTML, CSS and ES modules. No framework, no build step, a strict Content Security Policy, and tests for every pure function. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/FIXLOG.md">What broke while building it</a>.</dd>
+            <dd>Plain HTML, CSS and ES modules. No framework, no build step, a strict Content Security Policy, and tests for every pure function.</dd>
           </dl>
         </div>
       </div>
@@ -240,7 +237,7 @@
     <section id="about" class="wrap section" aria-labelledby="about-title" tabindex="-1">
       <h2 id="about-title">About</h2>
       <!-- Ryan to supply: short bio, photo (about/ryan.jpg) and contact links. Nothing here is final. -->
-      <p>Plain HTML, CSS and JavaScript. No framework, no build step, no tracking scripts. Every tool here is a separate static site deployed on Cloudflare from one <a href="https://github.com/ryanwall121/ryanwall-workshop">public GitHub repository</a>, so the code is open for anyone to read.</p>
+      <p>Plain HTML, CSS and JavaScript. No framework, no build step, no tracking scripts. Every tool here is a separate static site on Cloudflare's edge.</p>
     </section>
   </main>
 
@@ -251,16 +248,11 @@
       <ul id="palette-list" role="listbox" aria-label="Results"></ul>
       <p class="palette-foot muted"><span data-status role="status"></span><span><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</span></p>
     </div>
-    <!-- Extra commands for the palette. Hidden; the palette reads them. -->
-    <div hidden>
-      <a href="https://github.com/ryanwall121/ryanwall-workshop" data-palette-action="View the source on GitHub" data-keywords="code repo git"></a>
-    </div>
   </dialog>
 
   <footer class="site-footer">
     <div class="wrap footer-row">
       <p>&copy; <span id="year">2026</span> Ryan Wall</p>
-      <p><a href="https://github.com/ryanwall121/ryanwall-workshop">Source on GitHub</a></p>
     </div>
   </footer>
 </body>

@@ -2,12 +2,32 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-07: Polish that would have slowed the page it was polishing
+- **Not a bug that shipped,** but a trade-off worth writing down. The preview faded the intro paragraph in word by word. Chrome doesn't count an element as painted while it has `opacity: 0`, and that paragraph is the page's Largest Contentful Paint. The fade would have moved LCP from about 0.1 s to about 1 s, on a page whose own panel reports LCP.
+- **Fix:** Dropped the word fade. The name keeps its light sweep, which only moves a gradient across text that is visible the whole time. Scroll reveals skip anything already on screen at load, for the same reason and to avoid a flash.
+- **Test:** The e2e check asserts nothing in the first screen gets the reveal class, and that every vitals number ends on exactly the value `PerformanceObserver` reported, not a half-rolled one.
+- Also: `test/site-polish.test.js` matched `<html lang="en">` exactly, so adding classes to `<html>` failed it. It now allows attributes after `lang`.
+
+### 2026-12-07: Layout shift on Ryan's PC, none in the cloud
+- **Symptom:** The e2e test expects CLS of 0. On Ryan's Windows PC it read 0.002, on `main` too. Here it passed every time.
+- **Cause:** The search button in the header is `hidden` until JavaScript starts the palette. Unhiding it adds its width to the nav, so Tools / Under the hood / About slide left. On a fast machine that happens before the first paint, and shifts before the first paint don't count. On a slower one the page paints first, then the links move.
+- **Found by:** Delaying `main.js` by 400 ms in the test server and logging each layout-shift entry's source node: the `<nav>`, every time.
+- **Fix:** The hidden button keeps its space (`visibility: hidden` instead of `display: none`), so showing it moves nothing. A new e2e test delays the script on purpose and asserts there are no layout-shift entries at all. It reads raw entries because the panel rounds anything under 0.001 to "0", which is how the delayed run first looked like a pass.
+- **Lesson:** A test machine that's faster than your visitors hides a whole class of bugs. Make the slow path happen on purpose.
+
+### 2026-12-07: Design review fixes
+- The search box had `outline: none`, so keyboard users couldn't see focus land in it. It now has an inset accent ring; the e2e test checks the outline isn't `none`.
+- Cards lifted on `:hover`, which sticks after a tap on phones. The rule is now inside `@media (hover: hover)` (in the shared `styles.css`, so Page Inspector gets the fix too). The phone e2e test hovers a card and checks it didn't move.
+- The "Poor" rating used a red close to the rust accent, so a bad score looked like a link. It's now a crimson (`--status-poor`).
+- The meter marker animated `left`, which re-runs layout every frame. It now slides with `transform`, as a full-width layer whose `::before` is the dot, so `translateX(%)` maps straight onto the track.
+
 ### 2026-12-07: Home e2e test failed on a Windows checkout
 - **Symptom:** `npm run test:e2e:home` stopped at "_headers should set a CSP for /" on Windows, though the CSP is there.
 - **Found by:** Running the test suite on a Windows PC before merging the Page Inspector.
 - **Cause:** Git on Windows checks files out with CRLF line endings. The regex that reads the CSP out of `_headers` expected a bare `
 ` after the path line.
-- **Fix:** The regex now accepts `?
+- **Fix:** The regex now accepts `
+?
 `. Cloudflare reads either ending, so only the test was wrong.
 
 ### 2026-12-07: Closing the search box sent focus to the wrong place

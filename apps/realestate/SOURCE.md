@@ -10,4 +10,4 @@ node scripts/sync-realestate.mjs ../wealthbuilders-tools
 The weekly "Sync real estate tools" GitHub Action does the same and opens a pull request when anything changed (setup in SYNC.md).
 The old standalone calculator (`apps/calculator` there) is not copied: `/calculator/` redirects to the toolkit.
 
-Last synced from: 1671f4e 2026-12-07 Merge DSCR calculator tests (PR 2) into consolidated branch
+Last synced from: 6efedad 2026-12-07 Merge pull request #6 from ryanwall121/claude/project-thread-rau28m
