@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-07: Each deploy could turn the workers.dev address back on
+- **Symptom:** The first Workers Builds log warned that `workers_dev` was not set in `wrangler.jsonc`. The `*.workers.dev` address had been switched off in the dashboard, but Wrangler treats a missing setting as "on", so the next deploy could bring back a second public copy of the site.
+- **Found by:** Reading the build log after the first deploy.
+- **Cause:** The dashboard toggle and the config file disagreed, and on deploy the config file wins.
+- **Fix:** Added `"workers_dev": false` and `"preview_urls": false` to `apps/home/wrangler.jsonc` and to `apps/_template/wrangler.jsonc`, so new sites start with the same setting. Checked with `wrangler deploy --dry-run`.
+- **Lesson:** Settings that live in the repo should be set in the repo, not only in a dashboard.
+
 ### 2026-12-07: Closing the search box sent focus to the wrong place
 - **Symptom:** Open the palette with Ctrl+K while on a link, press Esc, and focus jumped to the header's search button instead of back to the link. A keyboard user loses their place.
 - **Found by:** The e2e test asserted focus returned to the button. It passed when the palette was opened by clicking the button and failed when opened by shortcut, which is the case that mattered.
