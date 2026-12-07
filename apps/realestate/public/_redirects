@@ -1,0 +1,4 @@
+# The market map moved from /map/ to /housing-market-map/ on 2026-12-07. 301 = moved for good,
+# so Google passes the old URL's standing to the new one. #metro-... share links survive the hop.
+/map /housing-market-map/ 301
+/map/* /housing-market-map/:splat 301

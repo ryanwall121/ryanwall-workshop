@@ -3,7 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Count the Cost</title>
+<title>Housing Market Map: US Rental Markets by Metro and Zip</title>
+<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<meta name="description" content="Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.">
+<link rel="canonical" href="https://realestate.ryanwallworkshop.com/housing-market-map/">
+<meta name="author" content="Ryan Wall">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ryan Wall Workshop">
+<meta property="og:title" content="Housing Market Map">
+<meta property="og:description" content="Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.">
+<meta property="og:url" content="https://realestate.ryanwallworkshop.com/housing-market-map/">
+<meta property="og:image" content="https://realestate.ryanwallworkshop.com/housing-market-map/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Housing Market Map on Ryan Wall Workshop">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Housing Market Map","url":"https://realestate.ryanwallworkshop.com/housing-market-map/","description":"Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
+<!-- /workshop-head -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -93,7 +115,7 @@ details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:no-preference){.u,.z{transition:opacity .25s,fill .35s}}
 
 /* SHARED SHELL v2 (Dec 2026; v2 adds the More menu and the phone bar): the same block sits at the end of the styles in all three tools
-   (Count the Cost map, Run the Numbers, Stewardship Toolkit). Change all three together. */
+   (Housing Market Map, Run the Numbers, Stewardship Toolkit). Change all three together. */
 .band{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .top{background:var(--navy);color:#fff}
 .top .band{padding-top:clamp(18px,2.4vw,28px);padding-bottom:0}
@@ -141,9 +163,13 @@ button{font-weight:600}
   </style>
 </head>
 <body>
+<!-- workshop-bar -->
+<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
+<nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
+<!-- /workshop-bar -->
 <header class="top"><div class="band">
 <div class="hero"><div>
-<h1>Count the cost before you build</h1>
+<h1>Housing Market Map</h1>
 <p class="sub">“By wisdom a house is built, and through understanding it is established.” <span style="white-space:nowrap">Proverbs 24:3 (NIV)</span></p>
 <span class="tag">Independent tool built on WealthBuilders market principles</span>
 </div><div class="kpis" id="kpis"></div></div>
@@ -435,7 +461,7 @@ function crumbCount(){if(!zipMode||!$('#crumb span'))return;const zd=Object.valu
   $('#crumb span').innerHTML=`Zip codes in <b>${esc(MAP.units[cur].n)}</b>: ${ok} colored by ${esc(ly.t.toLowerCase())}, ${zd.length-ok} without enough data.${lay==='ms'&&(ACT.has('j')||ACT.has('inv5'))?' Job growth, and supply where a zip has too few listings, use the metro\'s numbers.':''}${lay==='ms'&&zd.length&&!ok?(()=>{const miss=[...ACT].filter(k=>zd.every(d=>!(k in (d.mt||{}))));return miss.length?` <b>No ${esc(miss.map(k=>TSHORT[k].toLowerCase()).join(' or '))} data here</b>, so uncheck ${miss.length>1?'those tests':'that test'} or pick one measure in “Color the map by”.`:'';})():''}`;}
 function closeZips(){zipMode=false;$('#zl')&&($('#zl').innerHTML='');svg.classList.remove('dim');setVB([0,0,975,610],true);$('#crumb').innerHTML='';limit=50;recolor();legend();seg();if(cur)panelMetro(cur);renderTable();}
 const HZN={TRND:'Tornado',HRCN:'Hurricane',RFLD:'River flooding',CFLD:'Coastal flooding',HAIL:'Hail',WFIR:'Wildfire',ERQK:'Earthquake',SWND:'Strong wind',WNTW:'Winter weather',ISTM:'Ice storm',LNDS:'Landslide',HWAV:'Heat wave',DRGT:'Drought'};
-const PUB='/map/';
+const PUB='/housing-market-map/';
 async function deep(h){let m;
   if(m=h.match(/^metro-(\w+)$/)){if(geo==='c')await setGeo('m');if(MAP.units[m[1]])select(m[1]);return true;}
   if(m=h.match(/^county-(\d{5})$/)){await setGeo('c');if(CDATA.counties[m[1]])select(m[1]);return true;}

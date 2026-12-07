@@ -18,13 +18,17 @@ apps/
       js/               field (Web Worker dot field), metrics (live Core Web Vitals), palette (Ctrl+K search)
     test/               unit tests for the pure modules, e2e.mjs for the browser
     FIXLOG.md           what broke and how it was fixed
-      404.html, robots.txt, sitemap.xml, _headers, favicon.svg, og.png
+      404.html, robots.txt, sitemap.xml, _headers, og.png
+      favicon.svg/.ico, apple-touch-icon.png, icon-*.png, site.webmanifest  (npm run icons)
   _template/            starting point for each new sample site
   <slug>/               one folder per sample site -> <slug>.ryanwallworkshop.com
 scripts/
   new-site.mjs          copies _template into apps/<slug> and fills in names
+  make-icons.mjs        favicon set and manifest for every site, from the RW mark in icons/
+  make-share-images.mjs 1200x630 link preview images (og.png) for each page
 docs/
   cloudflare-setup.md   dashboard steps for the home page and each new site
+  site-polish.md        what every page should have (icons, share cards, SEO tags) and why
 ```
 
 ## Add a sample site
@@ -50,9 +54,10 @@ Any static server works, for example `npx serve apps/home/public`. To run it the
 
 ```
 npm install            # once, for Playwright
-npm test               # unit tests for every site (node:test, no dependencies)
+npm test               # unit tests for every site, plus test/site-polish.test.js (titles, canonicals, share images, icons on every page)
 npm run test:e2e:home  # home page in a real browser, with the production CSP applied
 npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at a fixture page
+npm run test:realestate   # every real estate page in a real browser, with the production CSP applied
 ```
 
 Screenshots from the e2e run go to `test-results/` (git-ignored).

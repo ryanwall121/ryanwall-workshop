@@ -3,14 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stewardship Toolkit</title>
+<title>Stewardship Toolkit: Rental and Debt Calculators</title>
+<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<meta name="description" content="Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.">
+<link rel="canonical" href="https://realestate.ryanwallworkshop.com/toolkit/">
+<meta name="author" content="Ryan Wall">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ryan Wall Workshop">
+<meta property="og:title" content="Stewardship Toolkit">
+<meta property="og:description" content="Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.">
+<meta property="og:url" content="https://realestate.ryanwallworkshop.com/toolkit/">
+<meta property="og:image" content="https://realestate.ryanwallworkshop.com/toolkit/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stewardship Toolkit on Ryan Wall Workshop">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Stewardship Toolkit","url":"https://realestate.ryanwallworkshop.com/toolkit/","description":"Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
+<!-- /workshop-head -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a careful underwriter's worksheet; plain, exact, every default dated or labelled as your assumption.
    IDEA: the four steps of a stewardship plan (clear debt, pick a market, test a deal, hold it) on one shelf.
    PICTURE: each tool's live answer drawn large beside its inputs, with one chart under it.
-   COLOUR and TYPE: companion to Count the Cost and the Rental Deal Analyzer: navy band, maroon rule, gold focus; Lato caps + Montserrat.
+   COLOUR and TYPE: companion to Housing Market Map and the Rental Deal Analyzer: navy band, maroon rule, gold focus; Lato caps + Montserrat.
    LAYOUT: navy band with the shared tool bar; inputs left, sticky result right; chart, table and sources below. */
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141a20);--card:light-dark(#fff,#1c242c);--ink:light-dark(#1d2a36,#e8edf2);--mute:light-dark(#566472,#a3b0bd);--line:light-dark(#d5dde4,#33404c);--navy:#045080;--maroon:#560e10;--gold:#d79c62;--nv:light-dark(#045080,#9cc4e4);--no:light-dark(#8a1c22,#e08a8f);--okbg:light-dark(#e3eef7,#1d3346);--nobg:light-dark(#f7e6e6,#3a2024);--estbg:light-dark(#fbf0e3,#3a2f22);
 --s1:light-dark(#1f6aa5,#5a9fd6);--s2:light-dark(#c98a4b,#b8913a);--s3:light-dark(#a8343b,#e0709f)}
@@ -109,7 +131,7 @@ button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.pri
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) minmax(0,140px)}.tk a{padding:10px 8px 8px;font-size:14px}.dt thead{display:none}.dt,.dt tbody{display:block}.dt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:0 6px;padding:8px 0;border-top:1px solid var(--line)}.dt tr:first-child{border-top:0}.dt td{display:block;padding:2px 0}.dt td:first-child{grid-column:1/4}.dt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.dt td:last-child{grid-row:1;grid-column:4}}
 
 /* SHARED SHELL v2 (Dec 2026; v2 adds the More menu and the phone bar): the same block sits at the end of the styles in all three tools
-   (Count the Cost map, Run the Numbers, Stewardship Toolkit). Change all three together. */
+   (Housing Market Map, Run the Numbers, Stewardship Toolkit). Change all three together. */
 .band{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .top{background:var(--navy);color:#fff}
 .top .band{padding-top:clamp(18px,2.4vw,28px);padding-bottom:0}
@@ -151,6 +173,10 @@ button{font-weight:600}
 </style>
 </head>
 <body>
+<!-- workshop-bar -->
+<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
+<nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
+<!-- /workshop-bar -->
 <header class="top"><div class="band">
   <h1 id="ttl">Stewardship toolkit</h1>
   <p class="sub" id="verse"></p>
@@ -175,7 +201,7 @@ button{font-weight:600}
         <ul><li class="mh">Loans and taxes</li><li><a href="#refi">Refinance break-even</a></li><li><a href="#x1031">1031 exchange deadlines</a></li></ul>
       </div>
     </details>
-    <a class="mapbtn" href="/map/"><span class="lg">Market map</span><span class="sh">Map</span></a>
+    <a class="mapbtn" href="/housing-market-map/"><span class="lg">Market map</span><span class="sh">Map</span></a>
   </nav>
 </div></header>
 
@@ -189,7 +215,7 @@ button{font-weight:600}
     <a class="card" href="#brrrr"><span class="n">3</span><h3>BRRRR deal analyzer</h3><p>For a fixer: comps and ARV, rehab budget, maximum offer, both exits (refinance or sell), stress tests and a go or no-go.</p><span class="go">Open →</span></a>
     <a class="card" href="#wealth"><span class="n">4</span><h3>Wealth projection</h3><p>Year by year: cash flow, tax effect of depreciation, principal paid and appreciation, added up into net worth.</p><span class="go">Open →</span></a>
   </div>
-  <div class="mapcard"><p><b>Still choosing where to buy?</b> The market map compares median home price with median household income for every metro, county, city and zip.</p><a href="/map/">Open the market map</a></div>
+  <div class="mapcard"><p><b>Still choosing where to buy?</b> The market map compares median home price with median household income for every metro, county, city and zip.</p><a href="/housing-market-map/">Open the market map</a></div>
   <p class="src" style="margin-top:20px">These are independent tools. WealthBuilders did not make or review them, and nothing here is financial, tax or legal advice.</p>
 </section>
 
