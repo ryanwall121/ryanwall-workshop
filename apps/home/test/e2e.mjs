@@ -113,10 +113,10 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   await page.click('#palette-open');
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'palette-open', 'focus returns to the button');
-  await page.focus('.card-meta a');
+  await page.focus('.nav a');
   await page.keyboard.press('Control+k');
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source', 'focus returns to the link');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Tools', 'focus returns to the link');
 
   await page.keyboard.press('/');
   assert.ok(await page.$eval('#palette', (d) => d.open), '"/" opens it too');
@@ -196,8 +196,9 @@ await check('JSON-LD parses and lists every tool card', async () => {
   await context.close();
 });
 
-await check('no public copy says "portfolio" or uses em dashes', async () => {
+await check('no public copy says "portfolio", uses em dashes or links to GitHub', async () => {
   const html = await readFile(join(pub, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /github\.com/i, 'Ryan shares the repo on request; the public site does not link it');
   assert.doesNotMatch(html, /portfolio/i);
   assert.doesNotMatch(html, /—/);
 });
