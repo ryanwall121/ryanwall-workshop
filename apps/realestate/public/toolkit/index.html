@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stewardship Toolkit: Rental and Debt Calculators</title>
-<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<title>Stewardship Toolkit: Rental and Debt Calculators</title><!-- workshop-head: added by scripts/sync-realestate.mjs -->
 <meta name="description" content="Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.">
 <link rel="canonical" href="https://realestate.ryanwallworkshop.com/toolkit/">
 <meta name="author" content="Ryan Wall">
@@ -26,8 +25,13 @@
 <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Stewardship Toolkit","url":"https://realestate.ryanwallworkshop.com/toolkit/","description":"Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
 <!-- /workshop-head -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A set of personal finance and rental property calculators: debt snowball, rental deal analyzer, BRRRR analyzer, DSCR loan calculator, wealth projection and more. Enter your numbers and see live results, charts and tables. Works like a real estate investor's worksheet.">
+<style>/* Fonts are hosted with the page (SIL Open Font License, see fonts/), so no visitor data goes to Google. */
+@font-face{font-family:'Lato';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lato-400.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lato-700.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/montserrat.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: a careful underwriter's worksheet; plain, exact, every default dated or labelled as your assumption.
    IDEA: the four steps of a stewardship plan (clear debt, pick a market, test a deal, hold it) on one shelf.
@@ -66,7 +70,7 @@ button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
 .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .chip{border-radius:8px;padding:10px 12px;background:var(--okbg);color:var(--nv)}.chip.bad{background:var(--nobg);color:var(--no)}
 .chip b{display:block;font:700 22px/1.1 Lato,sans-serif;font-variant-numeric:tabular-nums}.chip span{font-size:13px;line-height:1.3;display:block}
-.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:16px 0 0;font-size:14px}.stats dt{color:var(--mute)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.stats{display:grid;grid-template-columns:minmax(55%,1fr) minmax(0,auto);gap:4px 12px;margin:16px 0 0;font-size:14px}.stats dt{color:var(--mute)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button{flex:1 1 auto}
 .msg{font-size:13px;color:var(--mute);min-height:1.3em;margin:6px 0 0}.warn{color:var(--no);font-size:14px;margin:10px 0 0}
 .mute{color:var(--mute);font-size:14px}
@@ -114,6 +118,7 @@ details.tbl summary{cursor:pointer;font-weight:600;color:var(--nv);min-height:36
 .ver{list-style:none;margin:0 0 10px;padding:0}.ver li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ver li:first-child{border-top:0}
 .ver b.k{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px;background:var(--okbg);color:var(--nv)}.ver li.no b.k{background:var(--nobg);color:var(--no)}.ver small{display:block;color:var(--mute);font-size:13px}
 #b_big.go{color:var(--nv)}#b_big.mid{color:light-dark(#8a5a1e,#e3b583)}#b_big.no{color:var(--no)}
+.big.mid,.res.mid{color:var(--ink)}.big.good,.res.good{color:light-dark(#1e7a3c,#7fd49a)}.chip.mid,#v-run .chip.mid{background:var(--bg);color:var(--ink)}
 button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.pri:hover{background:var(--maroon);border-color:var(--maroon)}
 @media(max-width:600px){.exits{grid-template-columns:minmax(0,1fr)}.rt tr{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px!important}.rt td:first-child{grid-column:1/2!important}.rt td:last-child{grid-column:3!important}.ct td:first-child{grid-column:1/3!important}.ct tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important}.ct td:last-child{grid-column:3!important}}
 #v-brrrr .f .pr input{padding-right:40px}
@@ -127,7 +132,7 @@ button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.pri
 .cards.mini .card{padding:16px}.cards.mini .card h3{font-size:18px}.cards.mini .card p{font-size:14px}
 @media(max-width:1100px){.trio{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
+@media(max-width:860px){.wrap,.wrap.wide{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) minmax(0,140px)}.tk a{padding:10px 8px 8px;font-size:14px}.dt thead{display:none}.dt,.dt tbody{display:block}.dt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:0 6px;padding:8px 0;border-top:1px solid var(--line)}.dt tr:first-child{border-top:0}.dt td{display:block;padding:2px 0}.dt td:first-child{grid-column:1/4}.dt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.dt td:last-child{grid-row:1;grid-column:4}}
 
 /* SHARED SHELL v2 (Dec 2026; v2 adds the More menu and the phone bar): the same block sits at the end of the styles in all three tools
@@ -172,11 +177,11 @@ button{font-weight:600}
 }
 </style>
 </head>
-<body>
-<!-- workshop-bar -->
+<body><!-- workshop-bar -->
 <style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
 <nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
 <!-- /workshop-bar -->
+
 <header class="top"><div class="band">
   <h1 id="ttl">Stewardship toolkit</h1>
   <p class="sub" id="verse"></p>
@@ -198,10 +203,10 @@ button{font-weight:600}
         <ul class="ph"><li class="mh">The steps</li><li><a href="#debt">Debt snowball</a></li><li><a href="#run">Rental deal analyzer</a></li><li><a href="#brrrr">BRRRR analyzer</a></li><li><a href="#wealth">Wealth projection</a></li></ul>
         <ul><li class="mh">Plan</li><li><a href="#freedom">Freedom number</a></li><li><a href="#giving">Giving planner</a></li><li><a href="/triple-x/">Triple X Factor planner</a></li><li><a href="#mortgage">Mortgage payoff</a></li></ul>
         <ul><li class="mh">Buy</li><li><a href="#compare">Deal comparison</a></li><li><a href="#hack">House hack</a></li><li><a href="#rentbuy">Rent vs. buy</a></li><li><a href="#seller">Seller financing</a></li></ul>
-        <ul><li class="mh">Loans and taxes</li><li><a href="#refi">Refinance break-even</a></li><li><a href="#x1031">1031 exchange deadlines</a></li></ul>
+        <ul><li class="mh">Loans and taxes</li><li><a href="#refi">Refinance break-even</a></li><li><a href="#x1031">1031 exchange deadlines</a></li><li><a href="#dscr">DSCR loan calculator</a></li></ul>
       </div>
     </details>
-    <a class="mapbtn" href="/housing-market-map/"><span class="lg">Market map</span><span class="sh">Map</span></a>
+    <a class="mapbtn" href="/housing-market-map/"><span class="lg">Housing Market Map</span><span class="sh">Map</span></a>
   </nav>
 </div></header>
 
@@ -215,7 +220,7 @@ button{font-weight:600}
     <a class="card" href="#brrrr"><span class="n">3</span><h3>BRRRR deal analyzer</h3><p>For a fixer: comps and ARV, rehab budget, maximum offer, both exits (refinance or sell), stress tests and a go or no-go.</p><span class="go">Open →</span></a>
     <a class="card" href="#wealth"><span class="n">4</span><h3>Wealth projection</h3><p>Year by year: cash flow, tax effect of depreciation, principal paid and appreciation, added up into net worth.</p><span class="go">Open →</span></a>
   </div>
-  <div class="mapcard"><p><b>Still choosing where to buy?</b> The market map compares median home price with median household income for every metro, county, city and zip.</p><a href="/housing-market-map/">Open the market map</a></div>
+  <div class="mapcard"><p><b>Still choosing where to buy?</b> The Housing Market Map compares median home price with median household income for every metro, county, city and zip.</p><a href="/housing-market-map/">Open the Housing Market Map</a></div>
   <p class="src" style="margin-top:20px">These are independent tools. WealthBuilders did not make or review them, and nothing here is financial, tax or legal advice.</p>
 </section>
 
@@ -615,14 +620,17 @@ function drawDebt() {
   const W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const {plan, base, start} = DR, owed = plan.path[0];
   if (!owed) { s.innerHTML = ''; return; }
-  const N = Math.min(600, Math.max(plan.path.length, base.path.length) - 1), sc = scale(0, owed), top = sc.top;
-  const L = W < 520 ? 44 : 56, R = 12, T = 10, B = 26, x = m => L + (W - L - R) * m / N, y = v => T + (H - T - B) * (1 - v / top);
+  const N = Math.min(600, Math.max(plan.path.length, base.path.length) - 1);
+  // When a minimum doesn't cover the interest, "minimums only" can grow without limit: cap the axis at 2x today's balance and clip the line
+  const hi = Math.max(...plan.path, ...base.path), sc = scale(0, Math.min(hi, owed * 2)), top = sc.top, over = hi > top;
+  const L = W < 520 ? 44 : 56, R = 12, T = over ? 28 : 10, B = 26, x = m => L + (W - L - R) * m / N, y = v => T + (H - T - B) * (1 - v / top);
   const line = p => p.map((v, m) => (m ? 'L' : 'M') + x(m).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
   let g = '';
   for (const v of sc.t) { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="var(--mute)">${kfmt(v)}</text>`; }
   const step = N <= 36 ? 6 : N <= 120 ? 12 : N <= 300 ? 60 : 120, every = W < 520 ? 2 : 1;
   for (let m = 0, k = 0; m <= N; m += step, k++) if (k % every === 0) g += `<text x="${x(m)}" y="${H - 6}" font-size="12" text-anchor="middle" fill="var(--mute)">${m === 0 ? 'Start' : (m % 12 ? m + ' mo' : m / 12 + ' yr')}</text>`;
-  s.innerHTML = g + `<path d="${line(base.path)}" fill="none" stroke="var(--s3)" stroke-width="2"/><path d="${line(plan.path)}" fill="none" stroke="var(--s1)" stroke-width="2.5"/>` +
+  if (over) { const last = base.path[Math.min(N, base.path.length - 1)]; g += `<text x="${W - R}" y="14" font-size="12" text-anchor="end" fill="var(--s3)">${W < 520 ? 'Minimums only' : 'Minimums only climbs off the chart'}: ${kfmt(last)} by ${N % 12 ? N + ' mo' : N / 12 + ' yr'} ↑</text>`; }
+  s.innerHTML = `<defs><clipPath id="dclip"><rect x="${L}" y="${T - 2}" width="${W - L - R}" height="${H - T - B + 4}"/></clipPath></defs>` + g + `<g clip-path="url(#dclip)"><path d="${line(base.path)}" fill="none" stroke="var(--s3)" stroke-width="2"/><path d="${line(plan.path)}" fill="none" stroke="var(--s1)" stroke-width="2.5"/></g>` +
     `<line id="dx" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" id="dhit"/>`;
   const tip = $('dtip'), hit = $('dhit');
   const move = e => {
@@ -630,7 +638,7 @@ function drawDebt() {
     const a = plan.path[Math.min(m, plan.path.length - 1)], b = base.path[Math.min(m, base.path.length - 1)];
     $('dx').setAttribute('x1', x(m)); $('dx').setAttribute('x2', x(m)); $('dx').setAttribute('visibility', 'visible');
     tip.innerHTML = `<b>${m ? monthName(start, m) : 'Today'}</b><div><i style="background:var(--s1)"></i>Your plan ${usd(a)}</div><div><i style="background:var(--s3)"></i>Minimums only ${usd(b)}</div>`;
-    placeTip(tip, fig, x(m), Math.min(y(a), y(b)));
+    placeTip(tip, fig, x(m), Math.max(T, Math.min(y(a), y(b))));
   };
   hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
   hit.addEventListener('pointerleave', () => { tip.hidden = true; $('dx').setAttribute('visibility', 'hidden'); });
@@ -818,7 +826,7 @@ function calcBrrrr() {
     (num('b_ask') > 0 ? ` Asking is ${usd(num('b_ask'))}${num('b_ask') > r.mao ? ', above the maximum, so this one needs negotiating.' : '.'}` : '');
   // exits
   $('b_exits').innerHTML =
-    `<div class="ex"><h4>A · Rent and refinance</h4><div class="res${r.cf < 300 ? ' bad' : ''}">${usd(r.cf)}/mo</div><div class="rl">cash flow after the refinance (goal $300+)</div><dl class="stats">` +
+    `<div class="ex"><h4>A · Rent and refinance</h4><div class="res${r.cf < 0 ? ' bad' : r.cf < 300 ? ' mid' : ' good'}">${usd(r.cf)}/mo</div><div class="rl">cash flow after the refinance (goal $300+)</div><dl class="stats">` +
     `<dt>New loan (${num('b_ltv')}% of ARV)</dt><dd>${usd(r.newLoan)}</dd><dt>Cash back at refinance</dt><dd>${usd(r.cashBack)}</dd><dt>Cash left in the deal</dt><dd>${r.cashLeft <= 0 ? 'none, ' + usd(-r.cashLeft) + ' extra' : usd(r.cashLeft)}</dd>` +
     `<dt>Cash-on-cash</dt><dd>${cocTxt(r)}</dd><dt>Mortgage (P&amp;I)</dt><dd>${usd(r.pi)}/mo</dd><dt>Equity left in</dt><dd>${usd(r.equity)}</dd></dl></div>` +
     `<div class="ex"><h4>B · Sell</h4><div class="res${r.profit <= 0 ? ' bad' : ''}">${usd(r.profit)}</div><div class="rl">profit after every cost</div><dl class="stats">` +
@@ -842,7 +850,7 @@ function calcBrrrr() {
   const base3 = checks.slice(0, 3).every(c => c[0]), all = base3 && checks[3][0];
   const v = all ? ['Go', 'go', 'The numbers work before the work begins.'] : base3 ? ['Caution', 'mid', 'Works on paper, but not under every stress. Renegotiate or add margin.'] : ['No-go', 'no', 'The numbers don’t work at this price. Walk, or offer less.'];
   $('b_big').textContent = v[0]; $('b_big').className = 'big ' + v[1]; $('b_bigl').textContent = v[2];
-  $('b_chips').innerHTML = `<div class="chip${okOffer ? '' : ' bad'}"><b>${usd(r.mao)}</b><span>maximum offer</span></div><div class="chip${r.cf >= 300 ? '' : ' bad'}"><b>${usd(r.cf)}</b><span>per month after refinance</span></div>`;
+  $('b_chips').innerHTML = `<div class="chip${okOffer ? '' : ' bad'}"><b>${usd(r.mao)}</b><span>maximum offer</span></div><div class="chip${r.cf >= 300 ? '' : r.cf >= 0 ? ' mid' : ' bad'}"><b>${usd(r.cf)}</b><span>per month after refinance</span></div>`;
   $('b_stats').innerHTML = `<dt>Cash you put in</dt><dd>${usd(r.cashIn)}</dd><dt>All-in cost</dt><dd>${usd(r.total)}</dd><dt>Cash left after refinance</dt><dd>${r.cashLeft <= 0 ? 'none' : usd(r.cashLeft)}</dd><dt>Cash-on-cash</dt><dd>${cocTxt(r)}</dd><dt>Profit if sold</dt><dd>${usd(r.profit)}</dd>` +
     (r.loan ? `<dt>Rehab loan interest and points</dt><dd>${usd(r.hmInt + r.pts)}</dd>` : '') + `<dt>Holding costs</dt><dd>${usd(r.carry)}</dd>`;
   const w = [];
@@ -909,9 +917,9 @@ function runTool(T) {
   const raw = {}; T.groups.forEach(g => g.f.forEach(f => { const e = $(T.id + '_' + f.id); raw[f.id] = f.t === 'check' ? e.checked : e.value; })); store.t[T.id] = raw; save();
   let r; try { r = T.calc(vals(T), H) || {}; } catch (e) { r = {big: '–', bigl: 'Check the numbers above.'}; }
   const id = T.id; T._r = r;
-  $(id + '_big').textContent = r.big ?? '–'; $(id + '_big').className = 'big' + (r.neg ? ' neg' : '') + (String(r.big ?? '').length > 12 ? ' sm' : '');
+  $(id + '_big').textContent = r.big ?? '–'; $(id + '_big').className = 'big' + (r.neg ? ' neg' : r.mid ? ' mid' : r.good ? ' good' : '') + (String(r.big ?? '').length > 12 ? ' sm' : '');
   $(id + '_bigl').textContent = r.bigl || '';
-  $(id + '_chips').innerHTML = (r.chips || []).map(([a, b, bad]) => `<div class="chip${bad ? ' bad' : ''}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $(id + '_chips').innerHTML = (r.chips || []).map(([a, b, bad]) => `<div class="chip${bad === 'mid' ? ' mid' : bad ? ' bad' : ''}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   $(id + '_stats').innerHTML = (r.stats || []).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $(id + '_warn').hidden = !(r.warn || []).length; $(id + '_warn').innerHTML = (r.warn || []).map(esc).join('<br><br>');
   const lk = $(id + '_link'); lk.hidden = !r.link; if (r.link) lk.innerHTML = `<a href="${esc(r.link.href)}" target="_blank" rel="noopener">${esc(r.link.text)}</a>`;
@@ -949,7 +957,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const num = id => { const v = parseFloat(String($(id).value).replace(/[^0-9.\-]/g, '')); return isFinite(v) ? v : 0; };
 const fmt0 = n => Math.round(n).toLocaleString('en-US');
 const usd = n => (n < 0 ? '−$' : '$') + fmt0(Math.abs(n));
-const pct = (n, d = 1) => isFinite(n) ? n.toFixed(d) + '%' : '–';
+const pct = (n, d = 1) => isFinite(n) ? n.toFixed(d).replace('-', '−') + '%' : '–';
 const MONEY = ['price','rehab','rent','oth','tax','ins','hoa','util'];
 // NerdWallet state averages, $400K dwelling, Quadrant sample rates, May 2026
 const INS = {AL:4285,AK:1385,AZ:3415,AR:4955,CA:1820,CO:3910,CT:2135,DE:1365,FL:2845,GA:3225,HI:900,ID:2195,IL:3240,IN:2985,IA:3765,KS:5455,KY:3795,LA:2020,ME:1525,MD:2375,MA:1645,MI:2415,MN:3615,MS:4445,MO:3805,MT:3765,NE:6015,NV:1635,NH:1500,NJ:1480,NM:2800,NY:1710,NC:3025,ND:3510,OH:2080,OK:7255,OR:1705,PA:1720,RI:2230,SC:3205,SD:3965,TN:4220,TX:4915,UT:1810,VT:1170,VA:2265,WA:1880,DC:1645,WV:2465,WI:2175,WY:1805};
@@ -1008,17 +1016,17 @@ function calc() {
 }
 
 function chip(ok, label, val, note) {
-  const c = ok === null ? 'na' : ok ? 'ok' : '';
-  const word = ok === null ? 'No data' : ok ? 'Pass' : 'Miss';
+  const c = ok === null ? 'na' : ok === 'mid' ? 'mid' : ok ? 'ok' : '';
+  const word = ok === null ? 'No data' : ok === 'mid' ? 'Below goal' : ok ? 'Pass' : 'Miss';
   return `<div class="chip ${c}"><i>${word}</i><b>${val}</b><span>${note}</span></div>`;
 }
 
 function render() {
   const r = calc();
   $('cf').textContent = usd(r.cf);
-  $('cf').classList.toggle('neg', r.cf < 300);
+  $('cf').classList.toggle('neg', r.cf < 0); $('cf').classList.toggle('mid', r.cf >= 0 && r.cf < 300); $('cf').classList.toggle('good', r.cf >= 300);
   $('chips').innerHTML = [
-    chip(r.cf >= 300, '', usd(r.cf) + '/mo', 'Cash flow, goal $300+'),
+    chip(r.cf >= 300 ? true : r.cf >= 0 ? 'mid' : false, '', usd(r.cf) + '/mo', 'Cash flow, goal $300+'),
     chip(isFinite(r.coc) ? r.coc >= 10 : null, '', pct(r.coc), 'Cash-on-cash, goal 10-20%'),
     chip(isFinite(r.rtp) ? r.rtp >= 1 : null, '', pct(r.rtp, 2), 'Rent to price, goal 1-1.5%'),
     `<div class="chip na"><i>Reference</i><b>${pct(r.cap)}</b><span>Cap rate (NOI ÷ price)</span></div>`

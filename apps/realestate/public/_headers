@@ -19,12 +19,15 @@
   Cache-Control: public, max-age=86400
 /*.png
   Cache-Control: public, max-age=86400
+/*.woff2
+  Cache-Control: public, max-age=604800
 # Market data changes quarterly at most; a day of caching keeps the 20 MB map snappy on repeat visits
 /*/data/*
   Cache-Control: public, max-age=86400
 
-# Scripts, data and styles from this site only, plus Google Fonts and the shared stylesheet.
+# Scripts, data, styles and fonts from this site only, plus the shared stylesheet. The tools host
+# their own fonts (fonts/ in each tool) since 2026-12-07, so Google Fonts is no longer allowed.
 # The tools are single-file pages with inline scripts, so scripts need 'unsafe-inline'; the rest
 # of the policy still blocks loading anything from other hosts or framing the pages.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://ryanwallworkshop.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://ryanwallworkshop.com; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'

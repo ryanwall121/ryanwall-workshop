@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Housing Market Map: US Rental Markets by Metro and Zip</title>
-<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<title>Housing Market Map: US Rental Markets by Metro and Zip</title><!-- workshop-head: added by scripts/sync-realestate.mjs -->
 <meta name="description" content="Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.">
 <link rel="canonical" href="https://realestate.ryanwallworkshop.com/housing-market-map/">
 <meta name="author" content="Ryan Wall">
@@ -26,8 +25,13 @@
 <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Housing Market Map","url":"https://realestate.ryanwallworkshop.com/housing-market-map/","description":"Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
 <!-- /workshop-head -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="An interactive US map that colors metros, counties, cities and zip codes by median home price to median household income, rent, supply, property tax, job growth, disaster risk and population. Pick tests, filter by population, and click any area for its numbers. Similar to a housing affordability heat map.">
+<style>/* Fonts are hosted with the page (SIL Open Font License, see fonts/), so no visitor data goes to Google. */
+@font-face{font-family:'Lato';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lato-400.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lato-700.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/montserrat.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: a newspaper graphics desk explaining where a paycheck still buys a house; plain, exact, sourced.
    IDEA: the conference slide's price-to-income map, made live: hover, search, rank, drill into zips.
@@ -65,6 +69,7 @@ button{cursor:pointer;background:var(--card)}button:hover{border-color:var(--ink
 .legend button{display:flex;align-items:center;gap:7px;padding:0 10px;font-size:14px;background:var(--card)}
 .legend button[aria-pressed=false]{opacity:.4}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 2px}.pick label{font-weight:600}.pick select{min-width:240px;font-weight:600;color:var(--navy);border-color:var(--navy)}#geo button{font-weight:600}.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+[hidden]{display:none!important}
 .tests{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:14px}.tests label{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;font-weight:600}.tests input{accent-color:var(--navy);width:16px;height:16px}.chk li.off{opacity:.45}
 .watch{margin-top:4px}.watch summary{min-height:36px;font-weight:600;color:var(--navy)}.watch ul{margin:4px 0 0;padding-left:18px;font-size:13px}.watch li{margin:0 0 6px}
 #lbl{pointer-events:none}#lbl text{fill:var(--ink);stroke:var(--card);paint-order:stroke;font-weight:600;font-family:Montserrat,system-ui,sans-serif}#lbl circle{fill:var(--ink)}
@@ -72,12 +77,13 @@ button{cursor:pointer;background:var(--card)}button:hover{border-color:var(--ink
 .fig svg.grab{cursor:grabbing}
 .ct{width:100%;border-collapse:collapse;font-size:13px}.ct th{font-weight:600;color:var(--mute);text-align:left;padding:4px 2px}.ct td{padding:6px 2px;border-top:1px solid var(--line);cursor:pointer}.ct tr:hover td{background:var(--plane)}.ct .n{text-align:right;white-space:nowrap}.ct .sw{display:inline-block;vertical-align:middle;margin-right:5px}
 .bc{font-size:13px;color:var(--mute);margin:-2px 0 6px;display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}.bc .lk{all:unset;cursor:pointer;color:var(--navy);text-decoration:underline;text-underline-offset:2px}.bc .lk:focus-visible{outline:2px solid var(--hi)}
-.pnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}.pnav .act{min-height:40px;padding:6px 8px;font-size:14px;font-weight:600;text-align:center;border-radius:8px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.popl{margin-top:6px;font-size:14px}
+.pnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}.pnav .act{min-height:40px;padding:6px 4px;font-size:13.5px;font-weight:600;text-align:center;border-radius:8px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .pnav .act:disabled{opacity:.45;cursor:default}.pnav .calc{background:var(--navy);color:#fff;border:1px solid var(--navy)}.pnav .calc:hover{background:var(--maroon);border-color:var(--maroon)}
 .spark{width:100%;height:auto;display:block;color:var(--ink)}
 .presb{margin-left:auto;font-weight:600}.ptitle{display:none}.share{width:100%}.share-url{width:100%;margin-top:12px;font-size:13px}
 body.present .top,body.present .ctl,body.present #lnote,body.present .search,body.present .tblsec,body.present details.src,body.present #crumb:empty{display:none}
-body.present main.band{padding:16px 24px;max-width:none}body.present .wrap{grid-template-columns:minmax(0,1fr) 340px}
+body.present main.band{padding:16px 24px;max-width:none}body.present .wrap{grid-template-columns:minmax(0,1fr) 380px}
 body.present .fig{max-height:calc(100vh - 150px);aspect-ratio:auto;height:calc(100vh - 150px)}body.present .panel{max-height:calc(100vh - 40px);overflow:auto}
 body.present .ptitle{display:flex;align-items:baseline;gap:14px;font:700 30px/1.1 Lato,system-ui,sans-serif;text-transform:uppercase;color:var(--navy);margin:0 0 6px}body.present .ptitle span{font:400 15px Montserrat,system-ui,sans-serif;text-transform:none;color:var(--mute)}
 .hcalc{display:inline-flex;align-items:center;min-height:36px;margin-left:10px;padding:4px 14px;border-radius:999px;background:var(--hi);color:#1b1b1b;font-weight:700;text-decoration:none;font-size:14px}.hcalc:hover{background:#fff}
@@ -86,7 +92,7 @@ body.present .ptitle{display:flex;align-items:baseline;gap:14px;font:700 30px/1.
 .panel dd b{display:inline-flex;align-items:center;gap:6px}
 .chk{list-style:none;margin:6px 0;padding:0;font-size:14px}.chk li{padding:2px 0}.chk .ok{color:light-dark(#045080,#9cc4e4);font-weight:600}.chk .no{color:light-dark(#8a1c22,#e08a8f)}.chk .na{color:var(--mute)}
 .sw{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
 .fig{position:relative;aspect-ratio:975/610;background:var(--card);border-radius:10px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .u{stroke:var(--card);stroke-width:.35;cursor:pointer;vector-effect:non-scaling-stroke}.u:hover,.u.sel{stroke:var(--ink);stroke-width:1.6}
@@ -96,7 +102,7 @@ body.present .ptitle{display:flex;align-items:baseline;gap:14px;font:700 30px/1.
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0002;max-width:240px;z-index:4}
 .panel{border:1px solid var(--line);border-top:4px solid var(--maroon);border-radius:10px;padding:16px;background:var(--card)}
 .panel .big{font:700 52px/1 Lato,sans-serif;color:light-dark(var(--navy),#9cc4e4)}
-.panel dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:14px 0;font-size:14px}.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;white-space:nowrap}
+.panel dl{display:grid;grid-template-columns:minmax(55%,1fr) minmax(0,auto);gap:4px 10px;margin:14px 0;font-size:14px}.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;overflow-wrap:anywhere}.panel dd b{white-space:nowrap}
 .warn{background:light-dark(#fff7c2,#3a3510);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
 .mute{color:var(--mute);font-size:14px}
 .crumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;min-height:44px}
@@ -162,11 +168,11 @@ button{font-weight:600}
   @media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}.kpis .kpi:nth-child(3){grid-column:1/-1}.kpi b{font-size:24px}.kpi span{font-size:13px}.presb{display:none}.hint{font-size:13px;bottom:8px;left:8px}.pick select{min-width:0;width:100%}.pick{width:100%}}
   </style>
 </head>
-<body>
-<!-- workshop-bar -->
+<body><!-- workshop-bar -->
 <style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
 <nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
 <!-- /workshop-bar -->
+
 <header class="top"><div class="band">
 <div class="hero"><div>
 <h1>Housing Market Map</h1>
@@ -187,12 +193,12 @@ button{font-weight:600}
         <ul><li class="mh">Loans and taxes</li><li><a href="/toolkit/#refi">Refinance break-even</a></li><li><a href="/toolkit/#x1031">1031 exchange deadlines</a></li></ul>
       </div>
     </details>
-    <a class="mapbtn" aria-current="page"><span class="lg">Market map</span><span class="sh">Map</span></a>
+    <a class="mapbtn" aria-current="page"><span class="lg">Housing Market Map</span><span class="sh">Map</span></a>
   </nav>
 </div></header>
 <main class="band">
 <div class="ctl"><div class="seg" id="geo" role="group" aria-label="Map by"><button data-g="c" aria-pressed="true">Counties</button><button data-g="m" aria-pressed="false">Metro areas</button></div>
-<div class="pick"><label for="lsel">Color the map by</label><select id="lsel"></select></div><span class="mute" id="asof">Loading data…</span><button id="pres" class="presb" title="Full-screen map for a room. Arrow keys switch layers, Esc exits.">Present</button></div>
+<div class="pick"><label for="lsel">Color the map by</label><select id="lsel"></select></div><div class="pick"><label for="popf">Population</label><select id="popf"><option value="">Any size</option><optgroup label="At least"><option value="10000">10K and up</option><option value="25000">25K and up</option><option value="50000">50K and up</option><option value="100000">100K and up</option><option value="250000">250K and up</option><option value="1000000">1M and up</option></optgroup><optgroup label="Under"><option value="-25000">Under 25K</option><option value="-50000">Under 50K</option><option value="-100000">Under 100K</option><option value="-250000">Under 250K</option><option value="-1000000">Under 1M</option></optgroup></select></div><span class="mute" id="asof">Loading data…</span><button id="pres" class="presb" title="Full-screen map for a room. Arrow keys switch layers, Esc exits.">Present</button></div>
 <p class="lnote" id="lnote"></p>
 <div class="tests" id="tests" hidden></div>
 <div class="bar">
@@ -233,8 +239,8 @@ const down=t=>v=>{let k=0;while(k<4&&v<t[k])k++;return k;};     // high values a
 const INVMIN=25,INVMAX=300;
 const invThin=d=>d.inv12==null||d.inv12<INVMIN||d.inv12/(1+d.inv5/100)<INVMIN||d.inv5>INVMAX;
 // Each layer: c0 is the end Wealthbuilders' rules favor, c4 the other end.
-const PASS={r:d=>d.r<4,dp:d=>d.dp>=0.8,inv5:d=>d.inv5<10,t:d=>d.t<1,j:d=>d.j>0,el:d=>d.el<100};
-const PASSL={r:'Price to income under 4.0',dp:'1% deal odds 0.80% or more',inv5:'Supply up less than 10% vs 5 years ago',t:'Property tax rate under 1%',j:'Job growth above 0%',el:'Disaster damage under $100 per $100K'};
+const PASS={r:d=>d.r<4,dp:d=>d.dp>=0.8,inv5:d=>d.inv5<10,t:d=>d.t<1,j:d=>d.j>0,el:d=>d.el<100,pg5:d=>d.pg5>0};
+const PASSL={r:'Price to income under 4.0',dp:'1% deal odds 0.80% or more',inv5:'Supply up less than 10% vs 5 years ago',t:'Property tax rate under 1%',j:'Job growth above 0%',el:'Disaster damage under $100 per $100K',pg5:'Population up over 5 years'};
 // par = the metro a zip or city sits in: job growth (and supply, when the zip has too few listings) come from it
 function score(d,par){const t={},src={},th=thin(d.s),use=(k,o)=>{t[k]=PASS[k](o);src[k]=o;};
   if(!th&&d.r!=null)use('r',d);if(d.dp!=null)use('dp',d);
@@ -242,13 +248,14 @@ function score(d,par){const t={},src={},th=thin(d.s),use=(k,o)=>{t[k]=PASS[k](o)
   if(d.t!=null)use('t',d);
   if(d.j!=null)use('j',d);else if(par&&par.j!=null)use('j',par);
   if(d.el!=null)use('el',d);
+  if(d.pg5!=null)use('pg5',d);else if(par&&par.pg5!=null)use('pg5',par);
   d.mt=t;const a=[...ACT].filter(k=>k in t);d.mk=a.length;d.mp=a.filter(k=>t[k]).length;
   // ranked only with real data for every checked test
   d.ms=ACT.size&&a.length===ACT.size&&!(ACT.has('r')&&th)?a.length-d.mp:null;
   // master color: average of each checked test's own 0-4 band (0 = navy end), so it grades instead of pass/fail
   d.mg=d.ms==null?null:Math.round(a.reduce((x,k)=>x+L[k].b(src[k][L[k].k]),0)/a.length*100)/100;}
-let ACT=new Set(['r','dp','inv5','t','j']);const DEF=()=>ACT.size===5&&!ACT.has('el');
-const TSHORT={r:'Price to income',dp:'1% deal odds',inv5:'Supply',t:'Property tax',j:'Job growth',el:'Disaster damage'};
+let ACT=new Set(['r']);const DEF=()=>ACT.size===5&&!ACT.has('el')&&!ACT.has('pg5');
+const TSHORT={r:'Price to income',dp:'1% deal odds',inv5:'Supply',t:'Property tax',j:'Job growth',el:'Disaster damage',pg5:'Population'};
 // master colors scale with how many checked tests a market misses: all passed = navy, all missed = maroon
 const MSB=n=>n>=5?[0,1,2,3,4,4,4]:n===4?[0,1,2,3,4]:n===3?[0,2,3,4]:n===2?[0,2,4]:[0,4];
 function msLabels(){const n=ACT.size,m=MSB(n),out=[null,null,null,null,null];
@@ -256,7 +263,7 @@ function msLabels(){const n=ACT.size,m=MSB(n),out=[null,null,null,null,null];
   if(n>=5&&!out[4])out[4]='Misses 4+';return out;}
 const NUM=['zero','one','two','three','four','five','six'];
 function allTests(){return DEF()?'all five tests':ACT.size===1?'the checked test':`all ${NUM[ACT.size]} checked tests`;}
-function rescore(){for(const d of Object.values(DATA.metros))score(d);if(CDATA)for(const d of Object.values(CDATA.counties))score(d);if(ZDATA)for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);if(CITIES)for(const d of Object.values(CITIES.cities))score(d,DATA.metros[d.u]);}
+function rescore(){for(const d of Object.values(DATA.metros))score(d);if(CDATA)for(const d of Object.values(CDATA.counties))score(d);for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);if(CITIES)for(const d of Object.values(CITIES.cities))score(d,DATA.metros[d.u]);}
 function testsUI(){const el=$('#tests');el.hidden=lay!=='ms';
   el.innerHTML='<span class="mute">Tests that count:</span>'+Object.keys(PASS).map(k=>`<label title="${PASSL[k]}"><input type="checkbox" data-t="${k}"${ACT.has(k)?' checked':''}> ${TSHORT[k]}</label>`).join('');}
 function setTests(k,v){if(!v&&ACT.size===1&&ACT.has(k)){testsUI();return;}v?ACT.add(k):ACT.delete(k);if(lay==='ms'){on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.asc;}rescore();testsUI();seg();legend();recolor();kpis();crumbCount();limit=50;renderTable();
@@ -268,7 +275,7 @@ const L={
    get k(){return this.one?this.one.k:'mg';},get b(){if(this.one)return this.one.b;const w=Math.sqrt(2/ACT.size),c=[-1.5,-.5,.5,1.5].map(x=>2+x*w);return v=>c.filter(t=>v>=t).length;},
    get labels(){return this.one?this.one.labels:['Strong','Good','Mixed','Weak','Poor'];},get f(){return this.one?this.one.f:v=>['Strong','Good','Mixed','Weak','Poor'][this.b(v)];},
    get asc(){return this.one?this.one.asc:1;},get thin(){return this.one?this.one.thin:()=>false;},
-   get note(){return 'Color = how well a market scores across the checked tests, each on its own five-step scale (Strong = top step on all of them). Rankings list markets that pass every test: '+[...ACT].map(k=>PASSL[k].replace(/^./,c=>c.toLowerCase())).join('; ')+'.';}},
+   get note(){if(ACT.size===1){const k=[...ACT][0];return `Color = ${L[k].t.toLowerCase()} on its own five-step scale. Check more tests below to combine them. Rankings list markets that pass: ${PASSL[k].replace(/^./,c=>c.toLowerCase())}.`;}return 'Color = how well a market scores across the checked tests, each on its own five-step scale (Strong = top step on all of them). Rankings list markets that pass every test: '+[...ACT].map(k=>PASSL[k].replace(/^./,c=>c.toLowerCase())).join('; ')+'.';}},
  dp:{t:'1% deal odds',g:'Cash flow',k:'dp',b:down([1,.8,.65,.5]),labels:['1.00% and up','0.80–0.99%','0.65–0.79%','0.50–0.64%','Under 0.50%'],f:v=>v.toFixed(2)+'%',asc:-1,thin:()=>false,
    note:'Typical monthly rent ÷ the value of a bottom-quarter home. The higher it is, the easier a 1% deal is to find.'},
  r:{g:'Affordability',t:'Price to income',k:'r',b:up([3,4,5,8]),labels:['Under 3.0','3.0–3.9','4.0–4.9','5.0–7.9','8.0 and up'],f:v=>v.toFixed(1),asc:1,thin:d=>thin(d.s),
@@ -286,10 +293,24 @@ const L={
  el:{g:'Risk',t:'Disaster damage per $100K',k:'el',b:up([25,50,100,200]),labels:['Under $25','$25–49','$50–99','$100–199','$200 and up'],f:v=>money(v)+'/yr',asc:1,thin:()=>false,
    note:'FEMA\'s expected yearly damage to buildings from natural hazards, per $100,000 of building value. Tornado, hurricane, flood, hail, wildfire and more.'},
  j:{g:'Market health',t:'Job growth',k:'j',b:down([2,1,0,-1]),labels:['+2.0% and up','+1.0% to +1.9%','0.0% to +0.9%','−1.0% to −0.1%','Under −1.0%'],f:v=>pct(v),asc:-1,thin:()=>false,
-   note:'Jobs vs a year ago. Where work grows, families and tenants follow.'}
+   note:'Jobs vs a year ago. Where work grows, families and tenants follow.'},
+ cf:{g:'Cash flow',t:'Estimated cash flow',k:'cf',b:down([200,0,-200,-500]),labels:['$200/mo and up','$0–199/mo','−$1 to −199/mo','−$200 to −499/mo','−$500/mo or worse'],f:v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US')+'/mo',asc:-1,thin:()=>false,
+   get note(){const r=DATA?.meta?.rate;return `Rough monthly cash flow on a bottom-quarter home at typical local rent: 25% down, ${r?r.pmms30+'%':'the'} 30-year rate (Freddie Mac${r?', '+r.date:''}), local tax and insurance, and 26% of rent set aside for vacancy, management, repairs and capital costs. An estimate to compare places; run real deals in the analyzer.`;}},
+ pg5:{g:'Market health',t:'Population growth',k:'pg5',b:down([5,2,0,-2]),labels:['+5.0% and up','+2.0% to +4.9%','0.0% to +1.9%','−2.0% to −0.1%','Under −2.0%'],f:v=>pct(v),asc:-1,thin:()=>false,
+   note:'People vs five years ago (Census estimates, 2020 to 2025). Growing places need more homes and more renters.'}
 };
-let geo='m',CDATA,CSHAPES,STATES=null,lay='ms',ly=L.ms,MAP,DATA,ZDATA,ZSHAPES,on=new Set([0,1,2,3,4]),cur=null,zipMode=false,sortK='ms',sortD=1,limit=50;
+let geo='m',CDATA,CSHAPES,STATES=null,lay='ms',ly=L.ms,MAP,DATA,ZDATA={},ZSHAPES={},on=new Set([0,1,2,3,4]),cur=null,zipMode=false,sortK='ms',sortD=1,limit=50;
+// source names are stored as one-letter codes (metros meta.src)
+// population filter: '' = any; positive = at least; negative = under
+let PF=0;const inPop=d=>!PF||(d&&d.pop!=null&&(PF>0?d.pop>=PF:d.pop<-PF));
+const SRC=c=>DATA?.meta?.src?.[c]||c;
+// zips load per metro from 64 bucket files: data/z/<bucket>.json = {unit:{d:zip data,s:zip shapes}}
+const zb=u=>{let h=0;for(const ch of u)h=(h*31+ch.charCodeAt(0))%64;return h;};
+const zfile=u=>'data/z/'+zb(u)+'.json';
+const ZB={};
+async function loadZ(u){if(ZDATA[u])return;const f=zfile(u);ZB[f]=ZB[f]||getJSON(f,true).catch(e=>{delete ZB[f];throw e;});const x=(await ZB[f])[u]||{d:{},s:{}};if(ZDATA[u])return;for(const d of Object.values(x.d))score(d,DATA.metros[u]);ZDATA[u]=x.d;ZSHAPES[u]=x.s;}
 const D=()=>geo==='c'?CDATA.counties:DATA.metros;
+const own=(o,k)=>o!=null&&Object.hasOwn(o,k); // ids from the URL must not match built-ins like __proto__
 const nm=id=>D()[id]?.n||(geo==='m'?MAP.units[id]?.n:'')||id;
 const svg=$('#map'),tip=$('#tip'),fig=$('#fig');
 const val=d=>d?d[ly.k]:null;
@@ -318,20 +339,20 @@ function drawBase(){
   h+=`<path class="sb" d="${MAP.borders}"/><path class="nat" d="${MAP.nation}"/><g id="zl"></g><g id="lbl"></g></g>`;
   svg.innerHTML=h;recolor();labels();
 }
-function recolor(){if(zipMode&&!ZDATA)return;
+function recolor(){if(zipMode&&!ZDATA[cur])return;
   for(const p of svg.querySelectorAll('.u')){const d=D()[p.dataset.id];
     p.setAttribute('fill',zipMode&&p.dataset.id===cur?'var(--nd)':fill(d));
-    p.style.opacity=!rated(d)||on.has(ly.b(val(d)))?'':'.15';}
-  if(zipMode)for(const p of svg.querySelectorAll('.z'))p.setAttribute('fill',fill(ZDATA?.[cur]?.[p.dataset.z]));
+    p.style.opacity=(!rated(d)||on.has(ly.b(val(d))))&&(zipMode||inPop(d))?'':'.15';}
+  if(zipMode)for(const p of svg.querySelectorAll('.z')){const d=ZDATA?.[cur]?.[p.dataset.z];p.setAttribute('fill',fill(d));p.style.opacity=inPop(d)?'':'.15';}
 }
 const GROUPS=['Master','Affordability','Cash flow','Market health','Costs','Risk'];
 function seg(){
-  $('#lsel').innerHTML=GROUPS.map(g=>`<optgroup label="${g}">`+Object.entries(L).filter(([,v])=>v.g===g).map(([k,v])=>`<option value="${k}"${k===lay?' selected':''}${zipMode&&k==='j'?' disabled':''}>${k==='ms'?'All criteria (master map)':v.t}</option>`).join('')+'</optgroup>').join('');
+  $('#lsel').innerHTML=GROUPS.map(g=>`<optgroup label="${g}">`+Object.entries(L).filter(([,v])=>v.g===g).map(([k,v])=>`<option value="${k}"${k===lay?' selected':''}${zipMode&&(k==='j'||k==='pg5')?' disabled':''}>${k==='ms'?'All criteria (master map)':v.t}</option>`).join('')+'</optgroup>').join('');
   $('#lnote').textContent=lay==='ms'?(ly.one?`One test checked, so the map shows ${ly.one.t.toLowerCase()} on its own scale. Pass line: ${PASSL[[...ACT][0]].replace(/^./,c=>c.toLowerCase())}.`:L.ms.note):ly.note;testsUI();
 }
 function legend(){
   const src=zipMode?Object.values(ZDATA?.[cur]||{}):Object.values(D());
-  const c=[0,0,0,0,0];for(const d of src)if(rated(d))c[ly.b(val(d))]++;
+  const c=[0,0,0,0,0];for(const d of src)if(rated(d)&&inPop(d))c[ly.b(val(d))]++;
   $('#legend').innerHTML=ly.labels.map((l,k)=>l==null?'':`<button aria-pressed="${on.has(k)}" data-k="${k}"${l==null?' hidden':''}><i class="sw" style="background:var(--c${k})"></i>${l} <span class="mute">${c[k]}</span></button>`).join('')+
    (lay==='r'&&src.some(est)?`<span class="pill mute" title="Counties with too few sales, colored from the Census owner-estimated home value. Not ranked."><i class="sw" style="${hatch(2)}"></i>Striped: Census estimate <span class="mute">${src.filter(est).length}</span></span>`:'')+`<span class="pill mute"><i class="sw" style="background:var(--nd)"></i>Not enough data</span>`;
 }
@@ -354,22 +375,22 @@ const kv=(t,v)=>`<dt>${t}</dt><dd>${v}</dd>`;
 // panel sections follow the layer menu's groups, in the same order, at every level
 function details(d,isZip){
   let h=checks(d);
-  h+=`<h3>Affordability</h3>${d.np?'<p class="warn">Redfin doesn\'t report home sales here, so price-based measures are blank. Census, HUD, BLS and FEMA measures below still apply.</p>':''}${d.re!=null&&(d.np||thin(d.s))?`<p class="warn"><b>Census estimate: <i class="sw" style="${hatch(L.r.b(d.re))}"></i>${d.re.toFixed(1)}x income</b> (${esc(L.r.labels[L.r.b(d.re)])}). Owners' own estimate of home value (${money(d.hv)}, ${esc(d.ts||'ACS')}) ÷ median household income. Where both exist, owner estimates run about 20% below Redfin sale prices, so treat this as a floor. Shown striped, not ranked or scored.</p>`:''}${d.pf?`<p class="warn">Too few sales last month, so the price is from ${esc(monthName(d.pm))}, the latest month with 10 or more single-family sales.</p>`:''}<dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s==null?'n/a':d.s.toLocaleString('en-US'))}${kv('Price month',esc(monthName(d.pm)))}${kv('Median household income',money(d.i)+(d.e?` <span class="mute">± ${money(d.e).slice(1)}</span>`:''))}${kv('Income source',isZip?'ACS '+esc(DATA.meta.acs5)+' 5-year':esc(d.is||'n/a'))}</dl>`;
-  h+=`<h3>Cash flow</h3><dl>${row('dp',d)}${row('s8',d)}${row('rp',d)}${kv('Typical monthly rent',d.gt?'$3,500 or more':money(d.g))}${kv('Section 8 rent, 3 bedrooms',d.f3?money(d.f3)+'/mo':'n/a')}${kv('Bottom-quarter home value',money(d.lv))}${kv('Rent source',esc(d.gs||'n/a'))}</dl>`;
+  h+=`<h3>Affordability</h3>${d.np?'<p class="warn">Redfin doesn\'t report home sales here, so price-based measures are blank. Census, HUD, BLS and FEMA measures below still apply.</p>':''}${d.re!=null&&(d.np||thin(d.s))?`<p class="warn"><b>Census estimate: <i class="sw" style="${hatch(L.r.b(d.re))}"></i>${d.re.toFixed(1)}x income</b> (${esc(L.r.labels[L.r.b(d.re)])}). Owners' own estimate of home value (${money(d.hv)}, ${esc(SRC(d.ts)||'ACS')}) ÷ median household income. Where both exist, owner estimates run about 20% below Redfin sale prices, so treat this as a floor. Shown striped, not ranked or scored.</p>`:''}${d.pf?`<p class="warn">Too few sales last month, so the price is from ${esc(monthName(d.pm))}, the latest month with 10 or more single-family sales.</p>`:''}<dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s==null?'n/a':d.s.toLocaleString('en-US'))}${kv('Price month',esc(monthName(d.pm)))}${kv('Median household income',money(d.i)+(d.e?` <span class="mute">± ${money(d.e).slice(1)}</span>`:''))}${kv('Income source',isZip?'ACS '+esc(DATA.meta.acs5)+' 5-year':esc(SRC(d.is)||'n/a'))}</dl>`;
+  h+=`<h3>Cash flow</h3><dl>${row('dp',d)}${row('s8',d)}${row('rp',d)}${row('cf',d)}${kv('Typical monthly rent',d.gt?'$3,500 or more':money(d.g))}${kv('Section 8 rent, 3 bedrooms',d.f3?money(d.f3)+'/mo':'n/a')}${kv('Bottom-quarter home value',money(d.lv))}${kv('Rent source',esc(SRC(d.gs)||'n/a'))}${kv('Median year built',d.yb==null?'n/a':d.yb<=1939?'1939 or earlier':d.yb)}</dl>`;
   h+=`<h3>Market health</h3><dl>${row('inv5',d)}${kv('New listings vs 5 years ago',pct(d.nl5,0))}${kv('Homes for sale vs a year ago',pct(d.invy,0))}${kv('Months of supply',d.mos??'n/a')}${kv('Median days on market',d.dom??'n/a')}`+
-     (isZip?kv('Job growth','<span class="mute">metro and county only</span>'):row('j',d)+kv('Jobs',d.je==null?'n/a':d.je.toLocaleString('en-US'))+kv('Jobs period',esc(DATA.meta.jobs||'n/a')))+`</dl>`;
+     (isZip?kv('Job growth','<span class="mute">metro and county only</span>')+kv('Population growth','<span class="mute">metro and county only</span>'):row('j',d)+kv('Jobs',d.je==null?'n/a':d.je.toLocaleString('en-US'))+kv('Jobs period',esc(DATA.meta.jobs||'n/a'))+row('pg5',d)+kv('Population, 2025',d.pop==null?'n/a':d.pop.toLocaleString('en-US'))+kv('Population vs a year ago',pct(d.pg1))+kv('Net migration, 2025',d.nm==null?'n/a':(d.nm>0?'+':'')+d.nm.toFixed(1)+' per 1,000 people')+kv('Population source','Census estimates, Vintage 2025'))+`</dl>`;
   h+=`<h3>Costs</h3><dl>${row('t',d)}${kv('Median taxes paid',money(d.tx)+(d.tx?'/yr':''))}${kv('Median home value',money(d.hv))}${row('ins',d)}${d.insn?kv('Zip codes behind it',d.insn):''}</dl>`;
   h+=`<h3>Risk</h3><dl>${row('el',d)}${d.rk!=null?kv('FEMA risk score',`${d.rk.toFixed(0)} of 100`):''}${d.hz?.length?`<dt>Top hazards</dt><dd style="white-space:normal;text-align:right">${d.hz.map(h=>HZN[h]||h).join(', ')}</dd>`:''}</dl>`;
   return h+stateNote(isZip?(DATA.metros[cur]?.n||MAP.units[cur]?.n||''):d.n);
 }
 function head(d,title){
   const v=val(d);
-  return `<h2>${esc(title)}</h2><div class="big">${est(d)?'~'+d.re.toFixed(1):v==null?(lay==='ms'&&d.mk?d.mp+' of '+d.mk:'n/a'):ly.f(v)}</div><div class="mute">${ly.t.toLowerCase()}${rated(d)?' · '+esc(ly.labels[ly.b(v)]):''}${est(d)?' · Census estimate, not ranked':''}${lay==='ms'&&!ly.one&&v!=null?` · passes ${d.mp} of ${d.mk} tests`:''}${lay==='ms'&&v==null&&d.mk?` · tests passed that have data. Not ranked until all ${ACT.size} have data.`:''}${lay==='r'&&rated(d)?(v<4?' · fits the 3–4x&nbsp;rule':' · above the 3–4x&nbsp;rule'):''}</div>
+  return `<h2>${esc(title)}</h2><div class="big">${est(d)?'~'+d.re.toFixed(1):v==null?(lay==='ms'&&d.mk?'Not scored':'n/a'):ly.f(v)}</div><div class="mute">${ly.t.toLowerCase()}${rated(d)?' · '+esc(ly.labels[ly.b(v)]):''}${est(d)?' · Census estimate, not ranked':''}${lay==='ms'&&!ly.one&&v!=null?` · passes ${d.mp} of ${d.mk} tests`:''}${lay==='ms'&&v==null&&d.mk?` · ${thin(d.s)||d.np||d.p==null?'too few sales for the price tests. ':''}Passes ${d.mp} of the ${d.mk} tests that have data; scored and ranked only when all ${ACT.size} do.`:''}${lay==='r'&&rated(d)?(v<4?' · fits the 3–4x&nbsp;rule':' · above the 3–4x&nbsp;rule'):''}</div>${d.pop!=null?`<div class="popl">Population <b>${d.pop.toLocaleString('en-US')}</b>${d.pops?` <span class="mute">· ${esc(SRC(d.pops)||'Census ACS')}</span>`:d.pg5!=null?` <span class="mute">· ${pct(d.pg5)} since 2020</span>`:''}</div>`:''}
   ${thin(d.s)?`<div class="warn">Only ${d.s} single-family sales that month. One odd sale can swing the median, so price-based measures are left uncolored and out of the rankings.</div>`:''}
   ${d.w?`<div class="warn">${esc(d.w)}.</div>`:''}`;
 }
 function panelMetro(id){
-  if(geo==='m'&&!ZSHAPES){warm('data/zips_by_cbsa.json');warm('data/zipshapes.json');}
+  if(geo==='m'&&!ZDATA[id])warm(zfile(id));
   const d=D()[id],name=nm(id);
   if(!d){$('#panel').innerHTML=`<h2>${esc(name)}</h2><p class="mute">Redfin and Census data could not be matched for this area, so it is not rated.</p>`;return;}
   const isC=geo==='c';
@@ -407,13 +428,13 @@ function labels(){if(lblRaf)return;lblRaf=requestAnimationFrame(()=>{lblRaf=0;co
     if(boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;boxes.push(b);out.push(p);}
   g.innerHTML=out.map(p=>`<circle cx="${p[5]}" cy="${p[6]}" r="${2.2*px}"/><text x="${p[5]+4*px}" y="${p[6]+fs*0.35}" font-size="${fs}" stroke-width="${3*px}">${esc(p[0])}</text>`).join('');});}
 async function openZips(id){
-  if(!MAP.units[id])return;
+  if(!own(MAP.units,id))return;
   if(lay==='j')setLayer('r');
   zipMode=true;select(id);seg();loadPL();
   $('#crumb').innerHTML=`<button id="back">← All metros</button><span class="mute">Zip codes in <b>${esc(MAP.units[id].n)}</b>. Loading shapes…</span>`;
   $('#back').onclick=()=>{location.hash=''};
   setView(MAP.units[id].b,.08);svg.classList.add('dim');
-  try{const [zd,zs]=await Promise.all([ZDATA||getJSON('data/zips_by_cbsa.json',true),ZSHAPES||getJSON('data/zipshapes.json')]);if(!ZDATA){ZDATA=zd;for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);}ZSHAPES=zs;}catch(e){$('#crumb span').textContent='Could not load zip shapes.';return;}
+  try{await loadZ(id);}catch(e){$('#crumb span').textContent='Could not load zip shapes.';return;}
   if(cur!==id||!zipMode)return;
   const zs=ZSHAPES[id]||{};
   $('#zl').innerHTML=Object.entries(zs).map(([z,d])=>`<path class="z" data-z="${esc(z)}" d="${d}"/>`).join('');
@@ -436,13 +457,13 @@ function trendBox(id){const el=$('#trend'),a=TR?.m[id];if(!el||!a){if(el)el.inne
 let CITIES=null,CP=null,CBN=null;
 function loadCities(){if(!CP)CP=getJSON('data/cities.json').then(x=>{CITIES=x;CBN={};for(const [k,d] of Object.entries(x.cities)){score(d,DATA.metros[d.u]);CBN[d.n.toLowerCase()]=k;}return x;}).catch(()=>{CP=null;});return CP;}
 function cityList(uid){const el=$('#cities');if(!el||!CITIES)return;
-  const l=Object.entries(CITIES.cities).filter(([,d])=>d.u===uid).sort((a,b)=>b[1].s-a[1].s).slice(0,10);if(l.length<2){el.innerHTML='';return;}
+  const l=Object.entries(CITIES.cities).filter(([,d])=>d.u===uid).sort((a,b)=>(b[1].s??-1)-(a[1].s??-1)).slice(0,10);if(l.length<2){el.innerHTML='';return;}
   const c=(k,d)=>d[k]!=null?`<i class="sw" style="background:var(--c${L[k].b(d[k])})"></i>`:'';
-  el.innerHTML=`<h3>Cities in this metro</h3><p class="mute" style="margin:0 0 4px;font-size:13px">Each city's own median price and income. Tap one to compare.</p><table class="ct"><thead><tr><th>City</th><th class="n">Price to income</th><th class="n">1% deal odds</th></tr></thead><tbody>${l.map(([k,d])=>`<tr data-c="${esc(k)}"><td>${esc(d.n.replace(/, [A-Z]{2}$/,''))}</td><td class="n">${c('r',d)}${d.r.toFixed(1)}</td><td class="n">${c('dp',d)}${d.dp==null?'–':d.dp.toFixed(2)+'%'}</td></tr>`).join('')}</tbody></table>`;
+  el.innerHTML=`<h3>Cities in this metro</h3><p class="mute" style="margin:0 0 4px;font-size:13px">Each city's own median price and income. Tap one to compare.</p><table class="ct"><thead><tr><th>City</th><th class="n">Price to income</th><th class="n">1% deal odds</th></tr></thead><tbody>${l.map(([k,d])=>`<tr data-c="${esc(k)}"><td>${esc(d.n.replace(/, [A-Z]{2}$/,''))}</td><td class="n">${c('r',d)}${d.r==null?'–':d.r.toFixed(1)}</td><td class="n">${c('dp',d)}${d.dp==null?'–':d.dp.toFixed(2)+'%'}</td></tr>`).join('')}</tbody></table>`;
   el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)cityPanel(tr.dataset.c);};}
 function cityPanel(k){const d=CITIES?.cities[k];if(!d)return;const mu=d.u&&MAP.units[d.u]?d.u:null,cz=PLD?.p.find(p=>(p[0]+', '+p[1]).toLowerCase()===d.n.toLowerCase())?.[2];
-  $('#panel').innerHTML=crumbs([...(mu?[[MAP.units[mu].n,'metro:'+mu]]:[]),[d.n,null]])+(val(d)==null?`<h2>${esc(d.n)}</h2><div class="big">${L.r.f(d.r)}</div><div class="mute">price to income · ${esc(L.r.labels[L.r.b(d.r)])}${lay!=='r'?` · ${esc(ly.t.toLowerCase())} isn't available for cities`:''}</div>`:head(d,d.n))+'<!--NAV-->'+checks(d)+
-  `<h3>Affordability</h3><dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s.toLocaleString('en-US'))}${kv('Price month',esc(monthName(d.pm)))}${kv('Median household income',money(d.i))}${kv('Income source',esc(d.is))}</dl>`+
+  $('#panel').innerHTML=crumbs([...(mu?[[MAP.units[mu].n,'metro:'+mu]]:[]),[d.n,null]])+(val(d)==null?`<h2>${esc(d.n)}</h2><div class="big">${d.r==null?'n/a':L.r.f(d.r)}</div><div class="mute">price to income${d.r==null?'':' · '+esc(L.r.labels[L.r.b(d.r)])}${lay!=='r'?` · ${esc(ly.t.toLowerCase())} isn't available for cities`:''}</div>${d.pop!=null?`<div class="popl">Population <b>${d.pop.toLocaleString('en-US')}</b> <span class="mute">· ${esc(SRC(d.pops)||'Census ACS')}</span></div>`:''}`:head(d,d.n))+'<!--NAV-->'+checks(d)+
+  `<h3>Affordability</h3><dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s==null?'n/a':d.s.toLocaleString('en-US'))}${kv('Price month',esc(monthName(d.pm)))}${kv('Median household income',money(d.i))}${kv('Income source',esc(SRC(d.is)))}</dl>`+
   `<h3>Cash flow</h3><dl>${row('dp',d)}${kv('Typical monthly rent',money(d.g))}</dl><h3>Costs</h3><dl>${row('t',d)}</dl>`+
   `<p class="mute" style="font-size:12px">City figures use Redfin's city median and Census numbers for the city limits. Supply, jobs, insurance and disaster data aren't published for cities; see the metro or county for those.</p>`+stateNote(d.n);
   $('#panel').innerHTML=$('#panel').innerHTML.replace('<!--NAV-->',pnav({zips:mu?('zips:'+mu+(cz&&ZDATA?.[mu]?.[cz]?':'+cz:(cz?':'+cz:''))):null,zipsNote:'No zip map (rural)',cities:mu?'metro:'+mu:null,citiesLabel:'Back to metro',hash:'city-'+k}));}
@@ -458,15 +479,15 @@ async function goPlace(c,uid,z){
   PENDC=null;if(c){if(zipMode)location.hash='';await setGeo('c');if(CDATA.counties[c])select(c);}
 }
 function crumbCount(){if(!zipMode||!$('#crumb span'))return;const zd=Object.values(ZDATA?.[cur]||{}),ok=zd.filter(rated).length;
-  $('#crumb span').innerHTML=`Zip codes in <b>${esc(MAP.units[cur].n)}</b>: ${ok} colored by ${esc(ly.t.toLowerCase())}, ${zd.length-ok} without enough data.${lay==='ms'&&(ACT.has('j')||ACT.has('inv5'))?' Job growth, and supply where a zip has too few listings, use the metro\'s numbers.':''}${lay==='ms'&&zd.length&&!ok?(()=>{const miss=[...ACT].filter(k=>zd.every(d=>!(k in (d.mt||{}))));return miss.length?` <b>No ${esc(miss.map(k=>TSHORT[k].toLowerCase()).join(' or '))} data here</b>, so uncheck ${miss.length>1?'those tests':'that test'} or pick one measure in “Color the map by”.`:'';})():''}`;}
+  $('#crumb span').innerHTML=`Zip codes in <b>${esc(MAP.units[cur].n)}</b>: ${ok} colored by ${esc(ly.t.toLowerCase())}, ${zd.length-ok} without enough data.${PF?` <b>${zd.filter(d=>rated(d)&&inPop(d)).length} fit the population filter</b> (${esc($('#popf').selectedOptions[0].text)}).`:''}${lay==='ms'&&(ACT.has('j')||ACT.has('inv5'))?' Job growth, and supply where a zip has too few listings, use the metro\'s numbers.':''}${lay==='ms'&&zd.length&&!ok?(()=>{const miss=[...ACT].filter(k=>zd.every(d=>!(k in (d.mt||{}))));return miss.length?` <b>No ${esc(miss.map(k=>TSHORT[k].toLowerCase()).join(' or '))} data here</b>, so uncheck ${miss.length>1?'those tests':'that test'} or pick one measure in “Color the map by”.`:'';})():''}`;}
 function closeZips(){zipMode=false;$('#zl')&&($('#zl').innerHTML='');svg.classList.remove('dim');setVB([0,0,975,610],true);$('#crumb').innerHTML='';limit=50;recolor();legend();seg();if(cur)panelMetro(cur);renderTable();}
 const HZN={TRND:'Tornado',HRCN:'Hurricane',RFLD:'River flooding',CFLD:'Coastal flooding',HAIL:'Hail',WFIR:'Wildfire',ERQK:'Earthquake',SWND:'Strong wind',WNTW:'Winter weather',ISTM:'Ice storm',LNDS:'Landslide',HWAV:'Heat wave',DRGT:'Drought'};
-const PUB='/housing-market-map/';
+const PUB='https://realestate.ryanwallworkshop.com/housing-market-map/';
 async function deep(h){let m;
-  if(m=h.match(/^metro-(\w+)$/)){if(geo==='c')await setGeo('m');if(MAP.units[m[1]])select(m[1]);return true;}
-  if(m=h.match(/^county-(\d{5})$/)){await setGeo('c');if(CDATA.counties[m[1]])select(m[1]);return true;}
-  if(m=h.match(/^city-(\d{7})$/)){await loadCities();const d=CITIES.cities[m[1]];if(!d)return true;if(geo==='c')await setGeo('m');if(d.u&&MAP.units[d.u])select(d.u);cityPanel(m[1]);return true;}
-  if(m=h.match(/^zip-(\d{5})$/)){const P=await loadPL();const u=P?.z[m[1]];if(u){if(geo==='c')await setGeo('m');goZip(u,m[1]);}return true;}
+  if(m=h.match(/^metro-(\w+)$/)){if(geo==='c')await setGeo('m');if(own(MAP.units,m[1]))select(m[1]);return true;}
+  if(m=h.match(/^county-(\d{5})$/)){await setGeo('c');if(own(CDATA.counties,m[1]))select(m[1]);return true;}
+  if(m=h.match(/^city-(\d{7})$/)){await loadCities();const d=own(CITIES.cities,m[1])?CITIES.cities[m[1]]:null;if(!d)return true;if(geo==='c')await setGeo('m');if(d.u&&MAP.units[d.u])select(d.u);cityPanel(m[1]);return true;}
+  if(m=h.match(/^zip-(\d{5})$/)){const P=await loadPL();const u=own(P?.z,m[1])?P.z[m[1]]:null;if(u){if(geo==='c')await setGeo('m');goZip(u,m[1]);}return true;}
   return false;}
 const CALC='/toolkit/';
 function crumbs(parts){return `<div class="bc"><button class="lk" data-act="us">United States</button>${parts.map(([l,a])=>` › ${a?`<button class="lk" data-act="${esc(a)}">${esc(l)}</button>`:`<span>${esc(l)}</span>`}`).join('')}</div>`;}
@@ -486,7 +507,7 @@ async function act(a){const [k,x,y]=a.split(':');
   if(k==='cities'){$('#cities')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(k==='city'){await loadCities();cityPanel(x);return;}
   if(k==='zip'){zipPanel(x);return;}}
-function route(){const h=location.hash.slice(1);if(/^(metro|county|city|zip)-/.test(h)&&DATA){deep(h);return;}if(/^m\w+$/.test(h)&&DATA){if(geo==='c'){geo='c';setGeo('m').then(()=>openZips(h.slice(1)));return;}openZips(h.slice(1));}else if(zipMode)closeZips();}
+function route(){const h=location.hash.slice(1);if(/^(metro|county|city|zip)-/.test(h)&&DATA){if(zipMode&&!/^zip-/.test(h))closeZips();deep(h);return;}if(/^m\w+$/.test(h)&&DATA){if(geo==='c'){geo='c';setGeo('m').then(()=>openZips(h.slice(1)));return;}openZips(h.slice(1));}else if(zipMode)closeZips();}
 function setLayer(k){lay=k;ly=L[k];on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.asc;seg();legend();recolor();crumbCount();
   if(cur){if(zipMode&&svg.querySelector('.z.sel'))zipPanel(svg.querySelector('.z.sel').dataset.z);else panelMetro(cur);}limit=50;renderTable();}
 
@@ -499,12 +520,12 @@ async function setGeo(g){
   window.dispatchEvent(new Event('geochange'));kpis();drawBase();seg();legend();limit=50;renderTable();
 }
 function rows(){
-  if(zipMode)return Object.entries(ZDATA?.[cur]||{}).map(([z,v])=>({id:z,n:zn(z),...v})).filter(v=>rated(v)&&on.has(ly.b(val(v))));
+  if(zipMode)return Object.entries(ZDATA?.[cur]||{}).map(([z,v])=>({id:z,n:zn(z),...v})).filter(v=>rated(v)&&inPop(v)&&on.has(ly.b(val(v))));
   const ms=+$('#minS').value,st=$('#st').value;
-  return Object.entries(D()).map(([id,v])=>({id,...v})).filter(v=>!thin(v.s)&&rated(v)&&(v.s==null||v.s>=ms)&&on.has(ly.b(val(v)))&&(!st||(v.n.split(', ')[1]||'').split('-').includes(st)));
+  return Object.entries(D()).map(([id,v])=>({id,...v})).filter(v=>!thin(v.s)&&rated(v)&&inPop(v)&&(v.s==null||v.s>=ms)&&on.has(ly.b(val(v)))&&(!st||(v.n.split(', ')[1]||'').split('-').includes(st)));
 }
 function renderTable(){
-  const all=[['ms','Tests missed',v=>v.ms==null?'':v.ms===0?'None':String(v.ms)],...['r','dp','s8','rp','inv5','j','t','ins','el'].map(k=>[k,L[k].t,v=>v[k]==null?'':L[k].f(v[k])])].filter(c=>!(zipMode&&c[0]==='j'));
+  const all=[['ms','Tests missed',v=>v.ms==null?'':v.ms===0?'None':String(v.ms)],...['r','dp','s8','rp','cf','inv5','j','pg5','t','ins','el'].map(k=>[k,L[k].t,v=>v[k]==null?'':L[k].f(v[k])])].filter(c=>!(zipMode&&(c[0]==='j'||c[0]==='pg5')));
   const cols=[['n',zipMode?'Zip code':geo==='c'?'County':'Metro',null],...all.filter(c=>c[0]===lay),['p','Median price',v=>money(v.p)],['i','Median income',v=>money(v.i)],...all.filter(c=>c[0]!==lay).map(c=>[...c,'hide-s'])];
   $('#tblTitle').textContent=(zipMode?'Zip codes':geo==='c'?'Counties':'Metros')+' ranked by '+ly.t.toLowerCase();
   $('#tbl thead').innerHTML='<tr><th class="n">#</th>'+cols.map(([k,l,,c])=>`<th class="${k!=='n'?'n ':''}${c||''}"><button data-k="${k}">${l}${sortK===k?(sortD>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>';
@@ -513,14 +534,14 @@ function renderTable(){
   $('#count').textContent=`Showing ${Math.min(limit,r.length)} of ${r.length}`;$('#more').hidden=limit>=r.length;
 }
 function kpis(){
-  const v=Object.values(D()).filter(d=>d.ms!=null),all=v.filter(d=>d.ms===0),one=v.filter(d=>d.ms===1);
-  const best=[...all].sort((a,b)=>a.r-b.r)[0];
-  $('#kpis').innerHTML=`<div class="kpi"><b>${all.length}</b><span>${geo==='c'?'counties':'metros'} pass ${allTests()}</span></div><div class="kpi"><b>${one.length}</b><span>miss just one</span></div>`+
+  const v=Object.values(D()).filter(d=>d.ms!=null&&inPop(d)),all=v.filter(d=>d.ms===0),one=v.filter(d=>d.ms===1);
+  const best=all.filter(d=>d.r!=null&&!thin(d.s)).sort((a,b)=>a.r-b.r)[0];
+  $('#kpis').innerHTML=`<div class="kpi"><b>${all.length}</b><span>${geo==='c'?'counties':'metros'} ${ACT.size===1?esc(PASSL[[...ACT][0]].replace(/^./,c=>c.toLowerCase())):'pass '+allTests()}</span></div>${ACT.size>1?`<div class="kpi"><b>${one.length}</b><span>miss just one</span></div>`:''}`+
    (best?`<div class="kpi"><b>${esc(best.n)}</b><span>best price to income among them (${best.r.toFixed(1)})</span></div>`:'');
 }
 function intro(){
-  const src=Object.entries(D()).filter(([,d])=>d.ms===0||(d.ms===1&&ACT.size>1)).sort((a,b)=>a[1].ms-b[1].ms||a[1].r-b[1].r).slice(0,6);
-  $('#panel').innerHTML=`<h2>${geo==='c'?'Top counties':'Top markets'}</h2><p class="mute" style="margin:0">Pass ${DEF()?'every test':'every checked test'}, or miss just one. Tap one to weigh it${geo==='m'?', then open its zip codes':''}.</p><ul class="top5">${src.map(([id,d])=>`<li data-id="${esc(id)}"><b>${esc(d.n)}</b><span class="mute">${d.ms===0?(DEF()?'All five':'Passes all'):'Misses 1'}${d.r!=null?' · '+L.r.f(d.r):''}</span></li>`).join('')}</ul>`;
+  const src=Object.entries(D()).filter(([,d])=>inPop(d)).filter(([,d])=>d.ms===0||(d.ms===1&&ACT.size>1)).sort((a,b)=>a[1].ms-b[1].ms||(a[1].r??Infinity)-(b[1].r??Infinity)).slice(0,6);
+  $('#panel').innerHTML=`<h2>${geo==='c'?'Top counties':'Top markets'}</h2><p class="mute" style="margin:0">${ACT.size===1?'Pass the checked test, cheapest first.':`Pass ${DEF()?'every test':'every checked test'}, or miss just one.`} Tap one to weigh it${geo==='m'?', then open its zip codes':''}.</p><ul class="top5">${src.map(([id,d])=>`<li data-id="${esc(id)}"><b>${esc(d.n)}</b><span class="mute">${d.ms===0?(DEF()?'All five':ACT.size===1?'Passes':'Passes all'):'Misses 1'}${d.r!=null?' · '+L.r.f(d.r):''}</span></li>`).join('')}</ul>`;
 }
 function method(){const m=DATA.meta;
   $('#asof').textContent=`Prices as of ${monthName(m.redfin_periods.at(-1))}`;
@@ -591,6 +612,7 @@ function bind(){
     if(zipMode)zipPanel(tr.dataset.id);else{select(tr.dataset.id);fig.scrollIntoView({behavior:'smooth',block:'center'});}});
   $('#more').onclick=()=>{limit+=100;renderTable();};
   $('#minS').onchange=$('#st').onchange=()=>{limit=50;renderTable();};
+  $('#popf').onchange=e=>{PF=+e.target.value||0;recolor();legend();kpis();crumbCount();limit=50;renderTable();if(!cur)intro();};
   const q=$('#q'),sug=$('#sug');let hits=[],ai=-1;
   const mk=()=>{const l=Object.entries(D()).map(([id,d])=>({id,n:d.n,k:d.n.toLowerCase()}));if(geo==='m')for(const [id,u] of Object.entries(MAP.units))if(!DATA.metros[id])l.push({id,n:u.n,k:u.n.toLowerCase()});return l;};let list=mk();window.addEventListener('geochange',()=>{list=mk();});
   const paint=()=>{sug.innerHTML=hits.map((h,i)=>{const d=D()[h.id];return `<li role="option" data-i="${i}" aria-selected="${i===ai}"><span>${esc(h.n)}${h.sub?` <span class="mute">· ${esc(h.sub)}</span>`:''}</span><b>${h.t==='a'&&d&&val(d)!=null?ly.f(val(d)):''}</b></li>`}).join('');sug.hidden=!hits.length;q.setAttribute('aria-expanded',!!hits.length);};

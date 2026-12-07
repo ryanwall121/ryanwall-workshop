@@ -37,7 +37,7 @@ const failures = [];
 const internalLinks = new Set();
 
 try {
-  for (const path of ['/', '/housing-market-map/', '/toolkit/', '/toolkit/#run', '/toolkit/#debt', '/triple-x/', '/calculator/']) {
+  for (const path of ['/', '/housing-market-map/', '/housing-market-map/#zip-80817', '/toolkit/', '/toolkit/#run', '/toolkit/#debt', '/toolkit/#zip-80817-p325000-r1650', '/triple-x/']) {
     const page = await browser.newPage();
     const problems = [];
     page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
@@ -49,6 +49,17 @@ try {
     const links = await page.$$eval('a[href]', (as) => as.map((a) => a.href));
     for (const l of links) if (l.startsWith(base)) internalLinks.add(l.split('#')[0]);
     assert.ok(!(await page.content()).includes('claude.ai/artifact'), `${path} still links to a claude.ai artifact`);
+    // The map's "Analyze a rental deal" button carries the area to the toolkit as #zip-80817.
+    if (path === '/housing-market-map/#zip-80817') {
+      await page.waitForSelector('a.calc', { timeout: 30_000 });
+      const href = await page.$eval('a.calc', (a) => a.getAttribute('href'));
+      if (href !== '/toolkit/#zip-80817') problems.push(`Analyze a rental deal links to ${href}`);
+    }
+    // A toolkit area link fills in the deal analyzer from that zip, with the price and rent from the link.
+    if (path === '/toolkit/#zip-80817-p325000-r1650') {
+      const area = await page.$eval('#area', (e) => e.textContent).catch(() => '');
+      if (!area || /No data/.test(area)) problems.push(`area link did not load: "${area}"`);
+    }
     if (problems.length) failures.push(`${path}\n  ${problems.join('\n  ')}`);
     else console.log(`ok ${path}`);
     await page.close();

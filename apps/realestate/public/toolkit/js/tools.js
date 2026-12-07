@@ -35,6 +35,7 @@ return [
     {id: 'grow', l: 'Cash flow growth / yr', u: '%', v: '0', n: 'Your assumption. Rents usually rise over time; 0% keeps it conservative.'},
     {id: 'reinv', l: 'Reinvest rental cash flow into the next door', t: 'check', v: true}]}],
  calc(v, H) {
+  if (!(v.need > 0)) return {big: '–', bigl: 'Enter the monthly income you want to replace.'};
   const gap = v.need - v.passive, per = v.price * (v.down + v.close) / 100;
   if (gap <= 0) return {big: 'Free', bigl: 'Your passive income already covers what you need.', stats: [['Passive income', H.usd(v.passive) + '/mo']]};
   if (v.cf <= 0) return {big: '–', neg: 1, bigl: 'Cash flow per door has to be above $0.', warn: ['A door that doesn’t cash flow can’t move you toward freedom.']};
@@ -203,7 +204,7 @@ return [
   if (!D.length) return {big: '–', bigl: 'Enter at least one price.'};
   const best = [...D].sort((a, b) => b.cf - a.cf)[0], bestC = [...D].sort((a, b) => (b.coc || -1e9) - (a.coc || -1e9))[0];
   const row = (l, f) => [l, ...D.map(f)];
-  return {big: best.n, bigl: `has the highest cash flow: ${H.usd(best.cf)}/mo`, neg: best.cf < 300,
+  return {big: best.n, bigl: `has the highest cash flow: ${H.usd(best.cf)}/mo`, neg: best.cf < 0, mid: best.cf >= 0 && best.cf < 300, good: best.cf >= 300,
    chips: [[pc(bestC.coc), 'best cash-on-cash: ' + bestC.n, bestC.coc < 10], [best.tests + ' of 3', 'WealthBuilders tests passed by ' + best.n, best.tests < 3]],
    table: {title: 'Side by side', head: ['', ...D.map(d => d.n)], tot: [4, 9], rows: [
      row('Price', d => H.usd(d.P)), row('Rent / mo', d => H.usd(d.R)), row('Cash to buy', d => H.usd(d.cash)), row('Mortgage (P&I)', d => H.usd(d.pi)),
@@ -214,7 +215,7 @@ return [
  src: ['Same math as the Rental deal analyzer. Tests: $300+ monthly cash flow, 10%+ cash-on-cash, rent at least 1% of price (WealthBuilders’ published rules). Lender DSCR = rent ÷ (mortgage + tax + insurance + HOA), the way most DSCR lenders figure it; many want 1.0 to 1.25 or more.']},
 
 /* 7. GIVING PLANNER */
-{id: 'giving', title: 'Generosity planner', nav: 'Giving planner', group: 'Plan',
+{id: 'giving', title: 'Giving planner', nav: 'Giving planner', group: 'Plan',
  verse: '“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.” 2 Corinthians 9:7 (NIV)',
  intro: 'Set a giving goal, step toward it a little each year, and plan what your rentals give too.',
  groups: [
@@ -274,7 +275,7 @@ return [
   const w = []; if (fha && u >= 3 && v.rent * u * 0.75 < piti) w.push(`FHA’s self-sufficiency test for 3-4 units: 75% of all units’ rent (${H.usd(v.rent * u * 0.75)}) has to cover the full payment (${H.usd(piti)}). This one falls short.`);
   if (fha && v.down < 3.5) w.push('FHA’s minimum down payment is 3.5%.');
   return {big: H.usd(yourCost), neg: yourCost > v.now, bigl: `your monthly cost to live there after the other ${u - 1 === 1 ? 'unit’s' : 'units’'} rent`,
-   chips: [[H.usd(v.now - yourCost), 'less than you pay now', v.now - yourCost < 0], [H.usd(outCF), 'monthly cash flow once you move out', outCF < 300]],
+   chips: [[H.usd(v.now - yourCost), 'less than you pay now', v.now - yourCost < 0], [H.usd(outCF), 'monthly cash flow once you move out', outCF < 0 ? true : outCF < 300 ? 'mid' : false]],
    stats: [['Cash to close', H.usd(cash)], ['Loan' + (fha ? ' (with upfront MIP)' : ''), H.usd(loan)], ['Principal and interest', H.usd(pi) + '/mo'], [fha ? 'FHA mortgage insurance (' + mipRate + '%/yr)' : 'PMI', H.usd(mi) + '/mo'], ['Full payment with tax and insurance', H.usd(piti) + '/mo'], ['Net rent from other units', H.usd(others) + '/mo']],
    warn: w, copy: [`House hack ${u} units at ${H.usd(v.price)}: you live for ${H.usd(yourCost)}/mo (now ${H.usd(v.now)}).`, `After move-out: ${H.usd(outCF)}/mo cash flow.`]};
  },
@@ -300,6 +301,7 @@ return [
     {id: 'ret', l: 'Return on invested savings', u: '%', v: '5', half: 1}, {id: 'yrs', l: 'Years', t: 'select', o: [['5', '5'], ['7', '7'], ['10', '10'], ['15', '15'], ['20', '20'], ['30', '30']], v: '10', half: 1}],
    note: 'Your assumptions, not forecasts. Small changes in growth and return swing the answer, so try a few.'}],
  calc(v, H) {
+  ['apprec', 'rentg', 'ret'].forEach(k => { v[k] = Math.max(-99, v[k]); });
   const N = +v.yrs * 12, loan = v.price * (1 - v.down / 100), P = pmt(loan, v.rate, v.term * 12), i = v.rate / 1200, mr = v.ret / 1200;
   let fin = [0, 0], bal = loan, val = v.price, bInv = 0, rInv = v.price * (v.down + v.close) / 100, cross = null; const rows = [];
   for (let m = 1; m <= N; m++) {
@@ -321,6 +323,78 @@ return [
    table: {title: 'Net worth by year', head: ['Year', 'Buyer', 'Renter', 'Buyer minus renter'], rows},
    copy: [`Rent vs buy, ${H.usd(v.price)} home vs ${H.usd(v.rent)}/mo rent: ${d >= 0 ? 'buying' : 'renting'} ahead by ${H.usd(Math.abs(d))} after ${v.yrs} years.`]};
  },
- src: ['Each month the cheaper path invests the difference at your return. Buyer’s net worth = home value − selling costs − loan balance + their investments. Renter’s = the invested down payment and closing costs plus monthly differences. Income taxes, including the mortgage interest deduction (which most people taking the standard deduction don’t use), are left out.']}
+ src: ['Each month the cheaper path invests the difference at your return. Buyer’s net worth = home value − selling costs − loan balance + their investments. Renter’s = the invested down payment and closing costs plus monthly differences. Income taxes, including the mortgage interest deduction (which most people taking the standard deduction don’t use), are left out.']},
+/* 10. DSCR LOAN */
+{id: 'dscr', title: 'DSCR loan calculator', nav: 'DSCR loan calculator', group: 'Loans and taxes',
+ verse: '“Suppose one of you wants to build a tower. Won’t you first sit down and estimate the cost to see if you have enough money to complete it?” Luke 14:28 (NIV)',
+ intro: 'Will a rental qualify for a DSCR loan, which lenders approve on the property’s rent instead of your paycheck? See the ratio a lender figures, the biggest loan the rent supports, and what the deal really cash flows.',
+ groups: [
+  {h: 'The property', f: [
+    {id: 'purpose', l: 'Loan purpose', t: 'select', o: [['buy', 'Purchase'], ['rt', 'Rate and term refinance'], ['co', 'Cash-out refinance']], v: 'buy'},
+    {id: 'units', l: 'Units', t: 'select', o: [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], v: '1', half: 1},
+    {id: 'price', l: 'Price or value', u: '$', v: '220,000', half: 1},
+    {id: 'rent', l: 'Total rent, all units / mo', u: '$', v: '2,200', n: 'Lenders use the appraiser’s market rent or the lease, depending on the program.'},
+    {id: 'tax', l: 'Property tax / yr', u: '$', v: '2,200', half: 1}, {id: 'ins', l: 'Insurance / yr', u: '$', v: '1,650', half: 1},
+    {id: 'hoa', l: 'HOA / mo', u: '$', v: '0', half: 1}, {id: 'bal', l: 'Current loan balance', u: '$', v: '0', half: 1, n: 'Refinance only.'}], note: 'Sample property.'},
+  {h: 'The loan', f: [
+    {id: 'ltv', l: 'Loan to value', u: '%', v: '80', half: 1}, {id: 'rate', l: 'Interest rate', u: '%', v: RATE, half: 1},
+    {id: 'term', l: 'Loan type', t: 'select', o: [['30', '30-year fixed'], ['40', '40-year fixed'], ['io', '10-yr interest-only, 40-yr']], v: '30'},
+    {id: 'orig', l: 'Origination points', u: '%', v: '1', half: 1}, {id: 'close', l: 'Other closing costs', u: '$', v: '5,000', half: 1},
+    {id: 'target', l: 'Target DSCR', t: 'select', o: [['1', '1.00'], ['1.1', '1.10'], ['1.2', '1.20'], ['1.25', '1.25']], v: '1.2', n: '1.00 is the usual line for full leverage. A higher target leaves a cushion for rate quotes and vacancies.'}],
+   note: RATE_NOTE + ' DSCR loans usually price above the conventional average, so plug in a real quote.'},
+  {h: 'Your cash flow (lenders skip these)', f: [
+    {id: 'vac', l: 'Vacancy', u: '%', v: '6', half: 1}, {id: 'mgmt', l: 'Management', u: '%', v: '10', half: 1},
+    {id: 'rep', l: 'Repairs', u: '%', v: '5', half: 1}, {id: 'capx', l: 'CapEx reserve', u: '%', v: '5', half: 1},
+    {id: 'util', l: 'Utilities you pay / mo', u: '$', v: '0'}], note: 'Same defaults as the Rental Deal Analyzer, as a share of rent.'}],
+ calc(v, H) {
+  if (!(v.price > 0) || !(v.rent > 0)) return {big: '–', bigl: 'Enter a price and the monthly rent.'};
+  const io = v.term === 'io', n = (v.term === '40' ? 40 : 30) * 12, ltv = Math.min(100, Math.max(0, v.ltv)), T = +v.target || 1;
+  const fixed = v.tax / 12 + v.ins / 12 + v.hoa, varM = v.rent * (v.vac + v.mgmt + v.rep + v.capx) / 100;
+  const pay = L => io ? L * v.rate / 1200 : pmt(L, v.rate, n);
+  const deal = pct => { const L = v.price * pct / 100, p = pay(L), pitia = p + fixed, buy = v.purpose === 'buy';
+    const cash = (buy ? v.price - L : 0) + L * v.orig / 100 + v.close - (buy ? 0 : L - v.bal);
+    return {L, p, pitia, d: pitia > 0 ? v.rent / pitia : NaN, cf: v.rent - varM - fixed - v.util - p, cash}; };
+  const x = deal(ltv), d = x.d, noi = (v.rent - varM - fixed - v.util) * 12;
+  // max loan the rent supports at the target: rent / T covers PITIA
+  const room = v.rent / T - fixed, k = io ? v.rate / 1200 : pmt(1, v.rate, n);
+  const maxL = room > 0 && k > 0 ? room / k : 0;
+  // max price at this LTV, with tax and insurance moving with price
+  const per = (v.tax + v.ins) / 12 / v.price, maxP = ltv > 0 && k > 0 ? Math.max(0, (v.rent / T - v.hoa) / (k * ltv / 100 + per)) : NaN;
+  const needR = T * x.pitia;
+  // sample lender matrix (Windsor DSCR Plus, Feb 24 2026; 740 credit, loan up to $1M)
+  const tier = d >= 1 ? 'ge1' : d >= 0.75 ? 'ge75' : 'nr';
+  const M = {ge1: {buy: 80, rt: 80, co: 75, io: 75}, ge75: {buy: 75, rt: 75, co: 70, io: 70}, nr: {buy: 75, rt: 75, co: 65, io: 0}};
+  const capL = io ? Math.min(M[tier][v.purpose], M[tier].io) : M[tier][v.purpose];
+  const tierTxt = tier === 'ge1' ? '1.00 or higher' : tier === 'ge75' ? '0.75 to 0.99' : 'under 0.75 (no-ratio programs)';
+  const w = [];
+  if (!capL) w.push('Interest-only isn’t offered on no-ratio loans in the sample matrix. Switch to a fixed loan or raise the rent coverage.');
+  else if (ltv > capL) w.push(`At a DSCR of ${tierTxt}, the sample lender caps this loan at ${capL}% of value. You’re asking for ${ltv}%.`);
+  if (x.L > 0 && x.L < 125000) w.push(`The loan is ${H.usd(x.L)}. Many DSCR programs have a minimum loan amount (the sample matrix starts at $125,000), so ask before you count on it.`);
+  if (d >= 1 && x.cf < 300) w.push(`The lender sees ${d.toFixed(2)}× coverage, but after vacancy, management, repairs and CapEx this deal cash flows ${H.usd(x.cf)} a month, ${x.cf < 0 ? 'which is a loss' : 'short of WealthBuilders’ $300 goal'}. Lenders qualify the loan, not the investment.`);
+  if (v.purpose !== 'buy' && x.L < v.bal) w.push(`The new loan (${H.usd(x.L)}) doesn’t pay off your current balance (${H.usd(v.bal)}). The gap comes out of your pocket at closing.`);
+  if (v.purpose === 'rt' && x.L - v.bal - x.L * v.orig / 100 - v.close > 2000) w.push('A rate and term refinance usually lets you take out only a small amount of cash. To pull equity out, pick cash-out refinance.');
+  const rows = [60, 65, 70, 75, 80].concat([60, 65, 70, 75, 80].includes(ltv) || !(ltv > 0) ? [] : [ltv]).sort((a, b) => a - b).map(pc => { const y = deal(pc); return [pc + '%', H.usd(y.L), H.usd(y.p), H.usd(y.pitia), isFinite(y.d) ? y.d.toFixed(2) + '×' : '–', H.usd(y.cf), (y.cash < 0 ? H.usd(-y.cash) + ' back' : H.usd(y.cash))]; });
+  const cur = rows.findIndex(r => r[0] === ltv + '%');
+  const cashL = x.cash < 0 ? 'Cash back at closing' : 'Cash to close';
+  return {big: isFinite(d) ? d.toFixed(2) + '×' : '–', neg: d < 0.75, mid: d >= 0.75 && d < 1, good: d >= 1,
+   bigl: `lender DSCR: ${H.usd(v.rent)} rent ÷ ${H.usd(x.pitia)} ${io ? 'interest, tax, insurance and HOA' : 'payment with tax, insurance and HOA (PITIA)'}`,
+   chips: [[d >= T ? 'Meets ' + T.toFixed(2) : 'Below ' + T.toFixed(2), d >= T ? 'your target' : `needs ${H.usd(needR)} rent to reach it`, d >= T ? false : d >= 1 ? 'mid' : true],
+     [H.usd(x.cf), 'cash flow / mo after vacancy, repairs and CapEx', x.cf < 0 ? true : x.cf < 300 ? 'mid' : false],
+     [H.usd(maxL), `largest loan the rent supports at ${T.toFixed(2)}`, maxL < x.L ? 'mid' : false]],
+   stats: [['Loan amount', H.usd(x.L)], [io ? 'Interest-only payment' : 'Principal and interest', H.usd(x.p) + '/mo'], ['Tax, insurance and HOA', H.usd(fixed) + '/mo'], ['Full payment (PITIA)', H.usd(x.pitia) + '/mo'],
+     ['Origination fee', H.usd(x.L * v.orig / 100)], [cashL, H.usd(Math.abs(x.cash))],
+     ...(v.purpose === 'buy' ? [['Highest price at ' + ltv + '% LTV for ' + T.toFixed(2), isFinite(maxP) ? H.usd(maxP) : '–']] : []),
+     ['Rent needed for ' + T.toFixed(2), H.usd(needR) + '/mo'], ['Sample lender max LTV at this DSCR', capL ? capL + '%' : 'Not offered'],
+     ['Debt coverage on NOI', x.p > 0 ? (noi / (x.p * 12)).toFixed(2) + '×' : '–'], ['Cap rate', pc(noi / v.price * 100)],
+     ...(v.purpose === 'buy' ? [['Cash-on-cash return', x.cash > 0 ? pc(x.cf * 12 / x.cash * 100) : '–']] : []), ['Price per unit', H.usd(v.price / (+v.units || 1))]],
+   warn: w,
+   table: {title: 'Loan size vs. coverage', head: ['Loan to value', 'Loan', io ? 'Interest' : 'P&I', 'PITIA', 'DSCR', 'Cash flow / mo', 'Cash to close'], rows, tot: cur >= 0 ? [cur] : []},
+   copy: [`DSCR loan, ${H.usd(v.price)} at ${ltv}% LTV, ${v.rate}%: lender DSCR ${isFinite(d) ? d.toFixed(2) : '–'} (${H.usd(v.rent)} rent ÷ ${H.usd(x.pitia)} PITIA).`, `Largest loan at ${T.toFixed(2)}: ${H.usd(maxL)}. Cash flow after reserves ${H.usd(x.cf)}/mo.`]};
+ },
+ src: ['Lender DSCR = gross monthly rent ÷ PITIA (principal, interest, property tax, insurance and HOA). On an interest-only loan it’s rent ÷ the interest-only payment plus tax, insurance and HOA. That’s how <a href="https://www.windsormortgage.com/assets/general-uploads/Windsor-DSCR-Plus-Matrix-02242026.pdf" target="_blank" rel="noopener">Windsor Mortgage’s DSCR Plus matrix</a> (effective Feb 24, 2026) defines it, and it matches the Lender DSCR line in the Rental Deal Analyzer.',
+       'Sample tiers from that matrix, 740 credit and a loan up to $1 million: DSCR 1.00 or higher, up to 80% of value on a purchase or rate and term refinance and 75% cash-out; 0.75 to 0.99, 75% and 70%; no-ratio, 75% and 65%. Interest-only needs 700 credit and caps at 75% (70% under 1.00). Loans run $125,000 to $2 million with 3 to 6 months of reserves. Every lender’s matrix is different, and lower credit scores get less.',
+       'Largest loan = the loan whose payment leaves PITIA at rent ÷ target. Highest price keeps your LTV and assumes tax and insurance rise with price. Rent needed = target × PITIA.',
+       'Cash flow subtracts vacancy, management, repairs, CapEx and utilities, which DSCR lenders leave out. WealthBuilders’ test is $300 a month or more per door.',
+       'An independent tool. It isn’t a loan offer, and WealthBuilders didn’t make or review it.']}
 ];
 })();
