@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-07: Layout shift on Ryan's PC, none in the cloud
+- **Symptom:** The e2e test expects CLS of 0. On Ryan's Windows PC it read 0.002, on `main` too. Here it passed every time.
+- **Cause:** The search button in the header is `hidden` until JavaScript starts the palette. Unhiding it adds its width to the nav, so Tools / Under the hood / About slide left. On a fast machine that happens before the first paint, and shifts before the first paint don't count. On a slower one the page paints first, then the links move.
+- **Found by:** Delaying `main.js` by 400 ms in the test server and logging each layout-shift entry's source node: the `<nav>`, every time.
+- **Fix:** The hidden button keeps its space (`visibility: hidden` instead of `display: none`), so showing it moves nothing. A new e2e test delays the script on purpose and asserts there are no layout-shift entries at all. It reads raw entries because the panel rounds anything under 0.001 to "0", which is how the delayed run first looked like a pass.
+- **Lesson:** A test machine that's faster than your visitors hides a whole class of bugs. Make the slow path happen on purpose.
+
 ### 2026-12-07: Explosion test never saw the explosion, then never saw it settle
 - **Symptom:** The e2e test clicked the hero and waited for the particles to be "unsettled". It timed out, but the screenshot taken 250 ms after the click clearly showed them flying.
 - **Cause 1:** The worker reported how settled the particles were once a second, alongside the fps. With stiff springs the whole explosion was over between two reports.

@@ -19,8 +19,10 @@ const csp = headers.match(/^\/\n\s+Content-Security-Policy: (.+)$/m)?.[1];
 assert.ok(csp, '_headers should set a CSP for /');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+let delayMain = 0; // ms; simulates a slow machine where scripts run after the first paint
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
+  if (path === '/main.js' && delayMain) await new Promise((r) => setTimeout(r, delayMain));
   const file = path === '/' ? 'index.html' : path.slice(1);
   try {
     const body = await readFile(join(pub, file));
@@ -178,6 +180,26 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   assert.match(await page.textContent('[data-status]'), /Nothing matches/);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+await check('no layout shift even when the scripts arrive after first paint', async () => {
+  // On a fast machine main.js runs before the first paint, and shifts before paint don't count.
+  // Ryan's Windows PC was slower, and CLS read 0.002. Delaying the script reproduces that here.
+  delayMain = 400;
+  try {
+    const { page, context, errors } = await openPage();
+    await page.waitForSelector('#palette-open:not([hidden])');
+    await page.waitForTimeout(500);
+    // Read the raw entries: the panel rounds anything under 0.001 to "0", which hid this once.
+    const shifts = await page.evaluate(() => new Promise((resolve) => {
+      new PerformanceObserver((list, obs) => { obs.disconnect(); resolve(list.getEntries().map((e) => e.value)); })
+        .observe({ type: 'layout-shift', buffered: true });
+      setTimeout(() => resolve([]), 300); // no entries at all: the observer never fires
+    }));
+    assert.deepEqual(shifts, [], `layout shifts: ${shifts}`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  } finally { delayMain = 0; }
 });
 
 await check('reduced motion: field draws one still frame', async () => {
