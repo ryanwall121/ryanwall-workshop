@@ -3,6 +3,7 @@
 import { startField } from './js/field.js';
 import { startMetrics } from './js/metrics.js';
 import { startPalette } from './js/palette.js';
+import { startPolish } from './js/polish.js';
 
 // Keep the copyright year current.
 const year = document.getElementById('year');
@@ -21,6 +22,7 @@ const features = {
     onFps: (n) => { if (fps) fps.textContent = `${n} fps, drawn in a Web Worker`; },
   }),
   metrics: () => startMetrics(document.getElementById('metrics')),
+  polish: () => startPolish(),
   palette: () => startPalette(document.getElementById('palette'), document.getElementById('palette-open')),
 };
 for (const [name, start] of Object.entries(features)) {
