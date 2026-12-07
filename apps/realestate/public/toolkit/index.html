@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stewardship Toolkit: Rental and Debt Calculators</title>
+<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<meta name="description" content="Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.">
+<link rel="canonical" href="https://realestate.ryanwallworkshop.com/toolkit/">
+<meta name="author" content="Ryan Wall">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ryan Wall Workshop">
+<meta property="og:title" content="Stewardship Toolkit">
+<meta property="og:description" content="Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.">
+<meta property="og:url" content="https://realestate.ryanwallworkshop.com/toolkit/">
+<meta property="og:image" content="https://realestate.ryanwallworkshop.com/toolkit/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stewardship Toolkit on Ryan Wall Workshop">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Stewardship Toolkit","url":"https://realestate.ryanwallworkshop.com/toolkit/","description":"Rental deal analyzer, BRRRR, debt snowball, wealth projection, freedom number, refinance break-even, rent vs. buy and house hack calculators.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
+<!-- /workshop-head -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful underwriter's worksheet; plain, exact, every default dated or labelled as your assumption.
+   IDEA: the four steps of a stewardship plan (clear debt, pick a market, test a deal, hold it) on one shelf.
+   PICTURE: each tool's live answer drawn large beside its inputs, with one chart under it.
+   COLOUR and TYPE: companion to Housing Market Map and the Rental Deal Analyzer: navy band, maroon rule, gold focus; Lato caps + Montserrat.
+   LAYOUT: navy band with the shared tool bar; inputs left, sticky result right; chart, table and sources below. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141a20);--card:light-dark(#fff,#1c242c);--ink:light-dark(#1d2a36,#e8edf2);--mute:light-dark(#566472,#a3b0bd);--line:light-dark(#d5dde4,#33404c);--navy:#045080;--maroon:#560e10;--gold:#d79c62;--nv:light-dark(#045080,#9cc4e4);--no:light-dark(#8a1c22,#e08a8f);--okbg:light-dark(#e3eef7,#1d3346);--nobg:light-dark(#f7e6e6,#3a2024);--estbg:light-dark(#fbf0e3,#3a2f22);
+--s1:light-dark(#1f6aa5,#5a9fd6);--s2:light-dark(#c98a4b,#b8913a);--s3:light-dark(#a8343b,#e0709f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.top{background:var(--navy);color:#fff}.top .band{padding-bottom:0}
+h1{font:400 clamp(30px,3.6vw,46px)/1.05 Lato,sans-serif;text-transform:uppercase;margin:0 0 8px;letter-spacing:.01em;text-wrap:balance}
+h2{font:700 15px/1.2 Lato,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;color:var(--nv)}
+.sub{margin:0;color:#d6e4ef;max-width:68ch}.tag{display:inline-block;border:1px solid #ffffff80;border-radius:999px;padding:2px 12px;font-size:13px;margin-top:10px}
+.tk{display:flex;flex-wrap:wrap;gap:4px;margin-top:20px}
+.tk a{color:#d6e4ef;text-decoration:none;font-weight:600;font-size:15px;padding:12px 14px 10px;border-bottom:4px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px}
+.tk a:hover{color:#fff;border-bottom-color:#ffffff55}.tk a[aria-current=page]{color:#fff;border-bottom-color:var(--gold)}.tk a small{font-size:12px;opacity:.8}
+.tk a.mapbtn{margin:4px 0 8px auto;min-height:40px;padding:6px 16px;border:1px solid #ffffff80;border-radius:999px;color:#fff}.tk a.mapbtn:hover{background:#fff;color:var(--navy);border-color:#fff}
+.mapcard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:16px;padding:16px 20px;border:1px dashed var(--line);border-radius:10px;background:var(--card)}.mapcard p{margin:0;max-width:70ch;font-size:15px}.mapcard a{font-weight:700;color:var(--nv);white-space:nowrap}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 16px 6px;margin-bottom:16px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.grp h2+.f{border-top:0}
+.f label{font-weight:600;font-size:15px}.f .in{position:relative;display:flex;align-items:center}
+.f input,.f select{width:100%;text-align:right;font-variant-numeric:tabular-nums}.f .u{position:absolute;left:10px;color:var(--mute);font-size:14px;pointer-events:none}.f .ur{left:auto;right:10px}.f .pr input{padding-right:30px}.f .pl input{padding-left:24px}
+.f small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+.f.ck{grid-template-columns:auto minmax(0,1fr);justify-content:start}.f.ck input{width:20px;min-height:20px;height:20px;accent-color:var(--navy)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.out{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--maroon);border-radius:10px;padding:18px}
+.big{font:700 clamp(40px,5.4vw,60px)/1 Lato,sans-serif;font-variant-numeric:tabular-nums;color:var(--nv)}.big.neg{color:var(--no)}
+.bigl{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chip{border-radius:8px;padding:10px 12px;background:var(--okbg);color:var(--nv)}.chip.bad{background:var(--nobg);color:var(--no)}
+.chip b{display:block;font:700 22px/1.1 Lato,sans-serif;font-variant-numeric:tabular-nums}.chip span{font-size:13px;line-height:1.3;display:block}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:16px 0 0;font-size:14px}.stats dt{color:var(--mute)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button{flex:1 1 auto}
+.msg{font-size:13px;color:var(--mute);min-height:1.3em;margin:6px 0 0}.warn{color:var(--no);font-size:14px;margin:10px 0 0}
+.mute{color:var(--mute);font-size:14px}
+.src{font-size:14px;max-width:80ch;color:var(--mute)}.src li{margin-bottom:6px}.src a,.card a{color:var(--nv)}
+/* debts table */
+.dt{width:100%;border-collapse:collapse}.dt th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:4px 4px}
+.dt td{padding:4px}.dt input{width:100%;min-height:40px;padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}.dt td:first-child input{text-align:left}
+.dt .x{min-height:40px;width:40px;padding:0;color:var(--mute);font-size:20px;line-height:1}
+.order{list-style:none;margin:14px 0 0;padding:0;font-size:14px;counter-reset:o}.order li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.order li::before{counter-increment:o;content:counter(o);font:700 14px Lato,sans-serif;color:var(--maroon);color:light-dark(var(--maroon),var(--gold))}.order em{font-style:normal;color:var(--mute);white-space:nowrap}
+/* chart */
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:8px 0 20px}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:0 0 8px;color:var(--mute)}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px #0003;white-space:nowrap;z-index:3}.tip[hidden]{display:none}
+.tip b{display:block;font-size:13px}.tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.scroll{overflow-x:auto}.yt{border-collapse:collapse;font-size:14px;width:100%}.yt th,.yt td{padding:5px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+.yt th:first-child,.yt td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.yt tr.h td{font:700 13px Lato,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--nv);padding-top:12px}.yt tr.t td{font-weight:700}
+details.tbl summary{cursor:pointer;font-weight:600;color:var(--nv);min-height:36px;display:flex;align-items:center}
+/* hub */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.card:hover{border-color:var(--navy);transform:translateY(-2px)}.card .n{font:700 44px/1 Lato,sans-serif;color:var(--gold)}.card h3{font:700 22px/1.15 Lato,sans-serif;text-transform:uppercase;margin:0;color:var(--nv)}.card p{margin:0;font-size:15px}.card .go{margin-top:auto;font-weight:700;color:var(--nv);font-size:15px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+/* Rental deal analyzer view (was Run the Numbers) */
+#runlook{margin-top:18px}.look{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{position:relative;flex:1 1 300px;max-width:460px}.search input{width:100%;color:var(--ink)}
+.sug{position:absolute;z-index:5;left:0;right:0;top:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;margin:0;padding:4px 0;list-style:none;box-shadow:0 8px 24px #0003;max-height:320px;overflow:auto}
+.sug li{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.sug li span{color:var(--mute);font-size:13px;white-space:nowrap}.sug li[aria-selected=true],.sug li:hover{background:var(--bg)}
+.area{font-size:14px;color:#d6e4ef}.area b{color:#fff}
+.prog{height:3px;background:#ffffff30;border-radius:2px;overflow:hidden;margin-top:8px;max-width:460px}.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+.f.est input{background:var(--estbg)}.est small b{color:light-dark(#8a5a1e,#e3b583);font-weight:600}
+#v-run .chip{background:var(--nobg);color:var(--no)}#v-run .chip.ok{background:var(--okbg);color:var(--nv)}#v-run .chip.na{background:var(--bg);color:var(--mute)}
+#v-run .chip i{font-style:normal;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.bars{margin:14px 0 0;padding:0;list-style:none;font-size:13px}.bars li{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;padding:3px 0}.bars i{display:block;height:10px;border-radius:2px;background:var(--navy)}.bars li.pi i{background:var(--maroon)}.bars li.cf i{background:var(--gold)}.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.src h2{margin-top:6px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+/* BRRRR view */
+.step h2{display:flex;align-items:center;gap:10px}.step .sn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px;letter-spacing:0;flex:none}
+.sh3{font:700 14px/1.2 Lato,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 2px}
+.exits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0 14px}
+.ex{border:1px solid var(--line);border-radius:8px;padding:12px 14px}.ex h4{margin:0 0 6px;font:700 15px Lato,sans-serif;color:var(--nv);text-transform:uppercase;letter-spacing:.03em}.ex .stats{margin-top:6px}
+.ex .res{font:700 26px/1.1 Lato,sans-serif;font-variant-numeric:tabular-nums}.ex .res.bad{color:var(--no)}.ex .rl{font-size:13px;color:var(--mute)}
+.st td.bad{color:var(--no);font-weight:700}.st tr.all td{color:var(--mute)}.st td.v{font-weight:700}
+.ver{list-style:none;margin:0 0 10px;padding:0}.ver li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ver li:first-child{border-top:0}
+.ver b.k{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px;background:var(--okbg);color:var(--nv)}.ver li.no b.k{background:var(--nobg);color:var(--no)}.ver small{display:block;color:var(--mute);font-size:13px}
+#b_big.go{color:var(--nv)}#b_big.mid{color:light-dark(#8a5a1e,#e3b583)}#b_big.no{color:var(--no)}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.pri:hover{background:var(--maroon);border-color:var(--maroon)}
+@media(max-width:600px){.exits{grid-template-columns:minmax(0,1fr)}.rt tr{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px!important}.rt td:first-child{grid-column:1/2!important}.rt td:last-child{grid-column:3!important}.ct td:first-child{grid-column:1/3!important}.ct tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important}.ct td:last-child{grid-column:3!important}}
+#v-brrrr .f .pr input{padding-right:40px}
+@media(max-width:600px){.st thead{display:none}.st,.st tbody{display:block}.st tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.st td{border:0;padding:2px 0;text-align:right;position:static!important}.st td:first-child{grid-column:1/-1;text-align:left;font-weight:700}.st td[data-l]::before{content:attr(data-l);float:left;color:var(--mute);font-weight:400}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.xlink{margin:12px 0 0}.xlink a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;text-decoration:none;padding:6px 12px;text-align:center}.xlink a:hover{background:var(--maroon)}
+.big.sm{font-size:clamp(28px,3vw,38px);line-height:1.1}.trio .grp h2+.f{grid-template-columns:minmax(0,1fr)}.trio .grp h2+.f input{text-align:left}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}.trio .f{grid-template-columns:minmax(0,1fr) minmax(0,120px)}
+.wrap.wide{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+.subtool{margin-top:36px;padding-top:24px;border-top:3px solid var(--line)}.subh{font:400 clamp(24px,2.6vw,32px)/1.1 Lato,sans-serif;text-transform:uppercase;color:var(--ink);letter-spacing:.01em;margin:0 0 8px}
+.cards.mini .card{padding:16px}.cards.mini .card h3{font-size:18px}.cards.mini .card p{font-size:14px}
+@media(max-width:1100px){.trio{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) minmax(0,140px)}.tk a{padding:10px 8px 8px;font-size:14px}.dt thead{display:none}.dt,.dt tbody{display:block}.dt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:0 6px;padding:8px 0;border-top:1px solid var(--line)}.dt tr:first-child{border-top:0}.dt td{display:block;padding:2px 0}.dt td:first-child{grid-column:1/4}.dt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.dt td:last-child{grid-row:1;grid-column:4}}
+
+/* SHARED SHELL v2 (Dec 2026; v2 adds the More menu and the phone bar): the same block sits at the end of the styles in all three tools
+   (Housing Market Map, Run the Numbers, Stewardship Toolkit). Change all three together. */
+.band{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{background:var(--navy);color:#fff}
+.top .band{padding-top:clamp(18px,2.4vw,28px);padding-bottom:0}
+.top h1{font:400 clamp(28px,2.9vw,40px)/1.05 Lato,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0 0 6px;text-wrap:balance}
+.top .sub{margin:0;color:#d6e4ef;font-size:15px;line-height:1.5;max-width:68ch}
+.top .tag{display:inline-block;border:1px solid #ffffff80;border-radius:999px;padding:2px 12px;font-size:13px;color:#fff;margin-top:10px}
+.tk{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 0 -14px}
+.tk a{color:#d6e4ef;text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px 8px;border-bottom:4px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.tk a:hover{color:#fff;border-bottom-color:#ffffff55}.tk a[aria-current=page]{color:#fff;border-bottom-color:#d79c62;cursor:default}
+.tk a small{font-size:12px;opacity:.75}.tk .sh{display:none}
+.tk a.mapbtn{margin:4px 0 8px auto;min-height:40px;padding:6px 16px;border:1px solid #ffffff80;border-radius:999px;color:#fff}.tk a.mapbtn:hover{background:#fff;color:var(--navy);border-color:#fff}
+.tk a.mapbtn[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+main.band{padding-top:clamp(20px,2.4vw,30px);padding-bottom:56px}
+button{font-weight:600}
+.panel,.out{border:1px solid var(--line);border-top:5px solid var(--maroon);border-radius:10px;padding:18px;background:var(--card)}
+.sh2{font:700 15px/1.2 Lato,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:light-dark(#045080,#9cc4e4);margin:0 0 10px}
+@media(max-width:600px){
+  .top .sub{font-size:14px}
+  .top .tag{border:0;border-radius:0;padding:0;font-size:12px;opacity:.85;margin-top:6px}
+  .tk{flex-wrap:nowrap;gap:0;margin:8px -6px 0;justify-content:space-between}
+  .tk a{padding:10px 6px 8px;font-size:14px}.tk .lg,.tk small{display:none}.tk .sh{display:inline}.tk a.mapbtn{padding:4px 14px;margin:4px 0 8px auto}
+  main.band{padding-top:18px}
+}
+
+/* v2: More menu (works without JS) */
+.tk details.more{position:relative;display:flex;margin:0}
+.tk details.more>summary{list-style:none;color:#d6e4ef;font-weight:600;font-size:15px;padding:10px 14px 8px;border-bottom:4px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.tk details.more>summary::-webkit-details-marker{display:none}.tk details.more>summary::after{content:"▾";font-size:12px;opacity:.8}
+.tk details.more>summary:hover,.tk details.more[open]>summary{color:#fff;border-bottom-color:#ffffff55}.tk details.more.cur>summary{color:#fff;border-bottom-color:#d79c62}
+.tk .morep{position:absolute;z-index:40;top:100%;left:0;min-width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0005;padding:6px 0 8px}
+.tk .morep ul{list-style:none;margin:0;padding:0}.tk .morep .mh{font:700 12px/1 Lato,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:12px 16px 4px}
+.tk .morep a{display:flex;align-items:center;color:var(--ink);border:0;min-height:40px;padding:6px 16px;font-size:15px;font-weight:600;white-space:nowrap}
+.tk .morep a:hover,.tk .morep a[aria-current=page]{background:var(--bg);color:light-dark(#045080,#9cc4e4);border:0}.tk .morep .ph{display:none}
+@media(max-width:600px){
+  .tk a.stp:not([aria-current=page]){display:none}.tk{justify-content:flex-start;gap:4px}
+  .tk details.more>summary{padding:10px 8px 8px;font-size:14px}.tk .morep .ph{display:block}
+  .tk{position:relative}.tk details.more{position:static}.tk .morep{left:0;right:0;top:100%;min-width:0;max-height:70vh;overflow:auto}
+}
+</style>
+</head>
+<body>
+<!-- workshop-bar -->
+<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
+<nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
+<!-- /workshop-bar -->
+<header class="top"><div class="band">
+  <h1 id="ttl">Stewardship toolkit</h1>
+  <p class="sub" id="verse"></p>
+  <span class="tag">Independent tools built on WealthBuilders principles</span>
+  <div class="look" id="runlook" hidden>
+    <div class="search"><input id="q" type="search" placeholder="Zip, city, county or metro" autocomplete="off" aria-label="Look up an area" role="combobox" aria-expanded="false" aria-controls="sug" disabled><ul class="sug" id="sug" role="listbox" hidden></ul></div>
+    <div class="area" id="area">Loading area data…</div>
+  </div>
+  
+  <div class="prog" id="prog" hidden><i></i></div>
+  <nav class="tk" aria-label="WealthBuilders tools">
+    <a href="#home" data-v="home"><span class="lg">Toolkit home</span><span class="sh">Home</span></a>
+    <a class="stp" href="#debt" data-v="debt"><span class="lg">Debt snowball</span><span class="sh">Debt</span></a>
+    <a class="stp" href="#run" data-v="run"><span class="lg">Rental deal analyzer</span><span class="sh">Analyzer</span></a>
+    <a class="stp" href="#brrrr" data-v="brrrr"><span class="lg">BRRRR analyzer</span><span class="sh">BRRRR</span></a>
+    <a class="stp" href="#wealth" data-v="wealth"><span class="lg">Wealth projection</span><span class="sh">Wealth</span></a>
+    <details class="more"><summary><span class="lg">More tools</span><span class="sh">More</span></summary>
+      <div class="morep">
+        <ul class="ph"><li class="mh">The steps</li><li><a href="#debt">Debt snowball</a></li><li><a href="#run">Rental deal analyzer</a></li><li><a href="#brrrr">BRRRR analyzer</a></li><li><a href="#wealth">Wealth projection</a></li></ul>
+        <ul><li class="mh">Plan</li><li><a href="#freedom">Freedom number</a></li><li><a href="#giving">Giving planner</a></li><li><a href="/triple-x/">Triple X Factor planner</a></li><li><a href="#mortgage">Mortgage payoff</a></li></ul>
+        <ul><li class="mh">Buy</li><li><a href="#compare">Deal comparison</a></li><li><a href="#hack">House hack</a></li><li><a href="#rentbuy">Rent vs. buy</a></li><li><a href="#seller">Seller financing</a></li></ul>
+        <ul><li class="mh">Loans and taxes</li><li><a href="#refi">Refinance break-even</a></li><li><a href="#x1031">1031 exchange deadlines</a></li></ul>
+      </div>
+    </details>
+    <a class="mapbtn" href="/housing-market-map/"><span class="lg">Market map</span><span class="sh">Map</span></a>
+  </nav>
+</div></header>
+
+<main class="band">
+<!-- HOME -->
+<section id="v-home" data-verse="“The plans of the diligent lead to profit as surely as haste leads to poverty.” Proverbs 21:5 (NIV)">
+  <p class="mute" style="max-width:68ch;margin-top:0">In the order a steward takes them: clear the debt, test the house in front of you (rent-ready, or a fixer you’ll rehab and refinance), then see what holding it builds.</p>
+  <div class="cards">
+    <a class="card" href="#debt"><span class="n">1</span><h3>Debt snowball</h3><p>List what you owe, add an extra payment, and get your debt-free date with the payoff order and interest saved.</p><span class="go">Open →</span></a>
+    <a class="card" href="#run"><span class="n">2</span><h3>Rental deal analyzer</h3><p>Monthly cash flow on one rental, with area estimates for rent, tax and insurance and the $300, 10% and 1% tests.</p><span class="go">Open →</span></a>
+    <a class="card" href="#brrrr"><span class="n">3</span><h3>BRRRR deal analyzer</h3><p>For a fixer: comps and ARV, rehab budget, maximum offer, both exits (refinance or sell), stress tests and a go or no-go.</p><span class="go">Open →</span></a>
+    <a class="card" href="#wealth"><span class="n">4</span><h3>Wealth projection</h3><p>Year by year: cash flow, tax effect of depreciation, principal paid and appreciation, added up into net worth.</p><span class="go">Open →</span></a>
+  </div>
+  <div class="mapcard"><p><b>Still choosing where to buy?</b> The market map compares median home price with median household income for every metro, county, city and zip.</p><a href="/housing-market-map/">Open the market map</a></div>
+  <p class="src" style="margin-top:20px">These are independent tools. WealthBuilders did not make or review them, and nothing here is financial, tax or legal advice.</p>
+</section>
+
+<!-- DEBT -->
+<section id="v-debt" hidden data-verse="“The rich rule over the poor, and the borrower is slave to the lender.” Proverbs 22:7 (NIV)">
+<div class="wrap">
+<form id="dfrm" autocomplete="off" onsubmit="return false">
+  <section class="grp"><h2>What you owe</h2>
+    <table class="dt"><thead><tr><th>Debt</th><th>Balance</th><th>Rate %</th><th>Minimum / mo</th><th><span hidden>Remove</span></th></tr></thead><tbody id="drows"></tbody></table>
+    <div class="acts" style="margin:8px 0 12px"><button type="button" id="dadd">Add a debt</button><button type="button" id="dex">Load the example</button></div>
+  </section>
+  <section class="grp"><h2>Your plan</h2>
+    <div class="f"><label for="dextra">Extra payment / mo</label><div class="in pl"><span class="u">$</span><input id="dextra" inputmode="numeric" value="300"></div><small>Money above all your minimums. When a debt is paid off, its minimum rolls into the next one.</small></div>
+    <div class="f"><label for="dord">Pay off first</label><div class="in"><select id="dord"><option value="s">Smallest balance (snowball)</option><option value="a">Highest rate (avalanche)</option><option value="l">In the order listed</option></select></div><small>The snowball trades a little interest for quick wins. Switch to compare.</small></div>
+    <div class="f"><label for="dstart">First payment</label><div class="in"><input id="dstart" type="month"></div></div>
+  </section>
+</form>
+<aside class="out" aria-live="polite">
+  <div class="big" id="dbig">–</div>
+  <div class="bigl" id="dbigl">Debt-free date</div>
+  <div class="chips" id="dchips"></div>
+  <dl class="stats" id="dstats"></dl>
+  <ol class="order" id="dorder" aria-label="Payoff order"></ol>
+  <p class="warn" id="dwarn" hidden></p>
+  <div class="acts"><button type="button" id="dcopy">Copy summary</button></div>
+  <p class="msg" id="dmsg"></p>
+</aside>
+</div>
+<div class="chart"><h2>Total owed, month by month</h2>
+  <div class="leg"><span><i style="background:var(--s1)"></i>Your plan</span><span><i style="background:var(--s3)"></i>Minimums only</span></div>
+  <div class="fig" id="dfig"><svg id="dsvg" role="img" aria-label="Total balance over time, your plan versus minimum payments only"></svg><div class="tip" id="dtip" hidden></div></div>
+  <details class="tbl"><summary>Show as a table</summary><div class="scroll" id="dtbl"></div></details>
+</div>
+<ul class="src">
+  <li>Interest is figured monthly at the yearly rate ÷ 12, then payments apply: minimums on every debt, and everything left goes to the target debt. Real statements use daily interest, so your dates can differ by a month or so.</li>
+  <li>“Minimums only” pays each debt its own minimum with no extra and no rollover. Fees, rate changes and new charges are not included.</li>
+</ul>
+</section>
+
+<!-- RUN -->
+<section id="v-run" hidden data-verse="“Won’t you first sit down and estimate the cost to see if you have enough money to complete it?” Luke 14:28 (NIV)">
+<div class="wrap">
+<form id="frm" autocomplete="off">
+  <section class="grp"><h2>Purchase</h2>
+    <div class="f" data-k="price"><label for="price">Purchase price</label><div class="in pl"><span class="u">$</span><input id="price" inputmode="numeric" value="250,000"></div><small></small></div>
+    <div class="f" data-k="close"><label for="close">Closing costs</label><div class="in pr"><input id="close" inputmode="decimal" value="3"><span class="u ur">%</span></div><small>Your assumption; 2-5% of price is common. Counts toward cash invested.</small></div>
+    <div class="f" data-k="rehab"><label for="rehab">Repairs at purchase</label><div class="in pl"><span class="u">$</span><input id="rehab" inputmode="numeric" value="0"></div></div>
+  </section>
+  <section class="grp"><h2>Loan</h2>
+    <div class="f" data-k="down"><label for="down">Down payment</label><div class="in pr"><input id="down" inputmode="decimal" value="25"><span class="u ur">%</span></div><small>Investor loans usually need 15-25% down.</small></div>
+    <div class="f" data-k="rate"><label for="rate">Interest rate</label><div class="in pr"><input id="rate" inputmode="decimal" value="7.21"><span class="u ur">%</span></div><small>Freddie Mac 30-yr average, 7.21% on Dec 3, 2026. That survey is for owner-occupied loans; investment property loans usually price higher, so use your lender’s quote.</small></div>
+    <div class="f" data-k="term"><label for="term">Term</label><div class="in"><select id="term"><option value="30">30 years</option><option value="15">15 years</option><option value="0">Cash, no loan</option></select></div></div>
+  </section>
+  <section class="grp"><h2>Income</h2>
+    <div class="f" data-k="rent"><label for="rent">Monthly rent</label><div class="in pl"><span class="u">$</span><input id="rent" inputmode="numeric" value="2,000"></div><small></small></div>
+    <div class="f" data-k="beds"><label for="beds">Rent estimate based on</label><div class="in"><select id="beds"><option value="3">HUD 3-bedroom</option><option value="2">HUD 2-bedroom</option><option value="g">Census median, all rentals</option></select></div></div>
+    <div class="f" data-k="oth"><label for="oth">Other income / mo</label><div class="in pl"><span class="u">$</span><input id="oth" inputmode="numeric" value="0"></div></div>
+  </section>
+  <section class="grp"><h2>Expenses</h2>
+    <div class="two">
+      <div class="f" data-k="taxp"><label for="taxp">Property tax rate</label><div class="in pr"><input id="taxp" inputmode="decimal" value="1.00"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="tax"><label for="tax">Property tax / yr</label><div class="in pl"><span class="u">$</span><input id="tax" inputmode="numeric" value="2,500"></div></div>
+    </div>
+    <div class="f" data-k="taxn" style="border-top:0;padding-top:0"><small id="taxnote">Rate and dollars stay linked; edit either one.</small></div>
+    <div class="f" data-k="ins"><label for="ins">Insurance / yr</label><div class="in pl"><span class="u">$</span><input id="ins" inputmode="numeric" value="1,800"></div><small></small></div>
+    <div class="f" data-k="hoa"><label for="hoa">HOA / mo</label><div class="in pl"><span class="u">$</span><input id="hoa" inputmode="numeric" value="0"></div></div>
+    <div class="f" data-k="util"><label for="util">Owner-paid utilities / mo</label><div class="in pl"><span class="u">$</span><input id="util" inputmode="numeric" value="0"></div></div>
+    <div class="two">
+      <div class="f" data-k="vac"><label for="vac">Vacancy</label><div class="in pr"><input id="vac" inputmode="decimal" value="6"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="mgmt"><label for="mgmt">Management</label><div class="in pr"><input id="mgmt" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="rep"><label for="rep">Repairs</label><div class="in pr"><input id="rep" inputmode="decimal" value="5"><span class="u ur">%</span></div></div>
+      <div class="f" data-k="capx"><label for="capx">CapEx reserve</label><div class="in pr"><input id="capx" inputmode="decimal" value="5"><span class="u ur">%</span></div></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Percentages are of monthly rent. These are common starting assumptions, not data; set them for the house in front of you. Older homes usually need more repairs and CapEx.</small></div>
+  </section>
+</form>
+
+<aside class="out" aria-live="polite">
+  <div class="big" id="cf">$0</div>
+  <div class="bigl">Monthly cash flow after every expense and the mortgage</div>
+  <div class="chips" id="chips"></div>
+  <dl class="stats" id="stats"></dl>
+  <ul class="bars" id="bars" aria-label="Where the rent goes"></ul>
+  <div class="acts"><button type="button" id="copy">Copy summary</button><button type="button" id="reset">Reset to area estimates</button></div>
+  <div class="acts" style="margin-top:8px"><button type="button" id="toW" style="background:var(--navy);color:#fff;border-color:var(--navy)">Project this deal over time →</button></div>
+  <p class="msg" id="msg"></p>
+</aside>
+</div>
+
+<section class="src">
+  <h2>Where the estimates come from</h2>
+  <ul>
+    <li>Fields shaded tan are estimates for the area you picked. Change any of them and the shading goes away. Check every one against the listing, the county assessor and real quotes before you offer.</li>
+    <li><b>Price:</b> Redfin Data Center median single-family sale price, latest month (cities lag about two months). Areas with under 10 sales that month get no price. Redfin data is for non-commercial use with attribution.</li>
+    <li><b>Rent:</b> HUD FY2027 Fair Market Rents by bedroom count (Small Area FMRs for zips, county FMRs for counties; metros and cities use the middle of their zips). FMR is the 40th-percentile rent plus utilities for recent movers. Or switch to Census ACS median gross rent, which covers all rental types, apartments included.</li>
+    <li><b>Property tax:</b> ACS median real estate taxes paid divided by median home value, for owner-occupied homes. Rentals can be taxed higher where owners get a homestead break (Texas, Florida and Michigan, for example).</li>
+    <li><b>Insurance:</b> U.S. Treasury Federal Insurance Office average homeowners premium per policy by zip, 2022 (counties and metros use the middle of their zips), scaled from the area’s median price to yours. Where that is missing: NerdWallet state averages (Quadrant sample rates, $400K dwelling, May 2026). Premiums have climbed since 2022, and a landlord (dwelling fire) policy is priced differently. Get a quote.</li>
+    <li><b>Rate:</b> <a href="https://www.freddiemac.com/pmms">Freddie Mac Primary Mortgage Market Survey</a>, Dec 3, 2026.</li>
+    <li><b>Tests:</b> $300+ monthly cash flow, 10-20% cash-on-cash and rent at 1-1.5% of price come from WealthBuilders’ published market rules. Cap rate and DSCR are shown for reference with no pass line. DSCR is net operating income ÷ mortgage; lender DSCR is rent ÷ the full payment with tax, insurance and HOA (PITIA), the way most DSCR lenders figure it. Many want 1.0 to 1.25 or more. This is an independent tool; WealthBuilders did not make or review it, and it is not financial advice.</li>
+  </ul>
+  <p id="asof"></p>
+</section>
+</section>
+
+<!-- BRRRR -->
+<section id="v-brrrr" hidden data-verse="“Put your outdoor work in order and get your fields ready; after that, build your house.” Proverbs 24:27 (NIV)">
+<p class="mute" style="max-width:72ch;margin-top:0">For a fixer you plan to buy, rehab, rent, refinance and repeat. Work the seven steps in order; the verdict on the right updates as you go. Sample deal shown; replace every number with your own.</p>
+<div class="wrap">
+<form id="bfrm" autocomplete="off" onsubmit="return false">
+  <section class="grp step"><h2><span class="sn">1</span>Find the opportunity</h2>
+    <div class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label for="b_name">Property</label><div class="in"><input id="b_name" style="text-align:left" value="Sample fixer, 3 bed / 1.5 bath"></div></div>
+    <div class="f"><label for="b_ask">Asking price</label><div class="in pl"><span class="u">$</span><input id="b_ask" inputmode="numeric" value="99,000"></div></div>
+    <div class="acts" style="margin:6px 0 10px"><button type="button" id="b_pull">Use area estimates from the Rental deal analyzer</button></div>
+    <p class="msg" id="b_area" style="margin:0 0 10px">Pulls rent, property tax rate, insurance, rate and expense percentages for the area picked there, plus its median sale price for the ARV check.</p>
+  </section>
+  <section class="grp step"><h2><span class="sn">2</span>Verify ARV with comparable sales</h2>
+    <table class="dt ct"><thead><tr><th>Sold comp</th><th>Sale price</th><th>Sq ft</th><th><span hidden>Remove</span></th></tr></thead><tbody id="b_comps"></tbody></table>
+    <div class="acts" style="margin:8px 0 6px"><button type="button" id="b_addc">Add a comp</button></div>
+    <div class="f"><label for="b_sqft">Subject sq ft</label><div class="in"><input id="b_sqft" inputmode="numeric" value="1,300"></div><small id="b_compnote"></small></div>
+    <div class="f"><label for="b_arv">After-repair value (ARV)</label><div class="in pl"><span class="u">$</span><input id="b_arv" inputmode="numeric" value="180,000"></div><small id="b_arvnote">Use sold, renovated comps within about a half mile and six months, close in size, beds and baths. An appraiser will.</small></div>
+  </section>
+  <section class="grp step"><h2><span class="sn">3</span>Build the rehab scope and budget</h2>
+    <table class="dt rt"><thead><tr><th>Line item</th><th>Cost</th><th><span hidden>Remove</span></th></tr></thead><tbody id="b_rehab"></tbody></table>
+    <div class="acts" style="margin:8px 0 6px"><button type="button" id="b_addr">Add a line</button></div>
+    <div class="f"><label for="b_cont">Contingency</label><div class="in pr"><input id="b_cont" inputmode="decimal" value="15"><span class="u ur">%</span></div><small id="b_rehabnote"></small></div>
+  </section>
+  <section class="grp step"><h2><span class="sn">4</span>Calculate the maximum purchase price</h2>
+    <div class="f"><label for="b_rule">ARV rule</label><div class="in pr"><input id="b_rule" inputmode="decimal" value="70"><span class="u ur">%</span></div><small>The common “70% rule”: pay no more than 70% of ARV minus the rehab. Tighten it for thin markets or a slower exit.</small></div>
+    <div class="f"><label for="b_offer">Your offer</label><div class="in pl"><span class="u">$</span><input id="b_offer" inputmode="numeric" value="85,000"></div><small id="b_maonote"></small></div>
+  </section>
+  <section class="grp step"><h2><span class="sn">5</span>Underwrite both exits</h2>
+    <h3 class="sh3">Buying and holding through the rehab</h3>
+    <div class="two">
+      <div class="f"><label for="b_bclose">Closing costs to buy</label><div class="in pr"><input id="b_bclose" inputmode="decimal" value="3"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_months">Rehab and lease-up</label><div class="in pr"><input id="b_months" inputmode="numeric" value="6"><span class="u ur">mo</span></div></div>
+      <div class="f"><label for="b_hold">Utilities and upkeep / mo</label><div class="in pl"><span class="u">$</span><input id="b_hold" inputmode="numeric" value="200"></div></div>
+      <div class="f"><label for="b_fin">Purchase paid with</label><div class="in"><select id="b_fin"><option value="cash">Cash</option><option value="hm">Hard money / private loan</option></select></div></div>
+    </div>
+    <div class="two" id="b_hmbox" hidden>
+      <div class="f"><label for="b_hmp">Loan covers price</label><div class="in pr"><input id="b_hmp" inputmode="decimal" value="90"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_hmr">Loan covers rehab</label><div class="in pr"><input id="b_hmr" inputmode="decimal" value="100"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_hmrate">Loan rate</label><div class="in pr"><input id="b_hmrate" inputmode="decimal" value="12"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_hmpts">Points</label><div class="in pr"><input id="b_hmpts" inputmode="decimal" value="2"><span class="u ur">%</span></div></div>
+      <div class="f" style="grid-column:1/-1;border-top:0;padding-top:0"><small>Placeholders, not quotes: put in your lender’s terms. Interest is figured interest-only on the full loan for the whole rehab, which is conservative when rehab money is drawn in stages.</small></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Property tax and insurance during the rehab come from the rental section below. A vacant house under renovation usually needs a vacancy or builder’s risk policy, which can cost more.</small></div>
+    <h3 class="sh3">Exit A: rent and refinance</h3>
+    <div class="two">
+      <div class="f"><label for="b_rent">Monthly rent</label><div class="in pl"><span class="u">$</span><input id="b_rent" inputmode="numeric" value="2,000"></div></div>
+      <div class="f"><label for="b_ltv">Refinance loan</label><div class="in pr"><input id="b_ltv" inputmode="decimal" value="75"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_rrate">Refinance rate</label><div class="in pr"><input id="b_rrate" inputmode="decimal" value="7.21"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_rclose">Refinance costs</label><div class="in pr"><input id="b_rclose" inputmode="decimal" value="3"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_taxp">Property tax rate</label><div class="in pr"><input id="b_taxp" inputmode="decimal" value="0.90"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_ins">Insurance / yr</label><div class="in pl"><span class="u">$</span><input id="b_ins" inputmode="numeric" value="1,200"></div></div>
+      <div class="f"><label for="b_vac">Vacancy</label><div class="in pr"><input id="b_vac" inputmode="decimal" value="6"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_mgmt">Management</label><div class="in pr"><input id="b_mgmt" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_rep">Repairs and CapEx</label><div class="in pr"><input id="b_rep" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="b_rterm">Refinance term</label><div class="in"><select id="b_rterm"><option value="30">30 years</option><option value="15">15 years</option></select></div></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Refinance loan is a share of ARV. 75% is Fannie Mae’s cap for a cash-out refinance on a 1-unit investment property (70% for 2-4 units). Rate is Freddie Mac’s 30-year average, 7.21% on Dec 3, 2026; investor loans usually price higher. Refinance costs are your assumption, as a share of the new loan. Tax is figured on ARV, since a sale or refinance often brings a reassessment.</small></div>
+    <h3 class="sh3">Exit B: sell after the rehab</h3>
+    <div class="f"><label for="b_sell">Selling costs</label><div class="in pr"><input id="b_sell" inputmode="decimal" value="8"><span class="u ur">%</span></div><small>Agent commissions plus seller closing costs, as a share of ARV. Your assumption; commissions are negotiable.</small></div>
+    <div class="exits" id="b_exits"></div>
+  </section>
+  <section class="grp step"><h2><span class="sn">6</span>Stress-test the deal</h2>
+    <div class="two">
+      <div class="f"><label for="s_arv">ARV comes in lower</label><div class="in pr"><input id="s_arv" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="s_reh">Rehab runs over</label><div class="in pr"><input id="s_reh" inputmode="decimal" value="20"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="s_rent">Rent comes in lower</label><div class="in pr"><input id="s_rent" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="s_rate">Refinance rate rises</label><div class="in pr"><input id="s_rate" inputmode="decimal" value="1"><span class="u ur">pt</span></div></div>
+      <div class="f"><label for="s_time">Rehab takes longer</label><div class="in pr"><input id="s_time" inputmode="numeric" value="3"><span class="u ur">mo</span></div></div>
+    </div>
+    <div class="scroll"><table class="yt st" id="b_stress"></table></div>
+    <p class="mute" style="margin:8px 0 10px">A deal passes a stress if it still cash flows after the refinance and still makes money on a sale. “Everything at once” is shown for judgment only and doesn’t count against the verdict.</p>
+  </section>
+  <section class="grp step"><h2><span class="sn">7</span>Buy only when the numbers work before the work begins</h2>
+    <ul class="ver" id="b_checks"></ul>
+    <p class="warn" id="b_warn" hidden></p>
+  </section>
+</form>
+<aside class="out" aria-live="polite">
+  <div class="big" id="b_big">–</div>
+  <div class="bigl" id="b_bigl"></div>
+  <div class="chips" id="b_chips"></div>
+  <dl class="stats" id="b_stats"></dl>
+  <div class="acts"><button type="button" id="b_copy">Copy summary</button><button type="button" id="b_reset">Reset sample</button></div>
+  <div class="acts" style="margin-top:8px"><button type="button" id="b_toRun" class="pri">Check the rental in the Rental deal analyzer →</button></div>
+  <p class="msg" id="b_msg"></p>
+</aside>
+</div>
+<ul class="src">
+  <li><b>Maximum offer:</b> ARV × rule − rehab with contingency. Closing and holding costs are not subtracted in the rule itself; they show up in both exits.</li>
+  <li><b>Refinance:</b> new loan = ARV × refinance %. Cash back = new loan − refinance costs − payoff of any rehab loan. Cash left in the deal = cash you put in − cash back. Monthly cash flow = rent − vacancy, management, repairs and CapEx − tax − insurance − new mortgage.</li>
+  <li><b>Seasoning:</b> Fannie Mae requires at least one borrower on title for six months before a cash-out refinance, unless the house was bought with cash and qualifies for delayed financing, which caps the new loan at what you documented putting in. DSCR and portfolio lenders set their own rules. <a href="https://selling-guide.fanniemae.com/sel/b2-1.3-03/cash-out-refinance-transactions">Selling Guide B2-1.3-03</a>; LTV caps from the <a href="https://singlefamily.fanniemae.com/media/20786/display">Eligibility Matrix</a> (April 1, 2026).</li>
+  <li><b>Sale:</b> profit = ARV − selling costs − every dollar spent (price, closing, rehab, holding, loan costs). Return = profit ÷ cash you put in. Income tax on the gain is not included.</li>
+  <li>The 70% rule, contingency, refinance costs and selling costs are rules of thumb and your assumptions, not data. This is an educational estimate, not financial advice.</li>
+</ul>
+</section>
+
+<!-- WEALTH -->
+<section id="v-wealth" hidden data-verse="“Dishonest money dwindles away, but whoever gathers money little by little makes it grow.” Proverbs 13:11 (NIV)">
+<div class="wrap">
+<form id="wfrm" autocomplete="off" onsubmit="return false">
+  <section class="grp"><h2>Purchase and loan</h2>
+    <div class="f"><label for="w_price">Purchase price</label><div class="in pl"><span class="u">$</span><input id="w_price" inputmode="numeric" value="190,000"></div></div>
+    <div class="two">
+      <div class="f"><label for="w_down">Down payment</label><div class="in pr"><input id="w_down" inputmode="decimal" value="25"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_close">Closing costs</label><div class="in pr"><input id="w_close" inputmode="decimal" value="3"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_rate">Interest rate</label><div class="in pr"><input id="w_rate" inputmode="decimal" value="7.21"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_term">Term</label><div class="in"><select id="w_term"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option><option value="0">Cash, no loan</option></select></div></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Rate: Freddie Mac 30-year average, 7.21% on Dec 3, 2026. That survey is for owner-occupied loans; investor loans usually price higher, so use your lender’s quote.</small></div>
+  </section>
+  <section class="grp"><h2>Rent and expenses</h2>
+    <div class="two">
+      <div class="f"><label for="w_rent">Monthly rent</label><div class="in pl"><span class="u">$</span><input id="w_rent" inputmode="numeric" value="2,200"></div></div>
+      <div class="f"><label for="w_tax">Property tax / yr</label><div class="in pl"><span class="u">$</span><input id="w_tax" inputmode="numeric" value="1,900"></div></div>
+      <div class="f"><label for="w_ins">Insurance / yr</label><div class="in pl"><span class="u">$</span><input id="w_ins" inputmode="numeric" value="1,700"></div></div>
+      <div class="f"><label for="w_hoa">HOA and fees / mo</label><div class="in pl"><span class="u">$</span><input id="w_hoa" inputmode="numeric" value="0"></div></div>
+      <div class="f"><label for="w_vac">Vacancy</label><div class="in pr"><input id="w_vac" inputmode="decimal" value="6"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_mgmt">Management</label><div class="in pr"><input id="w_mgmt" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_rep">Repairs and CapEx</label><div class="in pr"><input id="w_rep" inputmode="decimal" value="10"><span class="u ur">%</span></div></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Sample house; swap in your own. Percentages are of rent. To use real area estimates, start in the <a href="#run">Rental deal analyzer</a> and press “Project this deal over time.”</small></div>
+  </section>
+  <section class="grp"><h2>Growth</h2>
+    <div class="two">
+      <div class="f"><label for="w_rg">Rent increase / yr</label><div class="in pr"><input id="w_rg" inputmode="decimal" value="3"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_eg">Expense increase / yr</label><div class="in pr"><input id="w_eg" inputmode="decimal" value="3"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_ag">Appreciation / yr</label><div class="in pr"><input id="w_ag" inputmode="decimal" value="3"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_yrs">Years to show</label><div class="in"><select id="w_yrs"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select></div></div>
+    </div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Growth rates are your assumptions, not forecasts. Try 0% appreciation to see what the house earns on cash flow and paydown alone.</small></div>
+  </section>
+  <section class="grp"><h2>Taxes</h2>
+    <div class="two">
+      <div class="f"><label for="w_fs">Filing status</label><div class="in"><select id="w_fs"><option value="mfj">Married, joint</option><option value="s">Single</option></select></div></div>
+      <div class="f"><label for="w_inc">Household income</label><div class="in pl"><span class="u">$</span><input id="w_inc" inputmode="numeric" value="100,000"></div></div>
+      <div class="f"><label for="w_st">State income tax</label><div class="in pr"><input id="w_st" inputmode="decimal" value="0"><span class="u ur">%</span></div></div>
+      <div class="f"><label for="w_land">Land share of price</label><div class="in pr"><input id="w_land" inputmode="decimal" value="20"><span class="u ur">%</span></div></div>
+    </div>
+    <div class="f ck"><input type="checkbox" id="w_rep_pro"><label for="w_rep_pro">I qualify as a real estate professional</label><small>Leave unchecked unless your tax advisor says so; it lifts the $25,000 passive loss limit.</small></div>
+    <div class="f" style="border-top:0;padding-top:0"><small>Income is before the rental and held flat. Land can’t be depreciated; your county assessor’s land vs. improvement values give the real split.</small></div>
+  </section>
+</form>
+<aside class="out" aria-live="polite">
+  <div class="big" id="wbig">–</div>
+  <div class="bigl" id="wbigl">Added to net worth</div>
+  <div class="chips" id="wchips"></div>
+  <dl class="stats" id="wstats"></dl>
+  <p class="warn" id="wwarn" hidden></p>
+  <div class="acts"><button type="button" id="wcopy">Copy summary</button><button type="button" id="wreset">Reset</button></div>
+  <p class="msg" id="wmsg"></p>
+</aside>
+</div>
+<div class="chart"><h2>Where each year’s gain comes from</h2>
+  <div class="leg"><span><i style="background:var(--s1)"></i>Principal paid</span><span><i style="background:var(--s2)"></i>After-tax cash flow</span><span><i style="background:var(--s3)"></i>Appreciation</span></div>
+  <div class="fig" id="wfig"><svg id="wsvg" role="img" aria-label="Yearly net worth added, split into principal paid, after-tax cash flow and appreciation"></svg><div class="tip" id="wtip" hidden></div></div>
+</div>
+<div class="chart"><h2>Year by year</h2><div class="scroll" id="wtbl"></div></div>
+<ul class="src">
+  <li><b>Depreciation:</b> residential rental property, straight line over 27.5 years on the building only (price × (1 − land share)). The IRS mid-month rule trims year one; this shows full years and leaves closing costs out of the basis. <a href="https://www.irs.gov/publications/p527">IRS Publication 527</a>.</li>
+  <li><b>Passive loss limit:</b> if you actively participate, up to $25,000 of rental loss a year can offset other income, reduced by half of income over $100,000 and gone at $150,000 (same for single and joint filers). Losses you can’t use carry forward and offset later rental profit. <a href="https://www.irs.gov/publications/p925">IRS Publication 925</a>.</li>
+  <li><b>Federal tax:</b> 2026 brackets and standard deduction ($16,100 single, $32,200 joint) from the <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill">IRS 2026 inflation adjustments</a>, held flat in later years. The tax effect is your federal tax with the rental minus without it, plus your state rate on the rental result. Itemized deductions, credits and the 3.8% investment income tax are not included.</li>
+  <li><b>Not included:</b> selling costs, depreciation recapture and capital gains at sale. Equity shown is before any of those. This is an educational estimate, not tax advice.</li>
+</ul>
+</section>
+</main>
+
+<script src="js/tools.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pnum = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+const num = id => pnum($(id).value);
+const fmt0 = n => Math.round(n).toLocaleString('en-US');
+const usd = n => (Math.round(n) < 0 ? '−$' : '$') + fmt0(Math.abs(n));
+const kfmt = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e6 ? s + '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? s + '$' + (a % 1e3 ? (a / 1e3).toFixed(1) : a / 1e3) + 'K' : s + '$' + Math.round(a); };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const KEY = 'wb-toolkit-v1';
+let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const money = el => el.addEventListener('blur', () => { if (el.value.trim() !== '') el.value = fmt0(pnum(el.value)); });
+function copyText(t, msgEl) {
+  const ok = () => msgEl.textContent = 'Copied.', no = () => msgEl.textContent = 'Copy was blocked here; select the numbers above instead.';
+  try { (navigator.clipboard?.writeText(t) || Promise.reject()).then(ok, no); } catch (e) { no(); }
+}
+
+/* ---------- routing ---------- */
+const VIEWS = {home: 'Stewardship toolkit', debt: 'Debt snowball', run: 'Rental deal analyzer', brrrr: 'BRRRR deal analyzer', wealth: 'Wealth projection'};
+const AREA = /^(zip|county|metro|cbsa|city|place)-[0-9]/i;
+function route() {
+  const h0 = decodeURIComponent(location.hash.slice(1)), isArea = AREA.test(h0), h = isArea ? h0 : hashArgs(h0);
+  const v = isArea ? 'run' : h === 'mortgage' ? 'debt' : VIEWS[h] ? h : 'home';
+  for (const k in VIEWS) $('v-' + k).hidden = k !== v;
+  document.querySelectorAll('.tk a[data-v]').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('ttl').textContent = VIEWS[v];
+  $('verse').textContent = $('v-' + v).dataset.verse;
+  document.title = v === 'home' ? 'Stewardship Toolkit' : VIEWS[v];
+  $('runlook').hidden = v !== 'run'; $('prog').hidden = v !== 'run' || !!window.WBRun?.ready;
+  if (v === 'debt') drawDebt(); if (v === 'wealth') drawWealth();
+  if (v === 'run') window.WBRun?.show(isArea);
+  const md = document.querySelector('.tk details.more');
+  if (md) { md.classList.toggle('cur', !['home', 'debt', 'run', 'brrrr', 'wealth'].includes(v) || h === 'mortgage'); md.querySelectorAll('.morep a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }
+  if (h === 'mortgage') { $('ttl').textContent = 'Mortgage payoff'; setTimeout(() => $('mortgage-tool').scrollIntoView(), 0); } else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- shared chart pieces ---------- */
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function scale(lo, hi) { const st = niceMax((hi - lo) / 4 || 1), top = Math.ceil(hi / st) * st, bot = Math.floor(lo / st) * st, t = []; for (let v = bot; v <= top + st / 2; v += st) t.push(v); return {top, bot, t}; }
+function placeTip(tip, fig, x, y) {
+  tip.hidden = false; const w = tip.offsetWidth, W = fig.clientWidth;
+  tip.style.left = Math.max(0, Math.min(W - w, x - w / 2)) + 'px'; tip.style.top = Math.max(-10, y - tip.offsetHeight - 12) + 'px';
+}
+
+/* ---------- DEBT SNOWBALL ---------- */
+const EX = [['Store card', 850, 26.99, 35], ['Medical bill', 2400, 0, 100], ['Car loan', 11800, 7.5, 285], ['Visa', 6200, 22.9, 155]];
+let debts = store.debts || EX.map(r => r.slice());
+function drowHTML(d, i) {
+  return `<tr><td><input aria-label="Debt name" data-i="${i}" data-c="0" value="${esc(d[0])}" style="text-align:left"></td>` +
+    [1, 2, 3].map(c => `<td data-l="${['', 'Balance', 'Rate %', 'Min / mo'][c]}"><input aria-label="${['', 'Balance', 'Rate', 'Minimum'][c]}" inputmode="decimal" data-i="${i}" data-c="${c}" value="${c === 2 ? d[c] : fmt0(d[c])}"></td>`).join('') +
+    `<td><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(d[0] || 'debt')}">×</button></td></tr>`;
+}
+function renderRows() { $('drows').innerHTML = debts.map(drowHTML).join(''); }
+$('drows').addEventListener('input', e => { const t = e.target; if (!t.dataset.c) return; const c = +t.dataset.c; debts[t.dataset.i][c] = c ? pnum(t.value) : t.value; calcDebt(); });
+$('drows').addEventListener('focusout', e => { const t = e.target; if (t.dataset.c === '1' || t.dataset.c === '3') t.value = fmt0(pnum(t.value)); });
+$('drows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; debts.splice(+b.dataset.del, 1); renderRows(); calcDebt(); });
+$('dadd').onclick = () => { debts.push(['Debt ' + (debts.length + 1), 0, 0, 0]); renderRows(); $('drows').querySelector('tr:last-child input').select(); calcDebt(); };
+$('dex').onclick = () => { debts = EX.map(r => r.slice()); $('dextra').value = '300'; renderRows(); calcDebt(); };
+const now = new Date(), nx = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+$('dstart').value = store.dstart || `${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, '0')}`;
+if (store.dextra != null) $('dextra').value = store.dextra; if (store.dord) $('dord').value = store.dord;
+money($('dextra'));
+['dextra', 'dord', 'dstart'].forEach(id => $(id).addEventListener('input', calcDebt));
+
+function simulate(list, extra, order, roll) {
+  const ds = list.map((d, i) => ({i, name: d[0] || 'Debt ' + (i + 1), bal: Math.max(0, d[1]), r: Math.max(0, d[2]) / 1200, min: Math.max(0, d[3]), paid: null, int: 0}))
+    .filter(d => d.bal > 0);
+  const seq = order === 's' ? [...ds].sort((a, b) => a.bal - b.bal || b.r - a.r) : order === 'a' ? [...ds].sort((a, b) => b.r - a.r || a.bal - b.bal) : [...ds];
+  const budget = ds.reduce((s, d) => s + d.min, 0) + (roll ? Math.max(0, extra) : 0);
+  const path = [ds.reduce((s, d) => s + d.bal, 0)];
+  let m = 0, totInt = 0;
+  while (path[path.length - 1] > 0.005 && m < 600) {
+    m++;
+    for (const d of ds) if (d.bal > 0) { const it = d.bal * d.r; d.bal += it; d.int += it; totInt += it; }
+    let avail = budget;
+    for (const d of ds) if (d.bal > 0) { const p = Math.min(d.min, d.bal); d.bal -= p; avail -= p; }
+    if (roll) for (const d of seq) { if (avail <= 0) break; if (d.bal > 0) { const p = Math.min(avail, d.bal); d.bal -= p; avail -= p; } }
+    for (const d of ds) if (d.bal <= 0.005 && d.paid === null) { d.bal = 0; d.paid = m; }
+    path.push(ds.reduce((s, d) => s + d.bal, 0));
+  }
+  return {months: path[path.length - 1] > 0.005 ? null : m, totInt, path, seq, budget, ds};
+}
+const monthName = (start, m) => { const [y, mo] = start.split('-').map(Number); const d = new Date(y, mo - 1 + m - 1, 1); return MON[d.getMonth()] + ' ' + d.getFullYear(); };
+const span = m => { const y = Math.floor(m / 12), r = m % 12; return [y ? y + (y === 1 ? ' year' : ' years') : '', r ? r + (r === 1 ? ' month' : ' months') : ''].filter(Boolean).join(', ') || '0 months'; };
+let DR = null;
+function calcDebt() {
+  const extra = num('dextra'), order = $('dord').value, start = $('dstart').value || `${now.getFullYear()}-01`;
+  store.debts = debts; store.dextra = $('dextra').value; store.dord = order; store.dstart = start; save();
+  const plan = simulate(debts, extra, order, true), base = simulate(debts, 0, order, false);
+  DR = {plan, base, start};
+  const owed = plan.path[0];
+  if (!owed) { $('dbig').textContent = '–'; $('dbigl').textContent = 'Add a debt with a balance to see your date'; $('dchips').innerHTML = $('dstats').innerHTML = $('dorder').innerHTML = ''; $('dwarn').hidden = true; drawDebt(); return; }
+  if (plan.months === null) { $('dbig').textContent = 'Not in 50 yrs'; $('dbig').className = 'big neg'; $('dbigl').textContent = 'Payments don’t cover the interest. Raise the extra payment.'; }
+  else { $('dbig').textContent = monthName(start, plan.months); $('dbig').className = 'big'; $('dbigl').textContent = `Debt-free date · ${span(plan.months)} from your first payment`; }
+  const savedM = plan.months !== null && base.months !== null ? base.months - plan.months : null;
+  const savedI = base.months !== null ? base.totInt - plan.totInt : null;
+  $('dchips').innerHTML =
+    `<div class="chip${savedM === null ? ' bad' : ''}"><b>${savedM === null ? (base.months === null ? 'Never' : '–') : span(savedM).replace(/ years?/, ' yr').replace(/ months?/, ' mo')}</b><span>${base.months === null ? 'Minimums alone never pay it all off' : 'sooner than minimums only'}</span></div>` +
+    `<div class="chip${savedI === null ? ' bad' : ''}"><b>${savedI === null ? '–' : usd(savedI)}</b><span>${savedI === null ? 'interest saved can’t be measured' : 'interest saved'}</span></div>`;
+  $('dstats').innerHTML = `<dt>Total owed today</dt><dd>${usd(owed)}</dd><dt>Monthly payment, all debts</dt><dd>${usd(plan.budget)}</dd><dt>Interest on your plan</dt><dd>${usd(plan.totInt)}</dd>` +
+    (base.months !== null ? `<dt>Interest on minimums only</dt><dd>${usd(base.totInt)}</dd><dt>Minimums-only payoff</dt><dd>${monthName(start, base.months)}</dd>` : '') +
+    (plan.months !== null ? `<dt>Freed up once debt-free</dt><dd>${usd(plan.budget)}/mo</dd>` : '');
+  $('dorder').innerHTML = plan.seq.map(d => `<li><span>${esc(d.name)}</span><em>${d.paid ? 'paid off ' + monthName(start, d.paid) : 'not paid off'}</em></li>`).join('');
+  const stuck = base.ds.filter(d => d.paid === null).map(d => d.name);
+  $('dwarn').hidden = !stuck.length;
+  $('dwarn').textContent = stuck.length ? `On minimums alone, ${stuck.join(', ')} ${stuck.length > 1 ? 'are' : 'is'} not paid off within 50 years: the minimum barely covers the interest.` : '';
+  drawDebt(); tableDebt();
+}
+function tableDebt() {
+  const {plan, base, start} = DR, n = Math.max(plan.path.length, base.path.length) - 1, rows = [];
+  for (let m = 12; m < n + 12; m += 12) { const k = Math.min(m, n); rows.push(`<tr><td>${monthName(start, k + 1).replace(/^\w+ /, 'Start of ')}</td><td>${usd(plan.path[Math.min(k, plan.path.length - 1)])}</td><td>${usd(base.path[Math.min(k, base.path.length - 1)])}</td></tr>`); if (k === n) break; }
+  $('dtbl').innerHTML = `<table class="yt"><thead><tr><th>Month</th><th>Your plan</th><th>Minimums only</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+$('dcopy').onclick = () => {
+  if (!DR || !DR.plan.path[0]) return;
+  const {plan, base, start} = DR;
+  copyText([`Debt snowball: ${usd(plan.path[0])} owed, ${usd(plan.budget)}/mo total payment.`,
+    plan.months !== null ? `Debt-free ${monthName(start, plan.months)} (${span(plan.months)}), ${usd(plan.totInt)} interest.` : 'Not paid off within 50 years.',
+    base.months !== null ? `Minimums only: ${monthName(start, base.months)}, ${usd(base.totInt)} interest.` : 'Minimums only never pays it all off.',
+    'Order: ' + plan.seq.map(d => d.name).join(' → ')].join('\n'), $('dmsg'));
+};
+function drawDebt() {
+  const s = $('dsvg'), fig = $('dfig'); if (!DR || $('v-debt').hidden) return;
+  const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const {plan, base, start} = DR, owed = plan.path[0];
+  if (!owed) { s.innerHTML = ''; return; }
+  const N = Math.min(600, Math.max(plan.path.length, base.path.length) - 1), sc = scale(0, owed), top = sc.top;
+  const L = W < 520 ? 44 : 56, R = 12, T = 10, B = 26, x = m => L + (W - L - R) * m / N, y = v => T + (H - T - B) * (1 - v / top);
+  const line = p => p.map((v, m) => (m ? 'L' : 'M') + x(m).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  let g = '';
+  for (const v of sc.t) { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="var(--mute)">${kfmt(v)}</text>`; }
+  const step = N <= 36 ? 6 : N <= 120 ? 12 : N <= 300 ? 60 : 120, every = W < 520 ? 2 : 1;
+  for (let m = 0, k = 0; m <= N; m += step, k++) if (k % every === 0) g += `<text x="${x(m)}" y="${H - 6}" font-size="12" text-anchor="middle" fill="var(--mute)">${m === 0 ? 'Start' : (m % 12 ? m + ' mo' : m / 12 + ' yr')}</text>`;
+  s.innerHTML = g + `<path d="${line(base.path)}" fill="none" stroke="var(--s3)" stroke-width="2"/><path d="${line(plan.path)}" fill="none" stroke="var(--s1)" stroke-width="2.5"/>` +
+    `<line id="dx" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" id="dhit"/>`;
+  const tip = $('dtip'), hit = $('dhit');
+  const move = e => {
+    const r = s.getBoundingClientRect(), m = Math.max(0, Math.min(N, Math.round((e.clientX - r.left - L) / (W - L - R) * N)));
+    const a = plan.path[Math.min(m, plan.path.length - 1)], b = base.path[Math.min(m, base.path.length - 1)];
+    $('dx').setAttribute('x1', x(m)); $('dx').setAttribute('x2', x(m)); $('dx').setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>${m ? monthName(start, m) : 'Today'}</b><div><i style="background:var(--s1)"></i>Your plan ${usd(a)}</div><div><i style="background:var(--s3)"></i>Minimums only ${usd(b)}</div>`;
+    placeTip(tip, fig, x(m), Math.min(y(a), y(b)));
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; $('dx').setAttribute('visibility', 'hidden'); });
+}
+
+/* ---------- WEALTH PROJECTION ---------- */
+const BR = { // 2026 federal brackets (IRS, Rev. Proc. 2025-32): [lower bound, rate]
+  s: {std: 16100, b: [[0, .10], [12400, .12], [50400, .22], [105700, .24], [201775, .32], [256225, .35], [640600, .37]]},
+  mfj: {std: 32200, b: [[0, .10], [24800, .12], [100800, .22], [211400, .24], [403550, .32], [512450, .35], [768700, .37]]}};
+function fedTax(ti, fs) { const b = BR[fs].b; let t = 0; for (let i = 0; i < b.length; i++) { const lo = b[i][0], hi = i + 1 < b.length ? b[i + 1][0] : Infinity; if (ti > lo) t += (Math.min(ti, hi) - lo) * b[i][1]; } return t; }
+const WIDS = ['w_price','w_down','w_close','w_rate','w_term','w_rent','w_tax','w_ins','w_hoa','w_vac','w_mgmt','w_rep','w_rg','w_eg','w_ag','w_yrs','w_fs','w_inc','w_st','w_land','w_rep_pro'];
+const WDEF = {}; WIDS.forEach(id => WDEF[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value);
+if (store.w) WIDS.forEach(id => { if (store.w[id] != null) $(id).type === 'checkbox' ? $(id).checked = store.w[id] : $(id).value = store.w[id]; });
+['w_price','w_rent','w_tax','w_ins','w_hoa','w_inc'].forEach(id => money($(id)));
+WIDS.forEach(id => $(id).addEventListener('input', calcWealth));
+$('wreset').onclick = () => { WIDS.forEach(id => $(id).type === 'checkbox' ? $(id).checked = WDEF[id] : $(id).value = WDEF[id]); calcWealth(); };
+
+function project() {
+  const P = num('w_price'), yrsT = +$('w_term').value, dn = yrsT ? num('w_down') / 100 : 1, loan0 = P * (1 - dn);
+  const i = num('w_rate') / 1200, n = yrsT * 12, pmt = !yrsT || loan0 <= 0 ? 0 : i ? loan0 * i / (1 - (1 + i) ** -n) : loan0 / n;
+  const N = +$('w_yrs').value, fs = $('w_fs').value, inc = num('w_inc'), st = num('w_st') / 100, pro = $('w_rep_pro').checked;
+  const rg = num('w_rg') / 100, eg = num('w_eg') / 100, ag = num('w_ag') / 100;
+  const dep = P * (1 - num('w_land') / 100) / 27.5;
+  const base = Math.max(0, inc - BR[fs].std), allow = pro ? Infinity : Math.max(0, 25000 - 0.5 * Math.max(0, inc - 100000));
+  const cash = P * dn + P * num('w_close') / 100;
+  let bal = loan0, val = P, susp = 0, mo = 0; const Y = [];
+  for (let y = 1; y <= N; y++) {
+    let intY = 0, prinY = 0, debt = 0;
+    for (let k = 0; k < 12; k++) { mo++; if (bal > 0.005 && mo <= n) { const it = bal * i, pr = Math.min(pmt - it, bal); intY += it; prinY += pr; debt += it + pr; bal -= pr; } }
+    const rent = num('w_rent') * 12 * (1 + rg) ** (y - 1), f = (1 + eg) ** (y - 1);
+    const vac = rent * num('w_vac') / 100, varx = rent * (num('w_mgmt') + num('w_rep')) / 100;
+    const tax = num('w_tax') * f, ins = num('w_ins') * f, hoa = num('w_hoa') * 12 * f;
+    const opex = varx + tax + ins + hoa, coll = rent - vac;
+    const cf = coll - opex - debt;
+    const depY = y <= 27 ? dep : y === 28 ? dep * 0.5 : 0;
+    const taxable = coll - opex - intY - depY;
+    let used = taxable, carried = 0;
+    if (used > 0 && susp > 0) { const u = Math.min(susp, used); used -= u; susp -= u; carried = -u; }
+    else if (used < 0) { const ok = Math.min(-used, allow); susp += -used - ok; carried = -used - ok; used = -ok; }
+    const taxEff = -(fedTax(Math.max(0, base + used), fs) - fedTax(base, fs) + st * used);
+    const atcf = cf + taxEff, nv = P * (1 + ag) ** y, appr = nv - val; val = nv;
+    Y.push({y, rent, vac, varx, tax, ins, hoa, opex, debt, cf, intY, prinY, depY, taxable, used, carried, susp, taxEff, atcf, appr, val, bal, eq: val - bal, add: atcf + prinY + appr});
+  }
+  return {P, cash, pmt, loan0, N, Y, allow, dep};
+}
+let WR = null;
+function calcWealth() {
+  store.w = {}; WIDS.forEach(id => store.w[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value); save();
+  const r = WR = project(), Y = r.Y, last = Y[Y.length - 1];
+  const tot = k => Y.reduce((s, o) => s + o[k], 0), add = tot('add');
+  $('wbig').textContent = usd(add); $('wbig').className = 'big' + (add < 0 ? ' neg' : '');
+  $('wbigl').textContent = `Added to net worth over ${r.N} years, before selling costs`;
+  $('wchips').innerHTML = `<div class="chip${last.eq < 0 ? ' bad' : ''}"><b>${usd(last.eq)}</b><span>equity at year ${r.N}</span></div>` +
+    `<div class="chip${r.cash > 0 && add < 0 ? ' bad' : ''}"><b>${r.cash > 0 ? (add / r.cash).toFixed(1) + '×' : '–'}</b><span>wealth added per dollar you put in</span></div>`;
+  $('wstats').innerHTML = `<dt>Cash you put in</dt><dd>${usd(r.cash)}</dd><dt>Mortgage payment</dt><dd>${usd(r.pmt)}/mo</dd><dt>Year-1 cash flow</dt><dd>${usd(Y[0].cf / 12)}/mo</dd>` +
+    `<dt>After-tax cash flow, ${r.N} yrs</dt><dd>${usd(tot('atcf'))}</dd><dt>Of that, tax effect</dt><dd>${usd(tot('taxEff'))}</dd><dt>Principal paid</dt><dd>${usd(tot('prinY'))}</dd><dt>Appreciation</dt><dd>${usd(tot('appr'))}</dd>` +
+    `<dt>Depreciation / yr</dt><dd>${usd(r.dep)}</dd><dt>Loss allowance / yr</dt><dd>${r.allow === Infinity ? 'No limit' : usd(r.allow)}</dd>`;
+  const negs = Y.filter(o => o.cf < 0).length;
+  const w = [];
+  if (last.susp > 0.5) w.push(`${usd(last.susp)} of rental losses are carried forward unused at year ${r.N}. At your income the $25,000 allowance is ${r.allow ? 'reduced to ' + usd(r.allow) : 'fully phased out'}; carried losses free up when you sell.`);
+  if (negs) w.push(`Cash flow before taxes is negative in ${negs} of ${r.N} years. WealthBuilders’ rule is $300+ a month.`);
+  $('wwarn').hidden = !w.length; $('wwarn').innerHTML = w.map(esc).join('<br><br>');
+  drawWealth(); tableWealth();
+}
+function tableWealth() {
+  const Y = WR.Y, row = (l, k, cls = '') => `<tr class="${cls}"><td>${l}</td>${Y.map(o => `<td>${usd(typeof k === 'function' ? k(o) : o[k])}</td>`).join('')}</tr>`, head = l => `<tr class="h"><td colspan="${Y.length + 1}">${l}</td></tr>`;
+  $('wtbl').innerHTML = `<table class="yt"><thead><tr><th>Year</th>${Y.map(o => `<th>${o.y}</th>`).join('')}</tr></thead><tbody>` +
+    head('Cash flow') + row('Rent', 'rent') + row('Vacancy', o => -o.vac) + row('Management, repairs, CapEx', o => -o.varx) + row('Property tax', o => -o.tax) + row('Insurance', o => -o.ins) + row('HOA and fees', o => -o.hoa) + row('Mortgage payments', o => -o.debt) + row('Cash flow', 'cf', 't') +
+    head('Taxes') + row('Interest (deductible)', 'intY') + row('Depreciation', 'depY') + row('Rental profit or loss', 'taxable') + row('Loss carried forward (+) or used (−)', 'carried') + row('Tax saved (or owed)', 'taxEff', 't') +
+    head('Net worth') + row('After-tax cash flow', 'atcf') + row('Principal paid', 'prinY') + row('Appreciation', 'appr') + row('Added to net worth', 'add', 't') + row('Property value', 'val') + row('Loan balance', 'bal') + row('Equity', 'eq', 't') +
+    `</tbody></table>`;
+}
+$('wcopy').onclick = () => {
+  if (!WR) return; const r = WR, Y = r.Y, last = Y[Y.length - 1], tot = k => Y.reduce((s, o) => s + o[k], 0);
+  copyText([`Wealth projection: ${usd(r.P)} purchase, ${usd(r.cash)} cash in, ${num('w_rent').toLocaleString('en-US')} rent/mo.`,
+    `Over ${r.N} years: ${usd(tot('add'))} added to net worth (after-tax cash flow ${usd(tot('atcf'))}, principal ${usd(tot('prinY'))}, appreciation ${usd(tot('appr'))}).`,
+    `Equity at year ${r.N}: ${usd(last.eq)}, before selling costs.`].join('\n'), $('wmsg'));
+};
+function drawWealth() {
+  const s = $('wsvg'), fig = $('wfig'); if (!WR || $('v-wealth').hidden) return;
+  const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const Y = WR.Y, segs = o => [['Principal paid', o.prinY, 's1'], ['After-tax cash flow', o.atcf, 's2'], ['Appreciation', o.appr, 's3']];
+  let hi = 0, lo = 0; Y.forEach(o => { let p = 0, q = 0; segs(o).forEach(([, v]) => v >= 0 ? p += v : q += v); hi = Math.max(hi, p); lo = Math.min(lo, q); });
+  const sc = scale(lo, hi), top = sc.top, bot = sc.bot;
+  const L = W < 520 ? 48 : 60, R = 8, T = 10, B = 26, y = v => T + (H - T - B) * (top - v) / (top - bot);
+  const bw = (W - L - R) / Y.length, gap = Math.max(2, bw * 0.28), x = k => L + k * bw + gap / 2, w = bw - gap;
+  let g = '';
+  for (const v of sc.t) { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="var(--mute)">${kfmt(v)}</text>`; }
+  if (bot < 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/>`;
+  Y.forEach((o, k) => {
+    let p = 0, q = 0;
+    segs(o).forEach(([, v, c]) => {
+      if (Math.abs(v) < 0.5) return;
+      const a = v >= 0 ? p : q, b = a + v; v >= 0 ? p = b : q = b;
+      const y1 = y(Math.max(a, b)), h = Math.abs(y(a) - y(b));
+      g += `<rect x="${x(k)}" y="${y1}" width="${w}" height="${Math.max(0, h - 2)}" rx="${Math.min(3, w / 4)}" fill="var(--${c})"/>`;
+    });
+    const lbl = W < 520 ? (Y.length <= 10 || o.y % 5 === 0 || o.y === 1) : (Y.length <= 15 || o.y % 5 === 0 || o.y === 1);
+    if (lbl) g += `<text x="${x(k) + w / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="var(--mute)">${Y.length <= 10 ? 'Yr ' + o.y : o.y}</text>`;
+    g += `<rect x="${L + k * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-k="${k}"/>`;
+  });
+  s.innerHTML = g;
+  const tip = $('wtip');
+  const show = e => { const t = e.target.closest('[data-k]'); if (!t) return; const o = Y[+t.dataset.k];
+    tip.innerHTML = `<b>Year ${o.y}: ${usd(o.add)}</b>` + segs(o).map(([n, v, c]) => `<div><i style="background:var(--${c})"></i>${n} ${usd(v)}</div>`).join('');
+    placeTip(tip, fig, x(+t.dataset.k) + w / 2, y(Math.max(0, o.add > 0 ? o.prinY + Math.max(0, o.atcf) + Math.max(0, o.appr) : 0))); };
+  s.onpointermove = show; s.onpointerdown = show; s.onpointerleave = () => tip.hidden = true;
+}
+
+window.WBWealth = o => {
+  for (const [k, v] of Object.entries(o)) if ($(k)) $(k).value = ['w_price','w_rent','w_tax','w_ins','w_hoa'].includes(k) ? fmt0(v) : v;
+  calcWealth(); location.hash = 'wealth';
+};
+/* ---------- BRRRR ---------- */
+const BCOMPS = [['412 Elm St', 176000, 1250], ['88 Oak Ave', 189000, 1380], ['1530 Pine Ct', 172000, 1240]];
+const BREHAB = [['Kitchen', 11000], ['Bathrooms', 6000], ['Flooring', 5500], ['Paint, inside and out', 4000], ['HVAC, plumbing, electrical', 4000], ['Exterior and yard', 2000], ['Permits and dumpster', 1500]];
+const BIDS = ['b_name','b_ask','b_sqft','b_arv','b_cont','b_rule','b_offer','b_bclose','b_months','b_hold','b_fin','b_hmp','b_hmr','b_hmrate','b_hmpts','b_rent','b_ltv','b_rrate','b_rclose','b_taxp','b_ins','b_vac','b_mgmt','b_rep','b_rterm','b_sell','s_arv','s_reh','s_rent','s_rate','s_time'];
+const BMONEY = ['b_ask','b_sqft','b_arv','b_offer','b_hold','b_rent','b_ins'];
+const BDEF = {}; BIDS.forEach(id => BDEF[id] = $(id).value);
+let comps = store.bc || BCOMPS.map(r => r.slice()), rehab = store.br || BREHAB.map(r => r.slice());
+if (store.b) BIDS.forEach(id => { if (store.b[id] != null) $(id).value = store.b[id]; });
+BMONEY.forEach(id => money($(id)));
+const cell = (i, c, v, lab, t) => `<td${lab ? ` data-l="${lab}"` : ''}><input aria-label="${lab || 'Name'}" data-i="${i}" data-c="${c}" ${t ? 'style="text-align:left"' : 'inputmode="numeric"'} value="${t ? esc(v) : fmt0(v)}"></td>`;
+const xbtn = (i, n) => `<td><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(n || 'row')}">×</button></td>`;
+function bRows() {
+  $('b_comps').innerHTML = comps.map((r, i) => `<tr>${cell(i, 0, r[0], '', 1)}${cell(i, 1, r[1], 'Sale price')}${cell(i, 2, r[2], 'Sq ft')}${xbtn(i, r[0])}</tr>`).join('');
+  $('b_rehab').innerHTML = rehab.map((r, i) => `<tr>${cell(i, 0, r[0], '', 1)}${cell(i, 1, r[1], 'Cost')}${xbtn(i, r[0])}</tr>`).join('');
+}
+function rowEvents(tb, arr) {
+  tb.addEventListener('input', e => { const t = e.target; if (!t.dataset.c) return; const c = +t.dataset.c; arr()[t.dataset.i][c] = c ? pnum(t.value) : t.value; calcBrrrr(); });
+  tb.addEventListener('focusout', e => { const t = e.target; if (t.dataset.c && t.dataset.c !== '0') t.value = fmt0(pnum(t.value)); });
+  tb.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; arr().splice(+b.dataset.del, 1); bRows(); calcBrrrr(); });
+}
+rowEvents($('b_comps'), () => comps); rowEvents($('b_rehab'), () => rehab);
+$('b_addc').onclick = () => { comps.push(['Comp ' + (comps.length + 1), 0, 0]); bRows(); $('b_comps').querySelector('tr:last-child input').select(); calcBrrrr(); };
+$('b_addr').onclick = () => { rehab.push(['New item', 0]); bRows(); $('b_rehab').querySelector('tr:last-child input').select(); calcBrrrr(); };
+BIDS.forEach(id => $(id).addEventListener('input', calcBrrrr));
+$('b_reset').onclick = () => { BIDS.forEach(id => $(id).value = BDEF[id]); comps = BCOMPS.map(r => r.slice()); rehab = BREHAB.map(r => r.slice()); bRows(); calcBrrrr(); $('b_msg').textContent = 'Sample deal restored.'; };
+
+function bInputs() {
+  const g = id => num(id), p = id => num(id) / 100;
+  return {arv: g('b_arv'), reh: rehab.reduce((s, r) => s + Math.max(0, r[1]), 0) * (1 + p('b_cont')), rule: p('b_rule'), offer: g('b_offer'),
+    bclose: p('b_bclose'), months: Math.max(0, g('b_months')), hold: g('b_hold'), hm: $('b_fin').value === 'hm', hmp: p('b_hmp'), hmr: p('b_hmr'), hmrate: p('b_hmrate'), hmpts: p('b_hmpts'),
+    rent: g('b_rent'), ltv: p('b_ltv'), rrate: g('b_rrate'), rclose: p('b_rclose'), taxp: p('b_taxp'), ins: g('b_ins'), varp: p('b_vac') + p('b_mgmt') + p('b_rep'), term: +$('b_rterm').value, sell: p('b_sell')};
+}
+function bCalc(x) {
+  const mao = x.arv * x.rule - x.reh;
+  const buyClose = x.offer * x.bclose;
+  const loan = x.hm ? x.offer * x.hmp + x.reh * x.hmr : 0, pts = loan * x.hmpts, hmInt = loan * x.hmrate / 12 * x.months;
+  const carryM = x.hold + x.offer * x.taxp / 12 + x.ins / 12, carry = carryM * x.months;
+  const total = x.offer + buyClose + x.reh + pts + hmInt + carry, cashIn = total - loan;
+  const newLoan = x.arv * x.ltv, rcost = newLoan * x.rclose, cashBack = newLoan - rcost - loan, cashLeft = cashIn - cashBack;
+  const i = x.rrate / 1200, n = x.term * 12, pi = newLoan <= 0 ? 0 : i ? newLoan * i / (1 - (1 + i) ** -n) : newLoan / n;
+  const opex = x.rent * x.varp + x.arv * x.taxp / 12 + x.ins / 12, cf = x.rent - opex - pi;
+  const coc = cashLeft > 0 ? cf * 12 / cashLeft * 100 : Infinity;
+  const net = x.arv * (1 - x.sell), profit = net - total, roi = cashIn > 0 ? profit / cashIn * 100 : NaN;
+  return {mao, buyClose, loan, pts, hmInt, carry, total, cashIn, newLoan, rcost, cashBack, cashLeft, pi, opex, cf, coc, net, profit, roi, equity: x.arv - newLoan};
+}
+const SC = [['Base case', x => x], ['ARV lower', (x, s) => ({...x, arv: x.arv * (1 - s.arv)})], ['Rehab over budget', (x, s) => ({...x, reh: x.reh * (1 + s.reh)})],
+  ['Rent lower', (x, s) => ({...x, rent: x.rent * (1 - s.rent)})], ['Rate higher', (x, s) => ({...x, rrate: x.rrate + s.rate})], ['Rehab takes longer', (x, s) => ({...x, months: x.months + s.time})]];
+const allAtOnce = (x, s) => SC.slice(1).reduce((a, [, f]) => f(a, s), x);
+const cocTxt = r => r.cashLeft <= 0 ? 'all cash back' : pct1(r.coc);
+const pct1 = n => isFinite(n) ? n.toFixed(1) + '%' : '–';
+let BR_ = null;
+function calcBrrrr() {
+  store.b = {}; BIDS.forEach(id => store.b[id] = $(id).value); store.bc = comps; store.br = rehab; save();
+  $('b_hmbox').hidden = $('b_fin').value !== 'hm';
+  // comps
+  const cv = comps.filter(c => c[1] > 0 && c[2] > 0), sq = num('b_sqft');
+  if (cv.length) {
+    const ppsf = cv.reduce((s, c) => s + c[1] / c[2], 0) / cv.length, est = ppsf * sq, sorted = cv.map(c => c[1]).sort((a, b) => a - b);
+    const med = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+    $('b_compnote').innerHTML = `${cv.length} comps average ${usd(ppsf)}/sq ft, so ${fmt0(sq)} sq ft points to <b>${usd(est)}</b>. Median comp sale: ${usd(med)}. <button type="button" id="b_usecomp" style="min-height:32px;font-size:14px;padding:0 10px;margin-left:4px">Use ${usd(Math.round(est / 1000) * 1000)}</button>`;
+    $('b_usecomp').onclick = () => { $('b_arv').value = fmt0(Math.round(est / 1000) * 1000); calcBrrrr(); };
+  } else $('b_compnote').textContent = 'Enter sold comps with price and square feet to get a value per square foot.';
+  const x = bInputs(), r = bCalc(x);
+  const s = {arv: num('s_arv') / 100, reh: num('s_reh') / 100, rent: num('s_rent') / 100, rate: num('s_rate'), time: Math.max(0, num('s_time'))};
+  const med = BR_?.median;
+  $('b_arvnote').innerHTML = esc('Use sold, renovated comps within about a half mile and six months, close in size, beds and baths. An appraiser will.') +
+    (med ? ` <b>Area check:</b> ${esc(BR_.areaName)} median single-family sale is ${usd(med)} (Redfin); this ARV is ${(x.arv / med).toFixed(2)}× that.${x.arv > med * 1.5 ? ' That is well above the area median, so lean on your comps.' : ''}` : '');
+  $('b_rehabnote').textContent = `Line items ${usd(rehab.reduce((a, b) => a + Math.max(0, b[1]), 0))} + contingency = rehab budget ${usd(x.reh)}. 10-20% contingency is common; older houses deserve the high end.`;
+  const okOffer = x.offer > 0 && x.offer <= r.mao;
+  $('b_maonote').innerHTML = `Maximum offer: ${usd(x.arv)} × ${num('b_rule')}% − ${usd(x.reh)} rehab = <b>${usd(r.mao)}</b>. ` +
+    (x.offer <= 0 ? 'Enter your offer.' : okOffer ? `Your offer is ${usd(r.mao - x.offer)} under it.` : `Your offer is ${usd(x.offer - r.mao)} over it.`) +
+    (num('b_ask') > 0 ? ` Asking is ${usd(num('b_ask'))}${num('b_ask') > r.mao ? ', above the maximum, so this one needs negotiating.' : '.'}` : '');
+  // exits
+  $('b_exits').innerHTML =
+    `<div class="ex"><h4>A · Rent and refinance</h4><div class="res${r.cf < 300 ? ' bad' : ''}">${usd(r.cf)}/mo</div><div class="rl">cash flow after the refinance (goal $300+)</div><dl class="stats">` +
+    `<dt>New loan (${num('b_ltv')}% of ARV)</dt><dd>${usd(r.newLoan)}</dd><dt>Cash back at refinance</dt><dd>${usd(r.cashBack)}</dd><dt>Cash left in the deal</dt><dd>${r.cashLeft <= 0 ? 'none, ' + usd(-r.cashLeft) + ' extra' : usd(r.cashLeft)}</dd>` +
+    `<dt>Cash-on-cash</dt><dd>${cocTxt(r)}</dd><dt>Mortgage (P&amp;I)</dt><dd>${usd(r.pi)}/mo</dd><dt>Equity left in</dt><dd>${usd(r.equity)}</dd></dl></div>` +
+    `<div class="ex"><h4>B · Sell</h4><div class="res${r.profit <= 0 ? ' bad' : ''}">${usd(r.profit)}</div><div class="rl">profit after every cost</div><dl class="stats">` +
+    `<dt>Sale after selling costs</dt><dd>${usd(r.net)}</dd><dt>All-in cost</dt><dd>${usd(r.total)}</dd><dt>Return on cash in</dt><dd>${pct1(r.roi)}</dd><dt>Profit as share of ARV</dt><dd>${pct1(x.arv ? r.profit / x.arv * 100 : NaN)}</dd></dl></div>`;
+  // stress
+  const rows = SC.map(([n, f], k) => { const rr = bCalc(f(x, s)); return {n, rr, base: k === 0, ok: rr.cf >= 0 && rr.profit >= 0}; });
+  const ao = bCalc(allAtOnce(x, s));
+  const td = (v, bad, l) => `<td data-l="${l}" class="${bad ? 'bad' : ''}">${v}</td>`;
+  const lbl = {1: ` (−${num('s_arv')}%)`, 2: ` (+${num('s_reh')}%)`, 3: ` (−${num('s_rent')}%)`, 4: ` (+${num('s_rate')} pt)`, 5: ` (+${num('s_time')} mo)`};
+  $('b_stress').innerHTML = `<thead><tr><th>Scenario</th><th>Cash flow / mo</th><th>Cash left in</th><th>Sale profit</th><th>Holds up</th></tr></thead><tbody>` +
+    rows.map((o, k) => `<tr><td>${o.n}${lbl[k] || ''}</td>${td(usd(o.rr.cf), o.rr.cf < 0, 'Cash flow')}${td(o.rr.cashLeft <= 0 ? 'none' : usd(o.rr.cashLeft), 0, 'Cash left in')}${td(usd(o.rr.profit), o.rr.profit < 0, 'Sale profit')}<td class="v" data-l="Holds up">${o.base ? '–' : o.ok ? 'Yes' : 'No'}</td></tr>`).join('') +
+    `<tr class="all"><td>Everything at once</td>${td(usd(ao.cf), ao.cf < 0, 'Cash flow')}${td(ao.cashLeft <= 0 ? 'none' : usd(ao.cashLeft), 0, 'Cash left in')}${td(usd(ao.profit), ao.profit < 0, 'Sale profit')}<td class="v" data-l="Holds up">${ao.cf >= 0 && ao.profit >= 0 ? 'Yes' : 'No'}</td></tr></tbody>`;
+  // verdict
+  const fails = rows.slice(1).filter(o => !o.ok).map(o => o.n.toLowerCase());
+  const checks = [
+    [okOffer, 'Offer at or under the maximum', `${usd(x.offer)} vs. ${usd(r.mao)}`],
+    [r.cf >= 300, 'Cash flows $300+ a month after the refinance', `${usd(r.cf)}/mo, WealthBuilders’ minimum`],
+    [r.profit > 0, 'Makes money if you have to sell instead', `${usd(r.profit)} profit`],
+    [!fails.length, 'Survives each stress test', fails.length ? 'Fails: ' + fails.join(', ') : 'Still cash flows and still profits on a sale in every single stress']];
+  $('b_checks').innerHTML = checks.map(([ok, t, d]) => `<li class="${ok ? '' : 'no'}"><b class="k" aria-hidden="true">${ok ? '✓' : '✕'}</b><span>${t} <span class="sr">${ok ? '(pass)' : '(miss)'}</span><small>${esc(d)}</small></span></li>`).join('');
+  const base3 = checks.slice(0, 3).every(c => c[0]), all = base3 && checks[3][0];
+  const v = all ? ['Go', 'go', 'The numbers work before the work begins.'] : base3 ? ['Caution', 'mid', 'Works on paper, but not under every stress. Renegotiate or add margin.'] : ['No-go', 'no', 'The numbers don’t work at this price. Walk, or offer less.'];
+  $('b_big').textContent = v[0]; $('b_big').className = 'big ' + v[1]; $('b_bigl').textContent = v[2];
+  $('b_chips').innerHTML = `<div class="chip${okOffer ? '' : ' bad'}"><b>${usd(r.mao)}</b><span>maximum offer</span></div><div class="chip${r.cf >= 300 ? '' : ' bad'}"><b>${usd(r.cf)}</b><span>per month after refinance</span></div>`;
+  $('b_stats').innerHTML = `<dt>Cash you put in</dt><dd>${usd(r.cashIn)}</dd><dt>All-in cost</dt><dd>${usd(r.total)}</dd><dt>Cash left after refinance</dt><dd>${r.cashLeft <= 0 ? 'none' : usd(r.cashLeft)}</dd><dt>Cash-on-cash</dt><dd>${cocTxt(r)}</dd><dt>Profit if sold</dt><dd>${usd(r.profit)}</dd>` +
+    (r.loan ? `<dt>Rehab loan interest and points</dt><dd>${usd(r.hmInt + r.pts)}</dd>` : '') + `<dt>Holding costs</dt><dd>${usd(r.carry)}</dd>`;
+  const w = [];
+  if (x.months < 6) w.push('Your timeline is under six months. A conventional cash-out refinance needs six months on title (Fannie Mae), so plan on waiting, delayed financing (capped at what you put in), or a DSCR or portfolio lender.');
+  if (r.cashBack < 0) w.push(`The refinance doesn’t cover the rehab loan payoff: you’d need ${usd(-r.cashBack)} more at closing.`);
+  $('b_warn').hidden = !w.length; $('b_warn').innerHTML = w.map(esc).join('<br><br>');
+  BR_ = {...(BR_ || {}), x, r};
+}
+$('b_pull').onclick = () => {
+  const R = window.WBRun; if (!R) return;
+  $('b_area').textContent = 'Loading area data…';
+  R.whenReady(() => {
+    const o = R.snapshot();
+    if (!o.areaName) { $('b_area').textContent = 'Pick an area in the Rental deal analyzer first, then come back.'; return; }
+    $('b_rent').value = fmt0(o.rent); $('b_taxp').value = o.taxp; $('b_ins').value = fmt0(o.ins); $('b_rrate').value = o.rate;
+    $('b_vac').value = o.vac; $('b_mgmt').value = o.mgmt; $('b_rep').value = String(+o.rep + +o.capx);
+    BR_ = {...(BR_ || {}), median: o.median, areaName: o.areaName};
+    $('b_area').innerHTML = `Pulled from <b>${esc(o.areaName)}</b>: rent, tax rate, insurance (scaled to the analyzer’s price, so re-check it at ARV), rate and expense percentages.`;
+    calcBrrrr();
+  });
+};
+$('b_toRun').onclick = () => { const x = bInputs(); window.WBRun?.load({price: x.arv, down: String(100 - num('b_ltv')), close: $('b_rclose').value, rate: $('b_rrate').value, term: $('b_rterm').value, rent: x.rent, taxp: $('b_taxp').value, ins: x.ins, vac: $('b_vac').value, mgmt: $('b_mgmt').value, rep: $('b_rep').value, capx: '0'}); };
+$('b_copy').onclick = () => { if (!BR_?.r) return; const {x, r} = BR_;
+  copyText([`BRRRR check: ${$('b_name').value}`, `ARV ${usd(x.arv)} · rehab ${usd(x.reh)} · max offer ${usd(r.mao)} · offer ${usd(x.offer)}`,
+    `Refinance: ${usd(r.newLoan)} loan, cash left in ${r.cashLeft <= 0 ? 'none' : usd(r.cashLeft)}, cash flow ${usd(r.cf)}/mo`,
+    `Sale: ${usd(r.profit)} profit, ${pct1(r.roi)} on cash in`, `Verdict: ${$('b_big').textContent}`].join('\n'), $('b_msg')); };
+const ro = new ResizeObserver(() => { drawDebt(); drawWealth(); }); ro.observe($('dfig')); ro.observe($('wfig'));
+/* ---------- spec-built tools (js/tools.js) ---------- */
+const TOOLS = window.WBTools || [], H = {usd, fmt0, pnum};
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dflt = f => f.v === 'today' ? iso(new Date()) : f.v === 'next' ? iso(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)).slice(0, 7) : f.v;
+store.t = store.t || {};
+function fieldHTML(T, f) {
+  const id = T.id + '_' + f.id, sv = store.t[T.id]?.[f.id], v = sv != null ? sv : dflt(f), sm = f.n ? `<small>${esc(f.n)}</small>` : '';
+  if (f.t === 'check') return `<div class="f ck"><input type="checkbox" id="${id}"${v ? ' checked' : ''}><label for="${id}">${esc(f.l)}</label>${sm}</div>`;
+  let inp;
+  if (f.t === 'select') inp = `<div class="in"><select id="${id}">${f.o.map(([a, b]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></div>`;
+  else if (f.t === 'date' || f.t === 'month') inp = `<div class="in"><input id="${id}" type="${f.t}" value="${esc(v)}"></div>`;
+  else if (f.t === 'text') inp = `<div class="in"><input id="${id}" value="${esc(v)}" style="text-align:left"></div>`;
+  else { const L = f.u === '$'; inp = `<div class="in${f.u ? (L ? ' pl' : ' pr') : ''}">${L ? '<span class="u">$</span>' : ''}<input id="${id}" inputmode="decimal" value="${esc(v)}"${L ? ' data-m="1"' : ''}>${f.u && !L ? `<span class="u ur">${esc(f.u)}</span>` : ''}</div>`; }
+  return `<div class="f"><label for="${id}">${esc(f.l)}</label>${inp}${sm}</div>`;
+}
+function groupHTML(T, g) {
+  let h = `<section class="grp${g.cls ? ' ' + g.cls : ''}"><h2>${esc(g.h)}</h2>`, half = [];
+  const flush = () => { if (half.length) h += `<div class="two">${half.join('')}</div>`; half = []; };
+  g.f.forEach(f => { const x = fieldHTML(T, f); if (f.half) half.push(x); else { flush(); h += x; } }); flush();
+  if (g.note) h += `<div class="f" style="border-top:0;padding-top:0"><small>${esc(g.note)}</small></div>`;
+  return h + '</section>';
+}
+function toolHTML(T) {
+  let gs = '', tri = [];
+  T.groups.forEach(g => { if (g.cls === 'tri') tri.push(groupHTML(T, g)); else { if (tri.length) { gs += `<div class="trio">${tri.join('')}</div>`; tri = []; } gs += groupHTML(T, g); } });
+  if (tri.length) gs += `<div class="trio">${tri.join('')}</div>`;
+  const id = T.id, wide = T.groups.some(g => g.cls === 'tri');
+  return `<p class="mute" style="max-width:72ch;margin-top:0">${esc(T.intro)}</p>
+<div class="wrap${wide ? ' wide' : ''}"><form id="${id}_f" autocomplete="off" onsubmit="return false">${gs}</form>
+<aside class="out" aria-live="polite"><div class="big" id="${id}_big">–</div><div class="bigl" id="${id}_bigl"></div><div class="chips" id="${id}_chips"></div><dl class="stats" id="${id}_stats"></dl><p class="warn" id="${id}_warn" hidden></p>
+<div class="acts"><button type="button" id="${id}_copy">Copy summary</button><button type="button" id="${id}_reset">Reset</button></div><p class="msg" id="${id}_msg"></p><p id="${id}_link" class="xlink" hidden></p></aside></div>
+<div class="chart" id="${id}_tw" hidden><h2 id="${id}_tt"></h2><div class="scroll" id="${id}_tbl"></div></div>
+<ul class="src">${T.src.map(s => `<li>${s}</li>`).join('')}</ul>`;
+}
+function vals(T) { const o = {}; T.groups.forEach(g => g.f.forEach(f => { const e = $(T.id + '_' + f.id); o[f.id] = f.t === 'check' ? e.checked : ['select', 'text', 'date', 'month'].includes(f.t) ? e.value : pnum(e.value); })); return o; }
+function runTool(T) {
+  const raw = {}; T.groups.forEach(g => g.f.forEach(f => { const e = $(T.id + '_' + f.id); raw[f.id] = f.t === 'check' ? e.checked : e.value; })); store.t[T.id] = raw; save();
+  let r; try { r = T.calc(vals(T), H) || {}; } catch (e) { r = {big: '–', bigl: 'Check the numbers above.'}; }
+  const id = T.id; T._r = r;
+  $(id + '_big').textContent = r.big ?? '–'; $(id + '_big').className = 'big' + (r.neg ? ' neg' : '') + (String(r.big ?? '').length > 12 ? ' sm' : '');
+  $(id + '_bigl').textContent = r.bigl || '';
+  $(id + '_chips').innerHTML = (r.chips || []).map(([a, b, bad]) => `<div class="chip${bad ? ' bad' : ''}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $(id + '_stats').innerHTML = (r.stats || []).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  $(id + '_warn').hidden = !(r.warn || []).length; $(id + '_warn').innerHTML = (r.warn || []).map(esc).join('<br><br>');
+  const lk = $(id + '_link'); lk.hidden = !r.link; if (r.link) lk.innerHTML = `<a href="${esc(r.link.href)}" target="_blank" rel="noopener">${esc(r.link.text)}</a>`;
+  const t = r.table; $(id + '_tw').hidden = !t;
+  if (t) { $(id + '_tt').textContent = t.title; $(id + '_tbl').innerHTML = `<table class="yt"><thead><tr>${t.head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((row, i) => `<tr class="${(t.tot || []).includes(i) ? 't' : ''}">${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+}
+const MOUNTED = {};
+TOOLS.forEach(T => {
+  let el;
+  if (T.mount) { el = document.createElement('div'); el.className = 'subtool'; el.id = T.id + '-tool'; el.innerHTML = `<h2 class="subh">${esc(T.title)}</h2>` + toolHTML(T); $(T.mount).appendChild(el); MOUNTED[T.id] = T.mount; }
+  else { el = document.createElement('section'); el.id = 'v-' + T.id; el.hidden = true; el.dataset.verse = T.verse; el.innerHTML = toolHTML(T); document.querySelector('main').appendChild(el); VIEWS[T.id] = T.title; }
+  $(T.id + '_f').addEventListener('input', () => runTool(T));
+  $(T.id + '_f').addEventListener('focusout', e => { if (e.target.dataset.m) e.target.value = e.target.value.trim() === '' ? '' : fmt0(pnum(e.target.value)); });
+  $(T.id + '_reset').onclick = () => { T.groups.forEach(g => g.f.forEach(f => { const e = $(T.id + '_' + f.id); if (f.t === 'check') e.checked = !!f.v; else e.value = dflt(f); })); runTool(T); $(T.id + '_msg').textContent = 'Back to the sample numbers.'; };
+  $(T.id + '_copy').onclick = () => copyText((T._r?.copy || []).join('\n'), $(T.id + '_msg'));
+  runTool(T);
+});
+// home: cards for the extra tools
+{ const extra = TOOLS.filter(T => !T.mount);
+  const h = document.createElement('div'); h.innerHTML = `<h2 style="margin:28px 0 12px">More tools</h2><div class="cards mini">${extra.map(T => `<a class="card" href="#${T.id}"><h3>${esc(T.title)}</h3><p>${esc(T.intro)}</p><span class="go">Open →</span></a>`).join('')}<a class="card" href="/triple-x/"><h3>Triple X Factor planner</h3><p>Plan your giving, saving and living allowance, project when you reach independence, and track it month by month.</p><span class="go">Open</span></a><a class="card" href="#mortgage"><h3>Mortgage payoff</h3><p>What extra payments do to your payoff date and total interest. Lives under Debt snowball.</p><span class="go">Open →</span></a></div>`;
+  $('v-home').insertBefore(h, $('v-home').querySelector('.mapcard')); }
+// freedom deep link: #freedom-6000 sets the monthly income to replace
+function hashArgs(h) { const m = /^freedom-(\d+)$/.exec(h); if (m && $('freedom_need')) { $('freedom_need').value = fmt0(+m[1]); runTool(TOOLS.find(T => T.id === 'freedom')); return 'freedom'; } return h; }
+// More menu: close on pick or outside click
+{ const d = document.querySelector('.tk details.more');
+  if (d) { d.addEventListener('click', e => { if (e.target.closest('.morep a')) d.open = false; }); document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } }); } }
+
+renderRows(); calcDebt(); calcWealth(); bRows(); calcBrrrr(); route();
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = id => { const v = parseFloat(String($(id).value).replace(/[^0-9.\-]/g, '')); return isFinite(v) ? v : 0; };
+const fmt0 = n => Math.round(n).toLocaleString('en-US');
+const usd = n => (n < 0 ? '−$' : '$') + fmt0(Math.abs(n));
+const pct = (n, d = 1) => isFinite(n) ? n.toFixed(d) + '%' : '–';
+const MONEY = ['price','rehab','rent','oth','tax','ins','hoa','util'];
+// NerdWallet state averages, $400K dwelling, Quadrant sample rates, May 2026
+const INS = {AL:4285,AK:1385,AZ:3415,AR:4955,CA:1820,CO:3910,CT:2135,DE:1365,FL:2845,GA:3225,HI:900,ID:2195,IL:3240,IN:2985,IA:3765,KS:5455,KY:3795,LA:2020,ME:1525,MD:2375,MA:1645,MI:2415,MN:3615,MS:4445,MO:3805,MT:3765,NE:6015,NV:1635,NH:1500,NJ:1480,NM:2800,NY:1710,NC:3025,ND:3510,OH:2080,OK:7255,OR:1705,PA:1720,RI:2230,SC:3205,SD:3965,TN:4220,TX:4915,UT:1810,VT:1170,VA:2265,WA:1880,DC:1645,WV:2465,WI:2175,WY:1805};
+// national average premium by dwelling coverage: $200K 1,480, $300K 1,975, $400K 2,490 (linear fit)
+const insEst = (st, price) => INS[st] ? Math.round(INS[st] * (465 + 5.06 * Math.max(price, 80000) / 1000) / 2490 / 10) * 10 : null;
+
+let D = null, area = null, est = {};
+const KEY = 'wb-rentcalc-v1';
+
+function setEst(k, val, note) {
+  const f = document.querySelector(`.f[data-k="${k}"]`); if (!f) return;
+  $(k).value = MONEY.includes(k) ? fmt0(val) : val;
+  f.classList.add('est'); est[k] = true;
+  const s = f.querySelector('small'); if (s && note) s.innerHTML = '<b>Estimate.</b> ' + esc(note);
+}
+function clearEst(k) {
+  const f = document.querySelector(`.f[data-k="${k}"]`); if (!f) return;
+  f.classList.remove('est'); delete est[k];
+  const s = f.querySelector('small'); if (s && s.dataset.base !== undefined) s.textContent = s.dataset.base;
+}
+document.querySelectorAll('.f small').forEach(s => s.dataset.base = s.textContent);
+
+function syncTax(from) {
+  const p = num('price');
+  if (from === 'tax' && p > 0) $('taxp').value = (num('tax') / p * 100).toFixed(2);
+  else $('tax').value = fmt0(p * num('taxp') / 100);
+}
+
+function payment(L, r, yrs) {
+  if (!yrs || L <= 0) return 0;
+  const i = r / 1200, n = yrs * 12;
+  return i ? L * i / (1 - (1 + i) ** -n) : L / n;
+}
+
+function calc() {
+  const P = num('price'), R = num('rent'), O = num('oth'), yrs = +$('term').value;
+  const dn = yrs ? num('down') / 100 : 1;
+  const loan = P * (1 - dn), pi = payment(loan, num('rate'), yrs);
+  const pctR = (num('vac') + num('mgmt') + num('rep') + num('capx')) / 100;
+  const taxM = num('tax') / 12, insM = num('ins') / 12, hoa = num('hoa'), util = num('util');
+  const varM = R * pctR;
+  const opex = taxM + insM + hoa + util + varM;
+  const noi = (R + O - opex) * 12;
+  const cf = R + O - opex - pi;
+  const cash = P * dn + P * num('close') / 100 + num('rehab');
+  const coc = cash > 0 ? cf * 12 / cash * 100 : NaN;
+  const rtp = P > 0 ? R / P * 100 : NaN;
+  const cap = P > 0 ? noi / P * 100 : NaN;
+  const dscr = pi > 0 ? noi / (pi * 12) : NaN;
+  // break-evens for $300/mo
+  const k = (yrs ? payment(1 - dn, num('rate'), yrs) : 0) + num('taxp') / 1200;
+  const fixedNoTax = insM + hoa + util;
+  const maxP = k > 0 ? (R + O - varM - fixedNoTax - 300) / k : NaN;
+  const needR = (1 - pctR) > 0 ? (300 + taxM + insM + hoa + util + pi - O) / (1 - pctR) : NaN;
+  return {P, R, O, pi, taxM, insM, hoa, util, varM, cf, cash, coc, rtp, cap, dscr, maxP, needR, noi, loan, pctR};
+}
+
+function chip(ok, label, val, note) {
+  const c = ok === null ? 'na' : ok ? 'ok' : '';
+  const word = ok === null ? 'No data' : ok ? 'Pass' : 'Miss';
+  return `<div class="chip ${c}"><i>${word}</i><b>${val}</b><span>${note}</span></div>`;
+}
+
+function render() {
+  const r = calc();
+  $('cf').textContent = usd(r.cf);
+  $('cf').classList.toggle('neg', r.cf < 300);
+  $('chips').innerHTML = [
+    chip(r.cf >= 300, '', usd(r.cf) + '/mo', 'Cash flow, goal $300+'),
+    chip(isFinite(r.coc) ? r.coc >= 10 : null, '', pct(r.coc), 'Cash-on-cash, goal 10-20%'),
+    chip(isFinite(r.rtp) ? r.rtp >= 1 : null, '', pct(r.rtp, 2), 'Rent to price, goal 1-1.5%'),
+    `<div class="chip na"><i>Reference</i><b>${pct(r.cap)}</b><span>Cap rate (NOI ÷ price)</span></div>`
+  ].join('');
+  const rows = [
+    ['Cash invested', usd(r.cash)],
+    ['Loan amount', usd(r.loan)],
+    ['Mortgage (P&I) / mo', usd(r.pi)],
+    ['Net operating income / yr', usd(r.noi)],
+    ['Debt coverage (DSCR)', isFinite(r.dscr) ? r.dscr.toFixed(2) + '×' : '–'],
+    ['Lender DSCR (rent ÷ PITIA)', r.pi > 0 ? (r.R / (r.pi + r.taxM + r.insM + r.hoa)).toFixed(2) + '×' : '–'],
+    ['Rent needed for $300/mo', isFinite(r.needR) ? usd(r.needR) : '–'],
+    ['Max price for $300/mo at this rent', isFinite(r.maxP) && r.maxP > 0 ? usd(r.maxP) : 'None works']
+  ];
+  $('stats').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const inc = r.R + r.O || 1;
+  const parts = [['Mortgage', r.pi, 'pi'], ['Tax', r.taxM], ['Insurance', r.insM], ['HOA + utilities', r.hoa + r.util], ['Vacancy, mgmt, repairs, CapEx', r.varM], ['Cash flow', Math.max(r.cf, 0), 'cf']].filter(p => p[1] > 0.5);
+  $('bars').innerHTML = parts.map(([n, v, c]) => `<li class="${c || ''}"><span>${n}</span><i style="width:${Math.min(100, v / inc * 100).toFixed(1)}%"></i><em>${usd(v)}</em></li>`).join('');
+  save();
+}
+
+function save() {
+  try { const o = {}; document.querySelectorAll('#frm input,#frm select').forEach(e => o[e.id] = e.value); localStorage.setItem(KEY, JSON.stringify({v: o, est, area})); } catch (e) {}
+}
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return false;
+    Object.entries(s.v).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+    Object.keys(s.est || {}).forEach(k => { const f = document.querySelector(`.f[data-k="${k}"]`); if (f) { f.classList.add('est'); est[k] = true; } });
+    area = s.area || null; return area;
+  } catch (e) { return false; }
+}
+
+// ---------- area lookup ----------
+const KIND = {z: 'Zip', c: 'County', m: 'Metro', pl: 'City'};
+function rec(kind, id) {
+  const a = D[kind][id]; if (!a) return null;
+  if (kind === 'z') return {kind, id, name: id + (a[0] ? ' · ' + a[0] + ', ' + a[1] : ''), st: a[1], cbsa: a[2], p: a[3], lv: a[4], g: a[5], t: a[6], s: a[7], f2: a[8], f3: a[9], ins: a[10]};
+  if (kind === 'pl') return {kind, id, name: a[0], st: a[1], cbsa: a[2], p: a[3], lv: a[4], g: a[5], t: a[6], s: a[7], f2: a[8], f3: a[9], ins: a[10]};
+  return {kind, id, name: a[0], st: a[1], p: a[2], lv: a[3], g: a[4], t: a[5], s: a[6], f2: a[7], f3: a[8], ins: a[9]};
+}
+const curve = P => 465 + 5.06 * Math.max(P, 80000) / 1000;
+function ctx(a) { const parent = a.cbsa && D.m[a.cbsa] ? rec('m', a.cbsa) : null;
+  return f => a[f] ? [a[f], a.name] : parent && parent[f] ? [parent[f], parent.name + ' metro'] : [0, '']; }
+function rentEst(a, pick = ctx(a)) {
+  const b = $('beds').value;
+  if (b !== 'g') { const [f, fn] = pick('f' + b);
+    if (f) return setEst('rent', f, `HUD FY2027 Fair Market Rent, ${b} bedrooms, ${fn}${a.kind === 'z' ? ' (Small Area FMR)' : ''}. FMR is the 40th-percentile rent plus utilities for recent movers, so trim it if the tenant pays utilities. Housing vouchers are usually set near it.`); }
+  const [g, gn] = pick('g');
+  if (g) setEst('rent', g, `Census median gross rent, all rentals, ${gn} (${D.meta.acs}). Includes apartments, so houses usually rent higher.`);
+}
+function insFill(a, pick = ctx(a)) {
+  const [fi, fn] = pick('ins'), [ap] = pick('p'), P = num('price');
+  if (fi && ap) setEst('ins', Math.round(fi * curve(P) / curve(ap) / 10) * 10, `Average homeowners premium per policy in ${fn}, 2022 (U.S. Treasury FIO), scaled from the area’s median price to this one. Premiums have risen since 2022, so treat this as a floor and get a landlord policy quote.`);
+  else { const ie = insEst(a.st, P); if (ie) setEst('ins', ie, `${a.st} state average homeowners premium scaled to this price (NerdWallet/Quadrant, May 2026). Get a landlord policy quote.`); }
+}
+function applyArea(a, opt = {}) {
+  area = {kind: a.kind, id: a.id};
+  const parent = a.cbsa && D.m[a.cbsa] ? rec('m', a.cbsa) : null;
+  const pick = f => a[f] ? [a[f], a.name] : parent && parent[f] ? [parent[f], parent.name + ' metro'] : [0, ''];
+  const [p, pn] = opt.price ? [opt.price, 'link'] : pick('p');
+  const [t, tn] = pick('t');
+  ['price','rent','taxp','tax','ins'].forEach(clearEst);
+  if (p) setEst('price', p, pn === 'link' ? 'Price passed from the map.' : `Median single-family sale, ${pn} (Redfin ${D.meta.price.match(/\d{4}-\d{2}/)?.[0] || ''}). Use the list price of the house you’re looking at.`);
+  if (opt.rent) setEst('rent', opt.rent, 'Rent passed from the map.'); else rentEst(a, pick);
+  if (t) { setEst('taxp', t.toFixed(2)); $('tax').closest('.f').classList.add('est'); est.tax = true; syncTax('taxp');
+    $('taxnote').innerHTML = `<b>Estimate.</b> Effective rate for owner-occupied homes, ${esc(tn)} (${esc(D.meta.acs)}). Check the county assessor; rentals can be taxed higher.`; }
+  insFill(a, pick);
+  $('area').innerHTML = `Area: <b>${esc(a.name)}</b> · ${KIND[a.kind]}` + (a.s && a.s < 10 && a.kind !== 'z' ? ' · few sales' : '');
+  $('q').value = '';
+  try { if (location.hash !== '#' + hashOf(a)) history.replaceState(null, '', '#' + hashOf(a)); } catch (e) {}
+  render();
+}
+const hashOf = a => ({z: 'zip', c: 'county', m: 'metro', pl: 'city'}[a.kind]) + '-' + a.id;
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if (!h) return false;
+  const m = h.match(/^(zip|county|metro|cbsa|city|place)-([0-9]+)((?:-[a-z][0-9]+)*)$/); if (!m) return false;
+  const kind = {zip: 'z', county: 'c', metro: 'm', cbsa: 'm', city: 'pl', place: 'pl'}[m[1]];
+  const id = kind === 'z' ? m[2].padStart(5, '0') : kind === 'c' ? m[2].padStart(5, '0') : m[2];
+  const a = rec(kind, id); if (!a) { $('area').textContent = 'No data for that area. Enter your own numbers.'; return true; }
+  const opt = {}; (m[3] || '').split('-').filter(Boolean).forEach(x => { const v = +x.slice(1); if (x[0] === 'p') opt.price = v; if (x[0] === 'r') opt.rent = v; });
+  applyArea(a, opt); return true;
+}
+
+let IDX = [];
+function buildIndex() {
+  for (const [k, a] of Object.entries(D.pl)) IDX.push(['pl', k, a[0].toLowerCase(), a[0]]);
+  for (const [k, a] of Object.entries(D.c)) IDX.push(['c', k, a[0].toLowerCase(), a[0]]);
+  for (const [k, a] of Object.entries(D.m)) IDX.push(['m', k, a[0].toLowerCase(), a[0] + ' metro']);
+}
+let hits = [], sel = -1;
+function suggest() {
+  const q = $('q').value.trim().toLowerCase(); hits = [];
+  if (/^\d{3,5}$/.test(q)) { for (const z in D.z) if (z.startsWith(q)) { hits.push(['z', z]); if (hits.length > 7) break; } }
+  else if (q.length >= 2) {
+    for (const r of IDX) if (r[2].startsWith(q)) { hits.push([r[0], r[1]]); if (hits.length > 9) break; }
+    if (hits.length < 10) for (const r of IDX) if (!r[2].startsWith(q) && r[2].includes(q)) { hits.push([r[0], r[1]]); if (hits.length > 9) break; }
+  }
+  sel = -1;
+  $('sug').innerHTML = hits.map(([k, id], i) => { const a = rec(k, id); return `<li role="option" id="o${i}" data-i="${i}"><b>${esc(a.name)}</b><span>${KIND[k]}${a.p ? ' · ' + usd(a.p) : ''}</span></li>`; }).join('');
+  $('sug').hidden = !hits.length; $('q').setAttribute('aria-expanded', String(!!hits.length));
+}
+function choose(i) { const h = hits[i]; if (!h) return; $('sug').hidden = true; applyArea(rec(h[0], h[1])); }
+
+$('q').addEventListener('input', suggest);
+$('q').addEventListener('keydown', e => {
+  if ($('sug').hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+    [...$('sug').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel))); }
+  else if (e.key === 'Enter') { e.preventDefault(); choose(sel < 0 ? 0 : sel); }
+  else if (e.key === 'Escape') $('sug').hidden = true;
+});
+$('sug').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); choose(+li.dataset.i); } });
+$('q').addEventListener('blur', () => setTimeout(() => $('sug').hidden = true, 120));
+
+// ---------- inputs ----------
+$('frm').addEventListener('input', e => {
+  const k = e.target.id;
+  if (est[k]) clearEst(k);
+  if (k === 'taxp' || k === 'tax') { clearEst('taxp'); clearEst('tax'); $('taxnote').textContent = 'Rate and dollars stay linked; edit either one.'; syncTax(k); }
+  if (k === 'price') { syncTax('taxp'); if (est.ins && area) { const a = rec(area.kind, area.id); if (a) insFill(a); } }
+  render();
+});
+$('frm').addEventListener('focusout', e => { if (MONEY.includes(e.target.id)) { e.target.value = fmt0(num(e.target.id)); } });
+$('frm').addEventListener('submit', e => e.preventDefault());
+$('term').addEventListener('change', render);
+$('beds').addEventListener('change', () => { if (D && area) { const a = rec(area.kind, area.id); if (a) rentEst(a); } render(); });
+
+$('reset').addEventListener('click', () => {
+  if (!D || !area) { $('msg').textContent = 'Pick an area first.'; return; }
+  applyArea(rec(area.kind, area.id)); $('msg').textContent = 'Area estimates restored.';
+});
+$('copy').addEventListener('click', async () => {
+  const r = calc(), a = area && D ? rec(area.kind, area.id) : null;
+  const t = [`Deal check${a ? ' – ' + a.name : ''}`,
+    `Price ${usd(r.P)} · Rent ${usd(r.R)}/mo · ${$('down').value}% down at ${$('rate').value}% (${$('term').selectedOptions[0].text})`,
+    `Cash flow ${usd(r.cf)}/mo (goal $300+): ${r.cf >= 300 ? 'pass' : 'miss'}`,
+    `Cash-on-cash ${pct(r.coc)} (goal 10-20%): ${r.coc >= 10 ? 'pass' : 'miss'}`,
+    `Rent to price ${pct(r.rtp, 2)} (goal 1%+): ${r.rtp >= 1 ? 'pass' : 'miss'}`,
+    `Cap rate ${pct(r.cap)} · DSCR ${isFinite(r.dscr) ? r.dscr.toFixed(2) : '–'} · Cash invested ${usd(r.cash)}`,
+    Object.keys(est).length ? 'Includes area estimates; verify before offering.' : ''].filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(t); $('msg').textContent = 'Summary copied.'; } catch (e) { $('msg').textContent = 'Copy was blocked by the browser.'; }
+});
+
+// ---------- load ----------
+const restored = restore();
+render();
+let started = false;
+function start() { if (started) return; started = true; (async () => {
+  try {
+    const res = await fetch('data/lookup.json'); const rd = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; document.querySelector('#prog i').style.width = Math.min(96, got / 2.5e6 * 100) + '%'; }
+    D = JSON.parse(await new Blob(parts).text());
+    buildIndex(); $('q').disabled = false; $('prog').hidden = true;
+    $('asof').textContent = `Data: ${D.meta.price}; ${D.meta.acs}.`;
+    if (window.WBRun.loaded) render();
+    else if (!fromHash()) {
+      if (restored && rec(restored.kind, restored.id)) { const a = rec(restored.kind, restored.id); $('area').innerHTML = `Area: <b>${esc(a.name)}</b> · ${KIND[a.kind]} · your saved numbers`; render(); }
+      else applyArea(rec('z', '80817'));
+    }
+    window.WBRun.ready = true; flush();
+  } catch (e) { $('area').textContent = 'Area data did not load. You can still enter every number yourself.'; $('prog').hidden = true; failed = true; flush(); }
+})(); }
+let readyQ = [], failed = false;
+function flush() { const q = readyQ; readyQ = []; q.forEach(f => f()); }
+window.WBRun = {ready: false, show(isArea) { if (!started) start(); else if (isArea && D) fromHash(); },
+  whenReady(f) { if (window.WBRun.ready || failed) f(); else { readyQ.push(f); start(); } },
+  snapshot() {
+    const a = area && D ? rec(area.kind, area.id) : null, par = a && a.cbsa && D.m[a.cbsa] ? rec('m', a.cbsa) : null;
+    return {areaName: a ? a.name : '', median: a ? (a.p || (par && par.p) || 0) : 0, rent: num('rent'), taxp: $('taxp').value, ins: num('ins'), rate: $('rate').value, vac: $('vac').value, mgmt: $('mgmt').value, rep: $('rep').value, capx: $('capx').value};
+  },
+  load(o) {
+    window.WBRun.loaded = true; if (!started) start();
+    for (const [k, v] of Object.entries(o)) if ($(k)) { $(k).value = MONEY.includes(k) ? fmt0(v) : v; clearEst(k); }
+    clearEst('tax'); syncTax('taxp'); $('taxnote').textContent = 'Rate and dollars stay linked; edit either one.';
+    $('area').innerHTML = 'Numbers from the <b>BRRRR analyzer</b>: price is the ARV and the down payment is the equity the refinance leaves in.';
+    render(); location.hash = 'run';
+  }};
+$('toW').addEventListener('click', () => { const yrs = $('term').value;
+  window.WBWealth({w_price: num('price'), w_down: $('down').value, w_close: $('close').value, w_rate: $('rate').value, w_term: ['30','15','0'].includes(yrs) ? yrs : '30',
+    w_rent: num('rent') + num('oth'), w_tax: num('tax'), w_ins: num('ins'), w_hoa: num('hoa') + num('util'), w_vac: $('vac').value, w_mgmt: $('mgmt').value, w_rep: num('rep') + num('capx')}); });
+if (!$('v-run').hidden) window.WBRun.show(true);
+}
+</script>
+</body>
+</html>

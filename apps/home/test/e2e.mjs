@@ -15,7 +15,7 @@ const shots = join(here, '..', '..', '..', 'test-results', 'home');
 await mkdir(shots, { recursive: true });
 
 const headers = await readFile(join(pub, '_headers'), 'utf8');
-const csp = headers.match(/^\/\n\s+Content-Security-Policy: (.+)$/m)?.[1];
+const csp = headers.match(/^\/\r?\n\s+Content-Security-Policy: (.+)$/m)?.[1];
 assert.ok(csp, '_headers should set a CSP for /');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };

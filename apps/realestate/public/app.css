@@ -1,0 +1,4 @@
+/* Styles for this project only. Shared base styles load from ryanwallworkshop.com/styles.css. */
+.section-tight { padding-block: 2.5rem 3rem; }
+.tools { margin-block: 2rem; }
+.small-print { font-size: .85rem; max-width: 46rem; }

@@ -15,6 +15,15 @@ What broke while building the home page, how it was found, and how it was fixed.
 - The "Poor" rating used a red close to the rust accent, so a bad score looked like a link. It's now a crimson (`--status-poor`).
 - The meter marker animated `left`, which re-runs layout every frame. It now slides with `transform`, as a full-width layer whose `::before` is the dot, so `translateX(%)` maps straight onto the track.
 
+### 2026-12-07: Home e2e test failed on a Windows checkout
+- **Symptom:** `npm run test:e2e:home` stopped at "_headers should set a CSP for /" on Windows, though the CSP is there.
+- **Found by:** Running the test suite on a Windows PC before merging the Page Inspector.
+- **Cause:** Git on Windows checks files out with CRLF line endings. The regex that reads the CSP out of `_headers` expected a bare `
+` after the path line.
+- **Fix:** The regex now accepts `
+?
+`. Cloudflare reads either ending, so only the test was wrong.
+
 ### 2026-12-07: Closing the search box sent focus to the wrong place
 - **Symptom:** Open the palette with Ctrl+K while on a link, press Esc, and focus jumped to the header's search button instead of back to the link. A keyboard user loses their place.
 - **Found by:** The e2e test asserted focus returned to the button. It passed when the palette was opened by clicking the button and failed when opened by shortcut, which is the case that mattered.

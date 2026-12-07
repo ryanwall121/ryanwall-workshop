@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://realestate.ryanwallworkshop.com/sitemap.xml

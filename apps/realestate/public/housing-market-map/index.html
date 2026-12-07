@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Housing Market Map: US Rental Markets by Metro and Zip</title>
+<!-- workshop-head: added by scripts/sync-realestate.mjs -->
+<meta name="description" content="Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.">
+<link rel="canonical" href="https://realestate.ryanwallworkshop.com/housing-market-map/">
+<meta name="author" content="Ryan Wall">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ryan Wall Workshop">
+<meta property="og:title" content="Housing Market Map">
+<meta property="og:description" content="Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.">
+<meta property="og:url" content="https://realestate.ryanwallworkshop.com/housing-market-map/">
+<meta property="og:image" content="https://realestate.ryanwallworkshop.com/housing-market-map/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Housing Market Map on Ryan Wall Workshop">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Housing Market Map","url":"https://realestate.ryanwallworkshop.com/housing-market-map/","description":"Every US metro, county, city and zip colored by price to income, rent to price, 1% deal odds, supply, taxes, job growth and insurance.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Real Estate Tools","url":"https://realestate.ryanwallworkshop.com/"},"author":{"@id":"https://ryanwallworkshop.com/#ryan","@type":"Person","name":"Ryan Wall","url":"https://ryanwallworkshop.com/"}}</script>
+<!-- /workshop-head -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk explaining where a paycheck still buys a house; plain, exact, sourced.
+   IDEA: the conference slide's price-to-income map, made live: hover, search, rank, drill into zips.
+   PICTURE: the metro choropleth itself, full width, with Alaska and Hawaii insets.
+   COLOUR and TYPE: white ground, black ink, the slide's five-step olive/grey/sage/orange/rust scale; Hanken Grotesk.
+   LAYOUT: title + key figures, map with detail panel beside (stacked on phones), ranking table, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#141a20);--card:light-dark(#fff,#1c242c);--ink:light-dark(#1d2a36,#e8edf2);--mute:light-dark(#566472,#a3b0bd);--line:light-dark(#d5dde4,#33404c);--plane:light-dark(#fff,#1c242c);--nd:light-dark(#dfe3e6,#2c353e);--st:light-dark(#8a99a6,#5d6b78);--hi:#d79c62;--land:light-dark(#eef1f3,#232c35);--navy:#045080;--maroon:#560e10;
+--c0:light-dark(#045080,#3d86c0);--c1:light-dark(#5b8db8,#77a8d2);--c2:light-dark(#b5c9d5,#b5c9d5);--c3:light-dark(#d79c62,#d79c62);--c4:light-dark(#560e10,#b2434a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font:400 clamp(28px,3.4vw,44px)/1.05 Lato,sans-serif;text-transform:uppercase;margin:0 0 10px;text-wrap:balance;letter-spacing:.01em}
+h2{font-family:Lato,sans-serif}
+.top{background:var(--navy);color:#fff}.top .band{padding-bottom:clamp(20px,3vw,34px)}.top .sub,.top .lnote,.top .kpi span{color:#d6e4ef}.top .kpi b{color:#fff}
+.top .tag{display:inline-block;border:1px solid #ffffff80;border-radius:999px;padding:2px 12px;font-size:13px;color:#fff;margin-top:10px}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:10px 28px;align-content:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 40px;align-items:center}.top .band{padding-top:clamp(18px,2.4vw,30px)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.ctl .seg,.ctl .pick{margin:0}
+.top5{list-style:none;margin:8px 0 0;padding:0}.top5 li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.top5 li:hover b{text-decoration:underline}
+.src summary h2{display:inline;margin:0}
+td .pill{white-space:nowrap}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:18px 0 10px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;background:var(--card)}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.search{position:relative;flex:1 1 260px;max-width:380px}.search input{width:100%}
+.sug{position:absolute;z-index:5;left:0;right:0;top:46px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0;padding:4px 0;list-style:none;box-shadow:0 8px 24px #0002}
+.sug li{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.sug li[aria-selected=true],.sug li:hover{background:var(--plane)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.legend button{display:flex;align-items:center;gap:7px;padding:0 10px;font-size:14px;background:var(--card)}
+.legend button[aria-pressed=false]{opacity:.4}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 2px}.pick label{font-weight:600}.pick select{min-width:240px;font-weight:600;color:var(--navy);border-color:var(--navy)}#geo button{font-weight:600}.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tests{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:14px}.tests label{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;font-weight:600}.tests input{accent-color:var(--navy);width:16px;height:16px}.chk li.off{opacity:.45}
+.watch{margin-top:4px}.watch summary{min-height:36px;font-weight:600;color:var(--navy)}.watch ul{margin:4px 0 0;padding-left:18px;font-size:13px}.watch li{margin:0 0 6px}
+#lbl{pointer-events:none}#lbl text{fill:var(--ink);stroke:var(--card);paint-order:stroke;font-weight:600;font-family:Montserrat,system-ui,sans-serif}#lbl circle{fill:var(--ink)}
+.zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;z-index:3}.zb button{width:36px;height:36px;min-height:36px;padding:0;font-size:20px;line-height:1;background:var(--card);font-weight:700;color:var(--navy)}
+.fig svg.grab{cursor:grabbing}
+.ct{width:100%;border-collapse:collapse;font-size:13px}.ct th{font-weight:600;color:var(--mute);text-align:left;padding:4px 2px}.ct td{padding:6px 2px;border-top:1px solid var(--line);cursor:pointer}.ct tr:hover td{background:var(--plane)}.ct .n{text-align:right;white-space:nowrap}.ct .sw{display:inline-block;vertical-align:middle;margin-right:5px}
+.bc{font-size:13px;color:var(--mute);margin:-2px 0 6px;display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}.bc .lk{all:unset;cursor:pointer;color:var(--navy);text-decoration:underline;text-underline-offset:2px}.bc .lk:focus-visible{outline:2px solid var(--hi)}
+.pnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}.pnav .act{min-height:40px;padding:6px 8px;font-size:14px;font-weight:600;text-align:center;border-radius:8px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.pnav .act:disabled{opacity:.45;cursor:default}.pnav .calc{background:var(--navy);color:#fff;border:1px solid var(--navy)}.pnav .calc:hover{background:var(--maroon);border-color:var(--maroon)}
+.spark{width:100%;height:auto;display:block;color:var(--ink)}
+.presb{margin-left:auto;font-weight:600}.ptitle{display:none}.share{width:100%}.share-url{width:100%;margin-top:12px;font-size:13px}
+body.present .top,body.present .ctl,body.present #lnote,body.present .search,body.present .tblsec,body.present details.src,body.present #crumb:empty{display:none}
+body.present main.band{padding:16px 24px;max-width:none}body.present .wrap{grid-template-columns:minmax(0,1fr) 340px}
+body.present .fig{max-height:calc(100vh - 150px);aspect-ratio:auto;height:calc(100vh - 150px)}body.present .panel{max-height:calc(100vh - 40px);overflow:auto}
+body.present .ptitle{display:flex;align-items:baseline;gap:14px;font:700 30px/1.1 Lato,system-ui,sans-serif;text-transform:uppercase;color:var(--navy);margin:0 0 6px}body.present .ptitle span{font:400 15px Montserrat,system-ui,sans-serif;text-transform:none;color:var(--mute)}
+.hcalc{display:inline-flex;align-items:center;min-height:36px;margin-left:10px;padding:4px 14px;border-radius:999px;background:var(--hi);color:#1b1b1b;font-weight:700;text-decoration:none;font-size:14px}.hcalc:hover{background:#fff}
+.lnote{font-size:14px;color:var(--mute);margin:4px 0 0;max-width:80ch}
+.panel h3{font-size:13px;font-weight:500;color:var(--mute);margin:14px 0 2px;border-top:1px solid var(--line);padding-top:10px}.panel h3+dl{margin-top:4px}
+.panel dd b{display:inline-flex;align-items:center;gap:6px}
+.chk{list-style:none;margin:6px 0;padding:0;font-size:14px}.chk li{padding:2px 0}.chk .ok{color:light-dark(#045080,#9cc4e4);font-weight:600}.chk .no{color:light-dark(#8a1c22,#e08a8f)}.chk .na{color:var(--mute)}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.fig{position:relative;aspect-ratio:975/610;background:var(--card);border-radius:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.u{stroke:var(--card);stroke-width:.35;cursor:pointer;vector-effect:non-scaling-stroke}.u:hover,.u.sel{stroke:var(--ink);stroke-width:1.6}
+.nat{fill:none;stroke:var(--st);stroke-width:.8;vector-effect:non-scaling-stroke}.sb{fill:none;stroke:var(--st);stroke-width:.5;vector-effect:non-scaling-stroke}
+.dim .u:not(.sel){opacity:.18}
+.z{stroke:var(--card);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}.z:hover,.z.sel{stroke:var(--ink);stroke-width:1.6}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0002;max-width:240px;z-index:4}
+.panel{border:1px solid var(--line);border-top:4px solid var(--maroon);border-radius:10px;padding:16px;background:var(--card)}
+.panel .big{font:700 52px/1 Lato,sans-serif;color:light-dark(var(--navy),#9cc4e4)}
+.panel dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:14px 0;font-size:14px}.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;white-space:nowrap}
+.warn{background:light-dark(#fff7c2,#3a3510);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
+.mute{color:var(--mute);font-size:14px}
+.crumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;min-height:44px}
+.scroll{overflow-x:auto}.crumb:empty{display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:500;color:var(--mute);white-space:nowrap}th button{border:0;background:none;padding:0;min-height:0;color:inherit;font-weight:500;cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#e6eef5,#22303c)}
+.pill{display:inline-flex;align-items:center;gap:6px}
+.prog{height:4px;background:var(--plane);border-radius:2px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--navy);width:0}
+details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.src{font-size:15px;max-width:80ch}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}.hide-s{display:none}.panel .big{font-size:42px}}
+@media(prefers-reduced-motion:no-preference){.u,.z{transition:opacity .25s,fill .35s}}
+
+/* SHARED SHELL v2 (Dec 2026; v2 adds the More menu and the phone bar): the same block sits at the end of the styles in all three tools
+   (Housing Market Map, Run the Numbers, Stewardship Toolkit). Change all three together. */
+.band{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{background:var(--navy);color:#fff}
+.top .band{padding-top:clamp(18px,2.4vw,28px);padding-bottom:0}
+.top h1{font:400 clamp(28px,2.9vw,40px)/1.05 Lato,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0 0 6px;text-wrap:balance}
+.top .sub{margin:0;color:#d6e4ef;font-size:15px;line-height:1.5;max-width:68ch}
+.top .tag{display:inline-block;border:1px solid #ffffff80;border-radius:999px;padding:2px 12px;font-size:13px;color:#fff;margin-top:10px}
+.tk{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 0 -14px}
+.tk a{color:#d6e4ef;text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px 8px;border-bottom:4px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.tk a:hover{color:#fff;border-bottom-color:#ffffff55}.tk a[aria-current=page]{color:#fff;border-bottom-color:#d79c62;cursor:default}
+.tk a small{font-size:12px;opacity:.75}.tk .sh{display:none}
+.tk a.mapbtn{margin:4px 0 8px auto;min-height:40px;padding:6px 16px;border:1px solid #ffffff80;border-radius:999px;color:#fff}.tk a.mapbtn:hover{background:#fff;color:var(--navy);border-color:#fff}
+.tk a.mapbtn[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+main.band{padding-top:clamp(20px,2.4vw,30px);padding-bottom:56px}
+button{font-weight:600}
+.panel,.out{border:1px solid var(--line);border-top:5px solid var(--maroon);border-radius:10px;padding:18px;background:var(--card)}
+.sh2{font:700 15px/1.2 Lato,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:light-dark(#045080,#9cc4e4);margin:0 0 10px}
+@media(max-width:600px){
+  .top .sub{font-size:14px}
+  .top .tag{border:0;border-radius:0;padding:0;font-size:12px;opacity:.85;margin-top:6px}
+  .tk{flex-wrap:nowrap;gap:0;margin:8px -6px 0;justify-content:space-between}
+  .tk a{padding:10px 6px 8px;font-size:14px}.tk .lg,.tk small{display:none}.tk .sh{display:inline}.tk a.mapbtn{padding:4px 14px;margin:4px 0 8px auto}
+  main.band{padding-top:18px}
+}
+
+/* v2: More menu (works without JS) */
+.tk details.more{position:relative;display:flex;margin:0}
+.tk details.more>summary{list-style:none;color:#d6e4ef;font-weight:600;font-size:15px;padding:10px 14px 8px;border-bottom:4px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.tk details.more>summary::-webkit-details-marker{display:none}.tk details.more>summary::after{content:"▾";font-size:12px;opacity:.8}
+.tk details.more>summary:hover,.tk details.more[open]>summary{color:#fff;border-bottom-color:#ffffff55}.tk details.more.cur>summary{color:#fff;border-bottom-color:#d79c62}
+.tk .morep{position:absolute;z-index:40;top:100%;left:0;min-width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0005;padding:6px 0 8px}
+.tk .morep ul{list-style:none;margin:0;padding:0}.tk .morep .mh{font:700 12px/1 Lato,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:12px 16px 4px}
+.tk .morep a{display:flex;align-items:center;color:var(--ink);border:0;min-height:40px;padding:6px 16px;font-size:15px;font-weight:600;white-space:nowrap}
+.tk .morep a:hover,.tk .morep a[aria-current=page]{background:var(--bg);color:light-dark(#045080,#9cc4e4);border:0}.tk .morep .ph{display:none}
+@media(max-width:600px){
+  .tk a.stp:not([aria-current=page]){display:none}.tk{justify-content:flex-start;gap:4px}
+  .tk details.more>summary{padding:10px 8px 8px;font-size:14px}.tk .morep .ph{display:block}
+  .tk{position:relative}.tk details.more{position:static}.tk .morep{left:0;right:0;top:100%;min-width:0;max-height:70vh;overflow:auto}
+}
+.bar .search{flex:1 1 240px;min-width:min(100%,240px);max-width:380px}
+.hint{position:absolute;left:10px;bottom:10px;z-index:3;margin:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);background:var(--navy);color:#fff;border-radius:999px;padding:4px 4px 4px 14px;font-size:14px;font-weight:500;box-shadow:0 4px 14px #0003}
+  .hint button{min-height:32px;width:32px;padding:0;border:0;border-radius:999px;background:transparent;color:#fff;font-size:18px;line-height:1}.hint button:hover{background:#ffffff26}
+  .fig{border:1px solid var(--line)}
+  .kpi b{font-family:Lato,sans-serif}
+  @media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}.kpis .kpi:nth-child(3){grid-column:1/-1}.kpi b{font-size:24px}.kpi span{font-size:13px}.presb{display:none}.hint{font-size:13px;bottom:8px;left:8px}.pick select{min-width:0;width:100%}.pick{width:100%}}
+  </style>
+</head>
+<body>
+<!-- workshop-bar -->
+<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
+<nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
+<!-- /workshop-bar -->
+<header class="top"><div class="band">
+<div class="hero"><div>
+<h1>Housing Market Map</h1>
+<p class="sub">“By wisdom a house is built, and through understanding it is established.” <span style="white-space:nowrap">Proverbs 24:3 (NIV)</span></p>
+<span class="tag">Independent tool built on WealthBuilders market principles</span>
+</div><div class="kpis" id="kpis"></div></div>
+  <nav class="tk" aria-label="WealthBuilders tools">
+    <a href="/toolkit/#home"><span class="lg">Toolkit home</span><span class="sh">Home</span></a>
+    <a class="stp" href="/toolkit/#debt"><span class="lg">Debt snowball</span><span class="sh">Debt</span></a>
+    <a class="stp" href="/toolkit/#run"><span class="lg">Rental deal analyzer</span><span class="sh">Analyzer</span></a>
+    <a class="stp" href="/toolkit/#brrrr"><span class="lg">BRRRR analyzer</span><span class="sh">BRRRR</span></a>
+    <a class="stp" href="/toolkit/#wealth"><span class="lg">Wealth projection</span><span class="sh">Wealth</span></a>
+    <details class="more"><summary><span class="lg">More tools</span><span class="sh">More</span></summary>
+      <div class="morep">
+        <ul class="ph"><li class="mh">The steps</li><li><a href="/toolkit/#debt">Debt snowball</a></li><li><a href="/toolkit/#run">Rental deal analyzer</a></li><li><a href="/toolkit/#brrrr">BRRRR analyzer</a></li><li><a href="/toolkit/#wealth">Wealth projection</a></li></ul>
+        <ul><li class="mh">Plan</li><li><a href="/toolkit/#freedom">Freedom number</a></li><li><a href="/toolkit/#giving">Giving planner</a></li><li><a href="/triple-x/">Triple X Factor planner</a></li><li><a href="/toolkit/#mortgage">Mortgage payoff</a></li></ul>
+        <ul><li class="mh">Buy</li><li><a href="/toolkit/#compare">Deal comparison</a></li><li><a href="/toolkit/#hack">House hack</a></li><li><a href="/toolkit/#rentbuy">Rent vs. buy</a></li><li><a href="/toolkit/#seller">Seller financing</a></li></ul>
+        <ul><li class="mh">Loans and taxes</li><li><a href="/toolkit/#refi">Refinance break-even</a></li><li><a href="/toolkit/#x1031">1031 exchange deadlines</a></li></ul>
+      </div>
+    </details>
+    <a class="mapbtn" aria-current="page"><span class="lg">Market map</span><span class="sh">Map</span></a>
+  </nav>
+</div></header>
+<main class="band">
+<div class="ctl"><div class="seg" id="geo" role="group" aria-label="Map by"><button data-g="c" aria-pressed="true">Counties</button><button data-g="m" aria-pressed="false">Metro areas</button></div>
+<div class="pick"><label for="lsel">Color the map by</label><select id="lsel"></select></div><span class="mute" id="asof">Loading data…</span><button id="pres" class="presb" title="Full-screen map for a room. Arrow keys switch layers, Esc exits.">Present</button></div>
+<p class="lnote" id="lnote"></p>
+<div class="tests" id="tests" hidden></div>
+<div class="bar">
+ <div class="search"><input id="q" type="search" placeholder="Zip, city, county or metro" autocomplete="off" aria-label="Search by city, zip, county or metro" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox" hidden></ul></div>
+ <div class="legend" id="legend" aria-label="Filter by band"></div>
+</div>
+<div class="crumb" id="crumb"></div>
+<div class="wrap">
+ <div><div class="ptitle" id="ptitle"></div><div class="fig" id="fig"><svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of US metro areas colored by the selected measure"></svg><div class="tip" id="tip" hidden></div><p class="hint" id="hint" hidden><span id="hintx">Click any area for its numbers. Scroll to zoom, drag to move.</span><button id="hintok" aria-label="Hide this tip">×</button></p><div class="zb"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zre" aria-label="Reset view" title="Reset view" style="font-size:15px">⟲</button></div></div>
+ <div class="prog" id="prog" hidden><i></i></div></div>
+ <aside class="panel" id="panel" aria-live="polite"><p class="mute">Tap a market to weigh it. Then open its zip codes to find the deals.</p></aside>
+</div>
+<section class="tblsec" style="margin-top:34px">
+ <h2 class="sh2" id="tblTitle">Metro rankings</h2>
+ <div class="bar"><label class="mute" for="minS">Monthly single-family sales</label>
+ <select id="minS"><option value="0">Any (10+)</option><option value="50" selected>50+</option><option value="250">250+</option><option value="1000">1,000+</option></select>
+ <label class="mute" for="st">State</label><select id="st"><option value="">All states</option></select></div>
+ <div class="scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+ <div class="bar"><button id="more">Show more</button><span class="mute" id="count"></span></div>
+</section>
+<details class="src" style="margin-top:30px"><summary><h2 class="sh2">Sources and method</h2></summary>
+ <p class="mute">The quoted market rules come from Billy and Becky Epperhart and the WealthBuilders blog (<a href="https://www.wealthbuilders.org/real-estate-formulas/">4 Real Estate Formulas</a>, <a href="https://www.wealthbuilders.org/when-and-where-to-buy-real-estate/">When and Where to Buy Real Estate</a>). This is an independent tool; WealthBuilders did not make or review it.</p>
+ <div id="method" class="mute"></div>
+ <details><summary>Metros not on the map</summary><div id="unm" class="mute"></div></details>
+</details>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null?'n/a':'$'+Math.round(v).toLocaleString('en-US');
+const pct=(v,d=1)=>v==null?'n/a':(v>0?'+':'')+v.toFixed(d)+'%';
+const THIN=10;
+const thin=s=>s!=null&&s<THIN;
+const monthName=iso=>{if(!iso)return 'n/a';const [y,m]=iso.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
+const up=t=>v=>{let k=0;while(k<4&&v>=t[k])k++;return k;};      // low values are favorable
+const down=t=>v=>{let k=0;while(k<4&&v<t[k])k++;return k;};     // high values are favorable
+const INVMIN=25,INVMAX=300;
+const invThin=d=>d.inv12==null||d.inv12<INVMIN||d.inv12/(1+d.inv5/100)<INVMIN||d.inv5>INVMAX;
+// Each layer: c0 is the end Wealthbuilders' rules favor, c4 the other end.
+const PASS={r:d=>d.r<4,dp:d=>d.dp>=0.8,inv5:d=>d.inv5<10,t:d=>d.t<1,j:d=>d.j>0,el:d=>d.el<100};
+const PASSL={r:'Price to income under 4.0',dp:'1% deal odds 0.80% or more',inv5:'Supply up less than 10% vs 5 years ago',t:'Property tax rate under 1%',j:'Job growth above 0%',el:'Disaster damage under $100 per $100K'};
+// par = the metro a zip or city sits in: job growth (and supply, when the zip has too few listings) come from it
+function score(d,par){const t={},src={},th=thin(d.s),use=(k,o)=>{t[k]=PASS[k](o);src[k]=o;};
+  if(!th&&d.r!=null)use('r',d);if(d.dp!=null)use('dp',d);
+  if(d.inv5!=null&&!invThin(d))use('inv5',d);else if(par&&par.inv5!=null&&!invThin(par))use('inv5',par);
+  if(d.t!=null)use('t',d);
+  if(d.j!=null)use('j',d);else if(par&&par.j!=null)use('j',par);
+  if(d.el!=null)use('el',d);
+  d.mt=t;const a=[...ACT].filter(k=>k in t);d.mk=a.length;d.mp=a.filter(k=>t[k]).length;
+  // ranked only with real data for every checked test
+  d.ms=ACT.size&&a.length===ACT.size&&!(ACT.has('r')&&th)?a.length-d.mp:null;
+  // master color: average of each checked test's own 0-4 band (0 = navy end), so it grades instead of pass/fail
+  d.mg=d.ms==null?null:Math.round(a.reduce((x,k)=>x+L[k].b(src[k][L[k].k]),0)/a.length*100)/100;}
+let ACT=new Set(['r','dp','inv5','t','j']);const DEF=()=>ACT.size===5&&!ACT.has('el');
+const TSHORT={r:'Price to income',dp:'1% deal odds',inv5:'Supply',t:'Property tax',j:'Job growth',el:'Disaster damage'};
+// master colors scale with how many checked tests a market misses: all passed = navy, all missed = maroon
+const MSB=n=>n>=5?[0,1,2,3,4,4,4]:n===4?[0,1,2,3,4]:n===3?[0,2,3,4]:n===2?[0,2,4]:[0,4];
+function msLabels(){const n=ACT.size,m=MSB(n),out=[null,null,null,null,null];
+  m.forEach((b,i)=>{if(i>n)return;const t=i===0?'Meets all':n===1?'Fails':i===n?(n>=5&&b===4&&i>4?null:'Misses all '+n):(n>=5&&b===4?'Misses 4+':'Misses '+i);if(t&&!out[b])out[b]=t;});
+  if(n>=5&&!out[4])out[4]='Misses 4+';return out;}
+const NUM=['zero','one','two','three','four','five','six'];
+function allTests(){return DEF()?'all five tests':ACT.size===1?'the checked test':`all ${NUM[ACT.size]} checked tests`;}
+function rescore(){for(const d of Object.values(DATA.metros))score(d);if(CDATA)for(const d of Object.values(CDATA.counties))score(d);if(ZDATA)for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);if(CITIES)for(const d of Object.values(CITIES.cities))score(d,DATA.metros[d.u]);}
+function testsUI(){const el=$('#tests');el.hidden=lay!=='ms';
+  el.innerHTML='<span class="mute">Tests that count:</span>'+Object.keys(PASS).map(k=>`<label title="${PASSL[k]}"><input type="checkbox" data-t="${k}"${ACT.has(k)?' checked':''}> ${TSHORT[k]}</label>`).join('');}
+function setTests(k,v){if(!v&&ACT.size===1&&ACT.has(k)){testsUI();return;}v?ACT.add(k):ACT.delete(k);if(lay==='ms'){on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.asc;}rescore();testsUI();seg();legend();recolor();kpis();crumbCount();limit=50;renderTable();
+  if(!cur)intro();else if(zipMode&&svg.querySelector('.z.sel'))zipPanel(svg.querySelector('.z.sel').dataset.z);else panelMetro(cur);}
+const L={
+ ms:{g:'Master',t:'All criteria',
+   // one test checked: show that test's own graded bands (e.g. 4x uses the slide's price-to-income bands); several: by number of tests missed
+   get one(){return ACT.size===1?L[[...ACT][0]]:null;},
+   get k(){return this.one?this.one.k:'mg';},get b(){if(this.one)return this.one.b;const w=Math.sqrt(2/ACT.size),c=[-1.5,-.5,.5,1.5].map(x=>2+x*w);return v=>c.filter(t=>v>=t).length;},
+   get labels(){return this.one?this.one.labels:['Strong','Good','Mixed','Weak','Poor'];},get f(){return this.one?this.one.f:v=>['Strong','Good','Mixed','Weak','Poor'][this.b(v)];},
+   get asc(){return this.one?this.one.asc:1;},get thin(){return this.one?this.one.thin:()=>false;},
+   get note(){return 'Color = how well a market scores across the checked tests, each on its own five-step scale (Strong = top step on all of them). Rankings list markets that pass every test: '+[...ACT].map(k=>PASSL[k].replace(/^./,c=>c.toLowerCase())).join('; ')+'.';}},
+ dp:{t:'1% deal odds',g:'Cash flow',k:'dp',b:down([1,.8,.65,.5]),labels:['1.00% and up','0.80–0.99%','0.65–0.79%','0.50–0.64%','Under 0.50%'],f:v=>v.toFixed(2)+'%',asc:-1,thin:()=>false,
+   note:'Typical monthly rent ÷ the value of a bottom-quarter home. The higher it is, the easier a 1% deal is to find.'},
+ r:{g:'Affordability',t:'Price to income',k:'r',b:up([3,4,5,8]),labels:['Under 3.0','3.0–3.9','4.0–4.9','5.0–7.9','8.0 and up'],f:v=>v.toFixed(1),asc:1,thin:d=>thin(d.s),
+   note:'Home price ÷ household income. Steward well: aim for 3–4x or less.'},
+ rp:{g:'Cash flow',t:'Rent to price',k:'rp',b:down([1,.7,.5,.35]),labels:['1.00% and up','0.70–0.99%','0.50–0.69%','0.35–0.49%','Under 0.35%'],f:v=>v.toFixed(2)+'%',asc:-1,thin:d=>thin(d.s),
+   note:'Monthly rent ÷ price. The 1% rule is for single deals; use this to compare markets.'},
+ inv5:{g:'Market health',t:'Supply vs 5 years ago',k:'inv5',b:up([-10,10,40,100]),labels:['Down 10% or more','−10% to +9%','+10% to +39%','+40% to +99%','+100% and up'],f:v=>pct(v,0),asc:1,thin:invThin,
+   note:'Homes for sale vs five years ago. Shrinking supply is the sign to look for.'},
+ t:{g:'Costs',t:'Property tax rate',k:'t',b:up([.6,.9,1.2,1.6]),labels:['Under 0.60%','0.60–0.89%','0.90–1.19%','1.20–1.59%','1.60% and up'],f:v=>v.toFixed(2)+'%',asc:1,thin:()=>false,
+   note:'Property taxes ÷ home value. Lower taxes leave more for the mission.'},
+ s8:{g:'Cash flow',t:'Section 8 rent odds',k:'s8',b:down([1.5,1.2,1,.8]),labels:['1.50% and up','1.20–1.49%','1.00–1.19%','0.80–0.99%','Under 0.80%'],f:v=>v.toFixed(2)+'%',asc:-1,thin:()=>false,
+   note:'HUD 3-bedroom fair market rent ÷ a bottom-quarter home value. What a voucher tenant\'s rent could cover on a cheap house.'},
+ ins:{g:'Costs',t:'Home insurance, 2022',k:'ins',b:up([1200,1600,2000,2600]),labels:['Under $1,200','$1,200–1,599','$1,600–1,999','$2,000–2,599','$2,600 and up'],f:v=>money(v)+'/yr',asc:1,thin:()=>false,
+   note:'Typical yearly homeowners premium in 2022, the latest Treasury data. Premiums have risen since; compare places, not exact costs.'},
+ el:{g:'Risk',t:'Disaster damage per $100K',k:'el',b:up([25,50,100,200]),labels:['Under $25','$25–49','$50–99','$100–199','$200 and up'],f:v=>money(v)+'/yr',asc:1,thin:()=>false,
+   note:'FEMA\'s expected yearly damage to buildings from natural hazards, per $100,000 of building value. Tornado, hurricane, flood, hail, wildfire and more.'},
+ j:{g:'Market health',t:'Job growth',k:'j',b:down([2,1,0,-1]),labels:['+2.0% and up','+1.0% to +1.9%','0.0% to +0.9%','−1.0% to −0.1%','Under −1.0%'],f:v=>pct(v),asc:-1,thin:()=>false,
+   note:'Jobs vs a year ago. Where work grows, families and tenants follow.'}
+};
+let geo='m',CDATA,CSHAPES,STATES=null,lay='ms',ly=L.ms,MAP,DATA,ZDATA,ZSHAPES,on=new Set([0,1,2,3,4]),cur=null,zipMode=false,sortK='ms',sortD=1,limit=50;
+const D=()=>geo==='c'?CDATA.counties:DATA.metros;
+const nm=id=>D()[id]?.n||(geo==='m'?MAP.units[id]?.n:'')||id;
+const svg=$('#map'),tip=$('#tip'),fig=$('#fig');
+const val=d=>d?d[ly.k]:null;
+const rated=d=>d&&val(d)!=null&&!ly.thin(d);
+const est=d=>lay==='r'&&d&&d.re!=null&&!rated(d);
+const fill=d=>rated(d)?`var(--c${ly.b(val(d))})`:est(d)?`url(#h${L.r.b(d.re)})`:'var(--nd)';
+const hatch=k=>`background:repeating-linear-gradient(45deg,var(--c${k}) 0 3px,var(--nd) 3px 6px)`;
+
+const PRE={};
+function warm(u){if(!PRE[u]){PRE[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json();});PRE[u].catch(()=>{delete PRE[u];});}}
+async function getJSON(url,showProg){
+  if(PRE[url]){try{return await PRE[url];}catch(e){delete PRE[url];}}
+  const res=await fetch(url);if(!res.ok)throw new Error(url+' '+res.status);
+  if(!showProg||!res.body)return res.json();
+  const total=+res.headers.get('Content-Length')||0,rd=res.body.getReader(),parts=[];let got=0;
+  $('#prog').hidden=false;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    $('#prog i').style.width=total?Math.min(100,got/total*100)+'%':Math.min(95,got/5e4)+'%';}
+  $('#prog').hidden=true;
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+function drawBase(){
+  let h=`<defs>${[0,1,2,3,4].map(k=>`<pattern id="h${k}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" style="fill:var(--nd)"/><rect width="1.6" height="3" style="fill:var(--c${k})"/></pattern>`).join('')}</defs><g id="g"><path class="nat" d="${MAP.nation}" fill="var(--land)"/>`;
+  if(geo==='c')for(const id in CSHAPES)h+=`<path class="u" data-id="${esc(id)}" d="${CSHAPES[id]}"/>`;
+  else for(const id in MAP.units)h+=`<path class="u" data-id="${esc(id)}" d="${MAP.units[id].d}"/>`;
+  h+=`<path class="sb" d="${MAP.borders}"/><path class="nat" d="${MAP.nation}"/><g id="zl"></g><g id="lbl"></g></g>`;
+  svg.innerHTML=h;recolor();labels();
+}
+function recolor(){if(zipMode&&!ZDATA)return;
+  for(const p of svg.querySelectorAll('.u')){const d=D()[p.dataset.id];
+    p.setAttribute('fill',zipMode&&p.dataset.id===cur?'var(--nd)':fill(d));
+    p.style.opacity=!rated(d)||on.has(ly.b(val(d)))?'':'.15';}
+  if(zipMode)for(const p of svg.querySelectorAll('.z'))p.setAttribute('fill',fill(ZDATA?.[cur]?.[p.dataset.z]));
+}
+const GROUPS=['Master','Affordability','Cash flow','Market health','Costs','Risk'];
+function seg(){
+  $('#lsel').innerHTML=GROUPS.map(g=>`<optgroup label="${g}">`+Object.entries(L).filter(([,v])=>v.g===g).map(([k,v])=>`<option value="${k}"${k===lay?' selected':''}${zipMode&&k==='j'?' disabled':''}>${k==='ms'?'All criteria (master map)':v.t}</option>`).join('')+'</optgroup>').join('');
+  $('#lnote').textContent=lay==='ms'?(ly.one?`One test checked, so the map shows ${ly.one.t.toLowerCase()} on its own scale. Pass line: ${PASSL[[...ACT][0]].replace(/^./,c=>c.toLowerCase())}.`:L.ms.note):ly.note;testsUI();
+}
+function legend(){
+  const src=zipMode?Object.values(ZDATA?.[cur]||{}):Object.values(D());
+  const c=[0,0,0,0,0];for(const d of src)if(rated(d))c[ly.b(val(d))]++;
+  $('#legend').innerHTML=ly.labels.map((l,k)=>l==null?'':`<button aria-pressed="${on.has(k)}" data-k="${k}"${l==null?' hidden':''}><i class="sw" style="background:var(--c${k})"></i>${l} <span class="mute">${c[k]}</span></button>`).join('')+
+   (lay==='r'&&src.some(est)?`<span class="pill mute" title="Counties with too few sales, colored from the Census owner-estimated home value. Not ranked."><i class="sw" style="${hatch(2)}"></i>Striped: Census estimate <span class="mute">${src.filter(est).length}</span></span>`:'')+`<span class="pill mute"><i class="sw" style="background:var(--nd)"></i>Not enough data</span>`;
+}
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const r=fig.getBoundingClientRect();
+  let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+240>r.width)x=e.clientX-r.left-250;if(y+110>r.height)y=e.clientY-r.top-110;
+  tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px';}
+const tipHTML=(name,d)=>d?`<b>${esc(name)}</b><br>${ly.t}: <b>${val(d)==null?'n/a':ly.f(val(d))}</b>${val(d)!=null&&ly.thin(d)?' (not enough data)':''}${d.r!=null?`<br>Price to income ${L.r.f(d.r)} · ${money(d.p)}${d.pf?` (${esc(monthName(d.pm))})`:''}`:'<br>No home sales data'}${d.re!=null&&(d.np||thin(d.s))?`<br>Census estimate: ${d.re.toFixed(1)}x income (not ranked)`:''}`:`<b>${esc(name)}</b><br>No matched data`;
+const sw=(key,d)=>{const x=L[key];return d[x.k]!=null&&!x.thin(d)?`<i class="sw" style="background:var(--c${x.b(d[x.k])})"></i>`:''};
+function checks(d){if(!d.mt)return '';const ks=Object.keys(PASSL);
+  return `<h3>WealthBuilders tests</h3><ul class="chk">${ks.map(k=>`<li class="${k in d.mt?(d.mt[k]?'ok':'no'):'na'}${ACT.has(k)?'':' off'}">${k in d.mt?(d.mt[k]?'✓':'✗'):'–'} ${PASSL[k]}</li>`).join('')}</ul>`;}
+const GRADEC={'Landlord-friendly':0,'Leans landlord':1,'Mixed':3,'Tenant-leaning':4};
+function stateNote(name){const st=(name.match(/, ([A-Z]{2})/)||[])[1];const x=STATES&&st&&STATES[st];if(!x)return '';
+  const w=x.watch||[];
+  return `<h3>${esc(x.name||st)} landlord laws</h3><p style="margin:4px 0"><span class="pill"><i class="sw" style="background:var(--c${GRADEC[x.grade]??2})"></i><b>${esc(x.grade||'')}</b></span>${x.score!=null?` <span class="mute">· ${x.score}/12</span>`:''}${x.trend?` <span class="mute">· ${esc(x.trend)}</span>`:''}</p><p style="margin:4px 0">${esc(x.blurb||'')}</p>`+
+   (w.length?`<details class="watch"><summary>Laws to watch (${w.length})</summary><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'')+
+   `<p class="mute" style="font-size:12px;margin:6px 0 0">General info on state statutes, not legal advice. City rules not scored. Updated Dec 2026.</p>`;}
+const fv=(k,d)=>d[k]==null?'n/a':L[k].f(d[k])+(L[k].thin(d)?' <span class="mute">(not enough data)</span>':'');
+const row=(k,d)=>`<dt>${esc(L[k].t)}</dt><dd><b>${sw(k,d)}${fv(k,d)}</b></dd>`;
+const kv=(t,v)=>`<dt>${t}</dt><dd>${v}</dd>`;
+// panel sections follow the layer menu's groups, in the same order, at every level
+function details(d,isZip){
+  let h=checks(d);
+  h+=`<h3>Affordability</h3>${d.np?'<p class="warn">Redfin doesn\'t report home sales here, so price-based measures are blank. Census, HUD, BLS and FEMA measures below still apply.</p>':''}${d.re!=null&&(d.np||thin(d.s))?`<p class="warn"><b>Census estimate: <i class="sw" style="${hatch(L.r.b(d.re))}"></i>${d.re.toFixed(1)}x income</b> (${esc(L.r.labels[L.r.b(d.re)])}). Owners' own estimate of home value (${money(d.hv)}, ${esc(d.ts||'ACS')}) ÷ median household income. Where both exist, owner estimates run about 20% below Redfin sale prices, so treat this as a floor. Shown striped, not ranked or scored.</p>`:''}${d.pf?`<p class="warn">Too few sales last month, so the price is from ${esc(monthName(d.pm))}, the latest month with 10 or more single-family sales.</p>`:''}<dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s==null?'n/a':d.s.toLocaleString('en-US'))}${kv('Price month',esc(monthName(d.pm)))}${kv('Median household income',money(d.i)+(d.e?` <span class="mute">± ${money(d.e).slice(1)}</span>`:''))}${kv('Income source',isZip?'ACS '+esc(DATA.meta.acs5)+' 5-year':esc(d.is||'n/a'))}</dl>`;
+  h+=`<h3>Cash flow</h3><dl>${row('dp',d)}${row('s8',d)}${row('rp',d)}${kv('Typical monthly rent',d.gt?'$3,500 or more':money(d.g))}${kv('Section 8 rent, 3 bedrooms',d.f3?money(d.f3)+'/mo':'n/a')}${kv('Bottom-quarter home value',money(d.lv))}${kv('Rent source',esc(d.gs||'n/a'))}</dl>`;
+  h+=`<h3>Market health</h3><dl>${row('inv5',d)}${kv('New listings vs 5 years ago',pct(d.nl5,0))}${kv('Homes for sale vs a year ago',pct(d.invy,0))}${kv('Months of supply',d.mos??'n/a')}${kv('Median days on market',d.dom??'n/a')}`+
+     (isZip?kv('Job growth','<span class="mute">metro and county only</span>'):row('j',d)+kv('Jobs',d.je==null?'n/a':d.je.toLocaleString('en-US'))+kv('Jobs period',esc(DATA.meta.jobs||'n/a')))+`</dl>`;
+  h+=`<h3>Costs</h3><dl>${row('t',d)}${kv('Median taxes paid',money(d.tx)+(d.tx?'/yr':''))}${kv('Median home value',money(d.hv))}${row('ins',d)}${d.insn?kv('Zip codes behind it',d.insn):''}</dl>`;
+  h+=`<h3>Risk</h3><dl>${row('el',d)}${d.rk!=null?kv('FEMA risk score',`${d.rk.toFixed(0)} of 100`):''}${d.hz?.length?`<dt>Top hazards</dt><dd style="white-space:normal;text-align:right">${d.hz.map(h=>HZN[h]||h).join(', ')}</dd>`:''}</dl>`;
+  return h+stateNote(isZip?(DATA.metros[cur]?.n||MAP.units[cur]?.n||''):d.n);
+}
+function head(d,title){
+  const v=val(d);
+  return `<h2>${esc(title)}</h2><div class="big">${est(d)?'~'+d.re.toFixed(1):v==null?(lay==='ms'&&d.mk?d.mp+' of '+d.mk:'n/a'):ly.f(v)}</div><div class="mute">${ly.t.toLowerCase()}${rated(d)?' · '+esc(ly.labels[ly.b(v)]):''}${est(d)?' · Census estimate, not ranked':''}${lay==='ms'&&!ly.one&&v!=null?` · passes ${d.mp} of ${d.mk} tests`:''}${lay==='ms'&&v==null&&d.mk?` · tests passed that have data. Not ranked until all ${ACT.size} have data.`:''}${lay==='r'&&rated(d)?(v<4?' · fits the 3–4x&nbsp;rule':' · above the 3–4x&nbsp;rule'):''}</div>
+  ${thin(d.s)?`<div class="warn">Only ${d.s} single-family sales that month. One odd sale can swing the median, so price-based measures are left uncolored and out of the rankings.</div>`:''}
+  ${d.w?`<div class="warn">${esc(d.w)}.</div>`:''}`;
+}
+function panelMetro(id){
+  if(geo==='m'&&!ZSHAPES){warm('data/zips_by_cbsa.json');warm('data/zipshapes.json');}
+  const d=D()[id],name=nm(id);
+  if(!d){$('#panel').innerHTML=`<h2>${esc(name)}</h2><p class="mute">Redfin and Census data could not be matched for this area, so it is not rated.</p>`;return;}
+  const isC=geo==='c';
+  const nav=isC?pnav({zips:'zipsc:'+id,hash:'county-'+id}):pnav({zips:zipMode?null:'zips:'+id,zipsNote:'Showing zip codes',cities:'cities',citiesLabel:'Cities',hash:'metro-'+id});
+  $('#panel').innerHTML=crumbs([[d.n,null]])+head(d,d.n).replace('<h2>','<h2 class="t">')+nav+details(d,false)+
+   (geo==='m'?'<div id="trend"></div><div id="cities"></div>':'');
+  if(geo==='m'){loadCities().then(()=>cityList(id));loadTrend().then(()=>trendBox(id));}
+  if(isC)loadPL().then(()=>{if(!cMetro(id)){const b=$('#panel .pnav .act');if(b&&cur===id){b.disabled=true;b.textContent='No zip map (rural)';}}});
+}
+function zipPanel(z){const v=ZDATA[cur][z];if(!v)return;
+  const town=PLD?.zn?.[z],gid=town&&CBN?CBN[(town+', '+((DATA.metros[cur]?.n||'').match(/, ([A-Z]{2})/)||[])[1]).toLowerCase()]:null;
+  $('#panel').innerHTML=crumbs([[DATA.metros[cur]?.n||nm(cur),'metro:'+cur],['Zip '+z,null]])+head(v,'Zip '+zn(z))+pnav({zipsNote:'Showing zip codes',cities:gid?'city:'+gid:null,citiesLabel:gid?esc(town)+' city data':'Cities',hash:'zip-'+z})+details(v,true);
+  for(const p of svg.querySelectorAll('.z.sel'))p.classList.remove('sel');const p=svg.querySelector(`.z[data-z="${CSS.escape(z)}"]`);if(p){p.classList.add('sel');p.parentNode.appendChild(p);}
+}
+function select(id){
+  cur=id;for(const p of svg.querySelectorAll('.u.sel'))p.classList.remove('sel');
+  const p=svg.querySelector(`.u[data-id="${CSS.escape(id)}"]`);if(p){p.classList.add('sel');p.parentNode.insertBefore(p,svg.querySelector('.sb'));}
+  panelMetro(id);
+}
+let VB=[0,0,975,610],HOME=[0,0,975,610];
+function setVB(v,home){const w=Math.min(975*1.2,Math.max(12,v[2])),h=w*610/975;VB=[v[0]+(v[2]-w)/2,v[1]+(v[3]-h)/2,w,h];if(home)HOME=VB.slice();
+  svg.setAttribute('viewBox',VB.join(' '));svg.style.setProperty('--k',975/VB[2]);labels();}
+function setView(b,pad){const w=b[2]-b[0],h=b[3]-b[1],s=Math.max(w/975,h/610)*(1+pad),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+  setVB([cx-487.5*s,cy-305*s,975*s,610*s],true);}
+function zoomAt(f,px,py){const r=svg.getBoundingClientRect(),ux=VB[0]+(px-r.left)/r.width*VB[2],uy=VB[1]+(py-r.top)/r.height*VB[3],w=VB[2]/f;
+  if(w>975*1.2||w<12)return;setVB([ux-(ux-VB[0])/f,uy-(uy-VB[1])/f,w,w*610/975]);}
+let lblRaf=0;
+function labels(){if(lblRaf)return;lblRaf=requestAnimationFrame(()=>{lblRaf=0;const g=svg.querySelector('#lbl');if(!g||!LB)return;
+  const k=975/VB[2],r=svg.getBoundingClientRect(),px=VB[2]/(r.width||975),fs=12*px,show=zipMode||geo==='c'||k>=1.8;
+  if(!show){g.innerHTML='';return;}
+  const max=zipMode?28:Math.round(18+10*k),boxes=[],out=[];
+  for(const p of LB){if(out.length>=max)break;if(zipMode&&p[4]!==cur)continue;if(!zipMode&&!p[7])break;
+    const x=p[5],y=p[6];if(x<VB[0]||x>VB[0]+VB[2]||y<VB[1]||y>VB[1]+VB[3])continue;
+    const w=(p[0].length*0.58+1)*fs,b=[x-2*px,y-fs*0.7,x+w,y+fs*0.5];
+    if(boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;boxes.push(b);out.push(p);}
+  g.innerHTML=out.map(p=>`<circle cx="${p[5]}" cy="${p[6]}" r="${2.2*px}"/><text x="${p[5]+4*px}" y="${p[6]+fs*0.35}" font-size="${fs}" stroke-width="${3*px}">${esc(p[0])}</text>`).join('');});}
+async function openZips(id){
+  if(!MAP.units[id])return;
+  if(lay==='j')setLayer('r');
+  zipMode=true;select(id);seg();loadPL();
+  $('#crumb').innerHTML=`<button id="back">← All metros</button><span class="mute">Zip codes in <b>${esc(MAP.units[id].n)}</b>. Loading shapes…</span>`;
+  $('#back').onclick=()=>{location.hash=''};
+  setView(MAP.units[id].b,.08);svg.classList.add('dim');
+  try{const [zd,zs]=await Promise.all([ZDATA||getJSON('data/zips_by_cbsa.json',true),ZSHAPES||getJSON('data/zipshapes.json')]);if(!ZDATA){ZDATA=zd;for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);}ZSHAPES=zs;}catch(e){$('#crumb span').textContent='Could not load zip shapes.';return;}
+  if(cur!==id||!zipMode)return;
+  const zs=ZSHAPES[id]||{};
+  $('#zl').innerHTML=Object.entries(zs).map(([z,d])=>`<path class="z" data-z="${esc(z)}" d="${d}"/>`).join('');
+  recolor();legend();crumbCount();limit=50;renderTable();
+  if(PENDC&&await pendCity()){PENDZ=null;return;}
+  if(PENDZ){const z=PENDZ;PENDZ=null;if(ZDATA[id]?.[z])zipPanel(z);else $('#panel').insertAdjacentHTML('afterbegin',`<p class="mute">Zip ${esc(z)} doesn't have enough data to rate. Here is its metro.</p>`);}
+}
+let TR=null,TP=null;
+function loadTrend(){if(!TP)TP=getJSON('data/trend.json').then(x=>{TR=x;}).catch(()=>{TP=null;});return TP;}
+function trendBox(id){const el=$('#trend'),a=TR?.m[id];if(!el||!a){if(el)el.innerHTML='';return;}
+  const W=300,H=120,pl=4,pr=4,pt=10,pb=18,v=a.filter(x=>x!=null),mx=Math.max(...v),mn=Math.min(...v),n=a.length,y0=2012;
+  const X=i=>pl+i/(n-1)*(W-pl-pr),Y=x=>pt+(1-(x-mn)/((mx-mn)||1))*(H-pt-pb);
+  let d='',pen=false;a.forEach((x,i)=>{if(x==null){pen=false;return;}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1);pen=true;});
+  const yr=y=>{const s=a.slice((y-y0)*12,(y-y0)*12+12).filter(x=>x!=null).sort((p,q)=>p-q);return s.length>=6?s[s.length>>1]*100:null;};
+  const inc=TR.inc[id]||{},rs=Object.keys(inc).sort().map(y=>[y,yr(+y)&&yr(+y)/inc[y]]).filter(r=>r[1]);
+  const ticks=[2012,2016,2020,2024].map(y=>`<text x="${X((y-y0)*12).toFixed(0)}" y="${H-4}" font-size="10" fill="currentColor" opacity=".6">${y}</text>`).join('');
+  const k=v=>'$'+Math.round(v/10)+'K';
+  el.innerHTML=`<h3>Price since 2012</h3><svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Median single-family sale price by month since 2012"><path d="${d}" fill="none" stroke="var(--navy)" stroke-width="1.6"/>${ticks}<text x="${W-2}" y="${pt}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${k(mx)}</text><text x="${W-2}" y="${H-pb-2}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${k(mn)}</text></svg>`+
+   `<p class="mute" style="margin:2px 0 0;font-size:13px">Monthly median single-family sale price (Redfin). Gaps are months with under 10 sales.${rs.length?' Price to income: '+rs.map(r=>`${r[0]} <b>${r[1].toFixed(1)}</b>`).join(' → ')+'.':''}</p>`;}
+let CITIES=null,CP=null,CBN=null;
+function loadCities(){if(!CP)CP=getJSON('data/cities.json').then(x=>{CITIES=x;CBN={};for(const [k,d] of Object.entries(x.cities)){score(d,DATA.metros[d.u]);CBN[d.n.toLowerCase()]=k;}return x;}).catch(()=>{CP=null;});return CP;}
+function cityList(uid){const el=$('#cities');if(!el||!CITIES)return;
+  const l=Object.entries(CITIES.cities).filter(([,d])=>d.u===uid).sort((a,b)=>b[1].s-a[1].s).slice(0,10);if(l.length<2){el.innerHTML='';return;}
+  const c=(k,d)=>d[k]!=null?`<i class="sw" style="background:var(--c${L[k].b(d[k])})"></i>`:'';
+  el.innerHTML=`<h3>Cities in this metro</h3><p class="mute" style="margin:0 0 4px;font-size:13px">Each city's own median price and income. Tap one to compare.</p><table class="ct"><thead><tr><th>City</th><th class="n">Price to income</th><th class="n">1% deal odds</th></tr></thead><tbody>${l.map(([k,d])=>`<tr data-c="${esc(k)}"><td>${esc(d.n.replace(/, [A-Z]{2}$/,''))}</td><td class="n">${c('r',d)}${d.r.toFixed(1)}</td><td class="n">${c('dp',d)}${d.dp==null?'–':d.dp.toFixed(2)+'%'}</td></tr>`).join('')}</tbody></table>`;
+  el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)cityPanel(tr.dataset.c);};}
+function cityPanel(k){const d=CITIES?.cities[k];if(!d)return;const mu=d.u&&MAP.units[d.u]?d.u:null,cz=PLD?.p.find(p=>(p[0]+', '+p[1]).toLowerCase()===d.n.toLowerCase())?.[2];
+  $('#panel').innerHTML=crumbs([...(mu?[[MAP.units[mu].n,'metro:'+mu]]:[]),[d.n,null]])+(val(d)==null?`<h2>${esc(d.n)}</h2><div class="big">${L.r.f(d.r)}</div><div class="mute">price to income · ${esc(L.r.labels[L.r.b(d.r)])}${lay!=='r'?` · ${esc(ly.t.toLowerCase())} isn't available for cities`:''}</div>`:head(d,d.n))+'<!--NAV-->'+checks(d)+
+  `<h3>Affordability</h3><dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s.toLocaleString('en-US'))}${kv('Price month',esc(monthName(d.pm)))}${kv('Median household income',money(d.i))}${kv('Income source',esc(d.is))}</dl>`+
+  `<h3>Cash flow</h3><dl>${row('dp',d)}${kv('Typical monthly rent',money(d.g))}</dl><h3>Costs</h3><dl>${row('t',d)}</dl>`+
+  `<p class="mute" style="font-size:12px">City figures use Redfin's city median and Census numbers for the city limits. Supply, jobs, insurance and disaster data aren't published for cities; see the metro or county for those.</p>`+stateNote(d.n);
+  $('#panel').innerHTML=$('#panel').innerHTML.replace('<!--NAV-->',pnav({zips:mu?('zips:'+mu+(cz&&ZDATA?.[mu]?.[cz]?':'+cz:(cz?':'+cz:''))):null,zipsNote:'No zip map (rural)',cities:mu?'metro:'+mu:null,citiesLabel:'Back to metro',hash:'city-'+k}));}
+let PENDC=null,PENDZ=null,PL=null,PLD=null,LB=null;
+const zn=z=>PLD?.zn?.[z]?`${z} · ${PLD.zn[z]}`:z;
+function loadPL(){if(!PL)PL=getJSON('data/places.json',true).then(x=>{x.k=x.p.map(p=>p[0].toLowerCase());PLD=x;
+  LB=x.p.filter(p=>p[5]!=null).sort((a,b)=>b[7]-a[7]);labels();if(zipMode)crumbCount();return x;}).catch(()=>{PL=null;return null;});return PL;}
+async function pendCity(){const n=PENDC;PENDC=null;if(!n)return false;await loadCities();if(CBN?.[n]){cityPanel(CBN[n]);return true;}return false;}
+function goZip(uid,z){if(zipMode&&cur===uid){pendCity().then(ok=>{if(!ok&&ZDATA?.[uid]?.[z])zipPanel(z);});return;}PENDZ=z;location.hash='m'+uid;}
+async function goPlace(c,uid,z){
+  if(geo==='c'&&CDATA?.counties[c]){select(c);pendCity();return;}
+  if(uid&&MAP.units[uid]){if(geo==='c')await setGeo('m');if(z)goZip(uid,z);else if(zipMode)location.hash='m'+uid;else{select(uid);pendCity();}return;}
+  PENDC=null;if(c){if(zipMode)location.hash='';await setGeo('c');if(CDATA.counties[c])select(c);}
+}
+function crumbCount(){if(!zipMode||!$('#crumb span'))return;const zd=Object.values(ZDATA?.[cur]||{}),ok=zd.filter(rated).length;
+  $('#crumb span').innerHTML=`Zip codes in <b>${esc(MAP.units[cur].n)}</b>: ${ok} colored by ${esc(ly.t.toLowerCase())}, ${zd.length-ok} without enough data.${lay==='ms'&&(ACT.has('j')||ACT.has('inv5'))?' Job growth, and supply where a zip has too few listings, use the metro\'s numbers.':''}${lay==='ms'&&zd.length&&!ok?(()=>{const miss=[...ACT].filter(k=>zd.every(d=>!(k in (d.mt||{}))));return miss.length?` <b>No ${esc(miss.map(k=>TSHORT[k].toLowerCase()).join(' or '))} data here</b>, so uncheck ${miss.length>1?'those tests':'that test'} or pick one measure in “Color the map by”.`:'';})():''}`;}
+function closeZips(){zipMode=false;$('#zl')&&($('#zl').innerHTML='');svg.classList.remove('dim');setVB([0,0,975,610],true);$('#crumb').innerHTML='';limit=50;recolor();legend();seg();if(cur)panelMetro(cur);renderTable();}
+const HZN={TRND:'Tornado',HRCN:'Hurricane',RFLD:'River flooding',CFLD:'Coastal flooding',HAIL:'Hail',WFIR:'Wildfire',ERQK:'Earthquake',SWND:'Strong wind',WNTW:'Winter weather',ISTM:'Ice storm',LNDS:'Landslide',HWAV:'Heat wave',DRGT:'Drought'};
+const PUB='/housing-market-map/';
+async function deep(h){let m;
+  if(m=h.match(/^metro-(\w+)$/)){if(geo==='c')await setGeo('m');if(MAP.units[m[1]])select(m[1]);return true;}
+  if(m=h.match(/^county-(\d{5})$/)){await setGeo('c');if(CDATA.counties[m[1]])select(m[1]);return true;}
+  if(m=h.match(/^city-(\d{7})$/)){await loadCities();const d=CITIES.cities[m[1]];if(!d)return true;if(geo==='c')await setGeo('m');if(d.u&&MAP.units[d.u])select(d.u);cityPanel(m[1]);return true;}
+  if(m=h.match(/^zip-(\d{5})$/)){const P=await loadPL();const u=P?.z[m[1]];if(u){if(geo==='c')await setGeo('m');goZip(u,m[1]);}return true;}
+  return false;}
+const CALC='/toolkit/';
+function crumbs(parts){return `<div class="bc"><button class="lk" data-act="us">United States</button>${parts.map(([l,a])=>` › ${a?`<button class="lk" data-act="${esc(a)}">${esc(l)}</button>`:`<span>${esc(l)}</span>`}`).join('')}</div>`;}
+function pnav(o){const b=[];
+  b.push(o.zips?`<button class="act" data-act="${esc(o.zips)}">View by zip code</button>`:`<button class="act" disabled>${o.zipsNote||'View by zip code'}</button>`);
+  b.push(o.cities?`<button class="act" data-act="${esc(o.cities)}">${o.citiesLabel||'Cities'}</button>`:`<button class="act" disabled>Cities</button>`);
+  b.push(`<a class="act calc" href="${CALC}#${esc(o.hash)}" target="_blank" rel="noopener">Analyze a rental deal</a>`);
+  b.push(`<button class="act share" data-h="${esc(o.hash)}">Copy link</button>`);
+  return `<nav class="pnav" aria-label="Market actions">${b.join('')}</nav>`;}
+function cMetro(f){const p=PLD?.p.find(x=>x[3]===f&&x[4]&&MAP.units[x[4]]);return p?p[4]:null;}
+async function act(a){const [k,x,y]=a.split(':');
+  if(k==='us'){if(zipMode)location.hash='';cur=null;for(const p of svg.querySelectorAll('.u.sel'))p.classList.remove('sel');setVB(HOME=[0,0,975,610],true);intro();return;}
+  if(k==='metro'){if(geo==='c')await setGeo('m');if(zipMode&&cur!==x)location.hash='m'+x;else{if(!zipMode)select(x);else panelMetro(x);}return;}
+  if(k==='county'){await setGeo('c');select(x);return;}
+  if(k==='zips'){if(geo==='c')await setGeo('m');if(y)goZip(x,y);else location.hash='m'+x;return;}
+  if(k==='zipsc'){await loadPL();const u=cMetro(x);if(u){if(geo==='c')await setGeo('m');location.hash='m'+u;}return;}
+  if(k==='cities'){$('#cities')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(k==='city'){await loadCities();cityPanel(x);return;}
+  if(k==='zip'){zipPanel(x);return;}}
+function route(){const h=location.hash.slice(1);if(/^(metro|county|city|zip)-/.test(h)&&DATA){deep(h);return;}if(/^m\w+$/.test(h)&&DATA){if(geo==='c'){geo='c';setGeo('m').then(()=>openZips(h.slice(1)));return;}openZips(h.slice(1));}else if(zipMode)closeZips();}
+function setLayer(k){lay=k;ly=L[k];on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.asc;seg();legend();recolor();crumbCount();
+  if(cur){if(zipMode&&svg.querySelector('.z.sel'))zipPanel(svg.querySelector('.z.sel').dataset.z);else panelMetro(cur);}limit=50;renderTable();}
+
+async function setGeo(g){
+  if(g===geo)return;
+  if(g==='c'&&!CDATA){$('#lnote').textContent='Loading counties…';try{[CDATA,CSHAPES]=await Promise.all([getJSON('data/counties.json',true),getJSON('data/countyshapes.json')]);for(const d of Object.values(CDATA.counties))score(d);}catch(e){$('#lnote').textContent='Could not load counties. Reload to try again.';return;}}
+  if(zipMode)location.hash='';
+  geo=g;cur=null;for(const b of document.querySelectorAll('#geo button'))b.setAttribute('aria-pressed',b.dataset.g===g);
+  intro();
+  window.dispatchEvent(new Event('geochange'));kpis();drawBase();seg();legend();limit=50;renderTable();
+}
+function rows(){
+  if(zipMode)return Object.entries(ZDATA?.[cur]||{}).map(([z,v])=>({id:z,n:zn(z),...v})).filter(v=>rated(v)&&on.has(ly.b(val(v))));
+  const ms=+$('#minS').value,st=$('#st').value;
+  return Object.entries(D()).map(([id,v])=>({id,...v})).filter(v=>!thin(v.s)&&rated(v)&&(v.s==null||v.s>=ms)&&on.has(ly.b(val(v)))&&(!st||(v.n.split(', ')[1]||'').split('-').includes(st)));
+}
+function renderTable(){
+  const all=[['ms','Tests missed',v=>v.ms==null?'':v.ms===0?'None':String(v.ms)],...['r','dp','s8','rp','inv5','j','t','ins','el'].map(k=>[k,L[k].t,v=>v[k]==null?'':L[k].f(v[k])])].filter(c=>!(zipMode&&c[0]==='j'));
+  const cols=[['n',zipMode?'Zip code':geo==='c'?'County':'Metro',null],...all.filter(c=>c[0]===lay),['p','Median price',v=>money(v.p)],['i','Median income',v=>money(v.i)],...all.filter(c=>c[0]!==lay).map(c=>[...c,'hide-s'])];
+  $('#tblTitle').textContent=(zipMode?'Zip codes':geo==='c'?'Counties':'Metros')+' ranked by '+ly.t.toLowerCase();
+  $('#tbl thead').innerHTML='<tr><th class="n">#</th>'+cols.map(([k,l,,c])=>`<th class="${k!=='n'?'n ':''}${c||''}"><button data-k="${k}">${l}${sortK===k?(sortD>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>';
+  const r=rows().sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return ((typeof x==='string'?x.localeCompare(y):x-y)*sortD)||(a.r-b.r);});
+  $('#tbl tbody').innerHTML=r.slice(0,limit).map((v,i)=>`<tr data-id="${esc(v.id)}"><td class="n">${i+1}</td>`+cols.map(([k,,f,c])=>k==='n'?`<td><span class="pill"><i class="sw" style="background:${fill(v)}"></i>${esc(v.n)}${v.pf?' <span class="mute" title="Price from an earlier month">†</span>':''}</span></td>`:`<td class="n ${c||''}">${k===lay?'<b>'+f(v)+'</b>':f(v)}</td>`).join('')+'</tr>').join('');
+  $('#count').textContent=`Showing ${Math.min(limit,r.length)} of ${r.length}`;$('#more').hidden=limit>=r.length;
+}
+function kpis(){
+  const v=Object.values(D()).filter(d=>d.ms!=null),all=v.filter(d=>d.ms===0),one=v.filter(d=>d.ms===1);
+  const best=[...all].sort((a,b)=>a.r-b.r)[0];
+  $('#kpis').innerHTML=`<div class="kpi"><b>${all.length}</b><span>${geo==='c'?'counties':'metros'} pass ${allTests()}</span></div><div class="kpi"><b>${one.length}</b><span>miss just one</span></div>`+
+   (best?`<div class="kpi"><b>${esc(best.n)}</b><span>best price to income among them (${best.r.toFixed(1)})</span></div>`:'');
+}
+function intro(){
+  const src=Object.entries(D()).filter(([,d])=>d.ms===0||(d.ms===1&&ACT.size>1)).sort((a,b)=>a[1].ms-b[1].ms||a[1].r-b[1].r).slice(0,6);
+  $('#panel').innerHTML=`<h2>${geo==='c'?'Top counties':'Top markets'}</h2><p class="mute" style="margin:0">Pass ${DEF()?'every test':'every checked test'}, or miss just one. Tap one to weigh it${geo==='m'?', then open its zip codes':''}.</p><ul class="top5">${src.map(([id,d])=>`<li data-id="${esc(id)}"><b>${esc(d.n)}</b><span class="mute">${d.ms===0?(DEF()?'All five':'Passes all'):'Misses 1'}${d.r!=null?' · '+L.r.f(d.r):''}</span></li>`).join('')}</ul>`;
+}
+function method(){const m=DATA.meta;
+  $('#asof').textContent=`Prices as of ${monthName(m.redfin_periods.at(-1))}`;
+  $('#method').innerHTML=`<p><b>Price:</b> Redfin Data Center, median sale price of single-family homes, not seasonally adjusted, latest month with a reported price (${esc(monthName(m.redfin_periods.at(-1)))}; Redfin updated ${esc(m.redfin_updated)}). Medians can't be averaged across months, so each price-based number uses one month.</p>
+  <p><b>Income, rent, taxes and home value:</b> U.S. Census Bureau American Community Survey tables B19013 (median household income), B25064 (median gross rent, which includes utilities and counts apartments as well as houses), B25103 (median real estate taxes paid) and B25077 (median home value). Metros use the ${esc(m.acs1)} 1-year estimate where Census publishes one (areas of 65,000+ people) and the ${esc(m.acs5)} 5-year estimate otherwise. Zip codes use the ${esc(m.acs5)} 5-year estimate. Census caps very high values (rent at $3,500, taxes at $10,000, home value at $2 million); where a cap applies, that measure is left blank.</p>
+  <p><b>1% deal odds:</b> median gross rent ÷ lower-quartile home value (ACS B25064 and B25076, same survey year). It asks how a typical rent compares to the price of the cheapest quarter of homes. Values are owners' estimates from the survey, not current sale prices, so use it to compare places.</p>
+  <p><b>Master map:</b> a market passes when price is under 4x income, 1% deal odds are 0.80% or higher, homes for sale are up less than 10% over 5 years, property tax is under 1%, and jobs grew. It needs a reliable price (10+ sales) and data for at least four tests to be scored. These pass lines are this tool's choices, apart from the 3–4x rule.</p>
+  <p><b>Supply:</b> Redfin single-family homes for sale (inventory) and new listings, ${esc(m.supply?m.supply.now[0]+' to '+m.supply.now[1]+' vs '+m.supply.old[0]+' to '+m.supply.old[1]:'n/a')}. Areas averaging under 25 homes for sale in either window are left uncolored, and so are increases over 300%: jumps that large more likely reflect Redfin's listing coverage growing in that area than a real change in supply.</p>
+  <p><b>Jobs:</b> BLS Quarterly Census of Employment and Wages, total jobs in the third month of the quarter, ${esc(m.jobs||'n/a')}, added up over each metro's counties as Census drew them in 2023.</p>
+  <p><b>Counties:</b> Redfin county prices and supply with the same Census tables (1-year where published, 5-year otherwise) and BLS county job counts. Connecticut counties are blank because Census now reports Connecticut by planning region, while Redfin still uses the old counties.</p>
+  <p><b>Older months:</b> when an area had fewer than 10 single-family sales in the latest month, it uses the most recent month in the past six that had 10 or more (marked † in the table and noted in the panel). That is still a true monthly median, just older. Counties that Redfin doesn't cover still show Census, HUD, BLS and FEMA measures; their price-based measures stay blank.</p>
+  <p><b>Thin data:</b> areas with fewer than ${THIN} single-family sales in the month are shown but not colored or ranked on price-based measures. Large metros that Redfin splits into divisions (Chicago, Dallas, New York, Los Angeles and others) are shown as those divisions.</p>
+  <p><b>State landlord laws:</b> this tool's own 0–12 score of state statutes (eviction timelines, rent control, deposit limits, cause-for-eviction and similar rules), researched December 2026. General information, not legal advice; city and county rules are not scored. A metro that crosses state lines shows its first-listed state.</p>
+  <p><b>Section 8 rents:</b> HUD Fiscal Year 2027 Fair Market Rents (effective October 1, 2026). Zip codes use HUD's Small Area FMR for that zip; counties use the county FMR (population-weighted for New England towns); metros use the middle value across their zips. "Section 8 rent odds" is the 3-bedroom FMR ÷ the Census lower-quartile home value. Housing authorities set their own payment standards, usually 90–110% of FMR.</p>
+  <p><b>Disaster risk:</b> FEMA National Risk Index (county data, ${esc(DATA.meta.nri||'')} release, from FEMA's ArcGIS hub). "Disaster damage risk" is FEMA's expected annual loss to buildings from 18 natural hazards ÷ the county's total building value, shown per $100,000. Metros add up their counties' losses and building values. Zip codes use their county. "Top hazards" lists hazards FEMA rates Relatively High or Very High (for metros, in counties holding at least a quarter of the population). FEMA's overall risk score ranks counties by total expected loss, so big counties score high partly because they are big; the per-$100K figure is the fairer comparison for one house. The master map's optional disaster test (off by default) passes under $100 per $100K, this tool's line, about the riskiest quarter of metros.</p>
+  <p><b>Crime:</b> not shown. FBI crime data comes from individual police agencies, and its newer system covered about 83% of the U.S. population in 2024, with gaps that fall unevenly by state and city (California, Florida and Pennsylvania lag), so county and metro comparisons would mislead.</p>
+  <p><b>Insurance:</b> U.S. Treasury Federal Insurance Office, Analyses of U.S. Homeowners Insurance Markets 2018–2022 (NAIC data call), premiums per policy for owner-occupied homes in 2022. Treasury only releases zips with at least 10 insurers and 50 policies. Counties and metros show the middle value across their zips, which is not a true median of all policies. Premiums have risen since 2022.</p>
+  <p><b>Cities:</b> Redfin's city median sale price for single-family homes (latest of June to August 2026, cities with 10+ sales that month) divided by Census median household income for the city limits (ACS place estimates: 2025 1-year for cities of 65,000+, 2020–2024 5-year otherwise). 1% odds and tax rate use the same Census place tables as metros. Cities are matched to Census places by name and state using the 2024 Census Gazetteer. Town labels on the map and zip town names use the same Gazetteer points plus a public list of postal town names by zip.</p>
+  <p><b>City search:</b> city and town names come from the open <a href="https://github.com/kelvins/US-Cities-Database">US Cities Database</a> list (about 29,600 places). Each town's map point is placed in its Census zip code area and county; a town that spans several zips opens the zip at its center point.</p>
+  <p><b>Coverage:</b> ${m.metros_rated} Redfin metros matched. ${m.metros_no_income} could not be matched to a current Census area, ${m.metros_no_price} had no recent price. Zip codes: ${m.zip.matched.toLocaleString('en-US')} matched. Puerto Rico is not shown.</p>
+  <p>Data: <a href="https://www.redfin.com/news/data-center/">Redfin</a>, a national real estate brokerage; the <a href="https://www.census.gov/programs-surveys/acs">U.S. Census Bureau ACS</a>; and the <a href="https://www.bls.gov/cew/">Bureau of Labor Statistics QCEW</a>. Map boundaries: Census cartographic boundary files (2024 metros, 2020 ZCTAs).</p>`;
+  $('#unm').innerHTML='<p>Most of these are small areas that Census retired or merged when it redrew metro boundaries in 2023. Washington, DC is here because Redfin and Census now split it into different pieces.</p><p>'+m.no_income_names.map(n=>esc(n.replace(/ metro area$/,''))).join('; ')+'</p>';
+}
+function bind(){
+  svg.addEventListener('mousemove',e=>{const t=e.target;
+    if(t.classList.contains('z')){const v=ZDATA?.[cur]?.[t.dataset.z];showTip(e,tipHTML('Zip '+zn(t.dataset.z),v));}
+    else if(t.classList.contains('u')){const id=t.dataset.id;showTip(e,tipHTML(nm(id),D()[id]));}
+    else tip.hidden=true;});
+  svg.addEventListener('mouseleave',()=>tip.hidden=true);
+  svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0018)),e.clientX,e.clientY);},{passive:false});
+  const pts=new Map();let drag=null,moved=false,pinch=0;
+  svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+    if(pts.size===1)drag={x:e.clientX,y:e.clientY,vb:VB.slice()};else{const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null;}});
+  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);moved=true;}pinch=d;return;}
+    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;
+    if(!moved){moved=true;svg.setPointerCapture(e.pointerId);svg.classList.add('grab');tip.hidden=true;}
+    const r=svg.getBoundingClientRect();setVB([drag.vb[0]-dx/r.width*drag.vb[2],drag.vb[1]-dy/r.height*drag.vb[3],drag.vb[2],drag.vb[3]]);});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;svg.classList.remove('grab');}};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false;}},true);
+  const fr=svg.getBoundingClientRect.bind(svg),mid=f=>{const r=fr();zoomAt(f,r.left+r.width/2,r.top+r.height/2);};
+  $('#zin').onclick=()=>mid(1.6);$('#zout').onclick=()=>mid(1/1.6);$('#zre').onclick=()=>setVB(HOME);
+  window.addEventListener('resize',labels);
+  const PORDER=['ms','r','dp','s8','rp','inv5','j','t','ins','el'];
+  const ptitle=()=>{$('#ptitle').innerHTML=`${esc(lay==='ms'?'Markets that pass the tests':ly.t)}<span>${esc(ly.note)} · ← → to switch · Esc to exit</span>`;};
+  const presOn=on=>{document.body.classList.toggle('present',on);if(on)ptitle();setTimeout(labels,50);};
+  $('#pres').onclick=async()=>{presOn(true);try{await document.documentElement.requestFullscreen?.();}catch(e){}};
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)presOn(false);});
+  document.addEventListener('keydown',e=>{if(!document.body.classList.contains('present')||e.target.closest('input,select'))return;
+    if(e.key==='Escape'){presOn(false);return;}
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ks=PORDER.filter(k=>L[k]&&!(zipMode&&k==='j'));let i=ks.indexOf(lay);
+    i=(i+(e.key==='ArrowRight'?1:-1)+ks.length)%ks.length;setLayer(ks[i]);ptitle();e.preventDefault();});
+  svg.addEventListener('click',e=>{const t=e.target;tip.hidden=true;
+    if(t.classList.contains('z'))zipPanel(t.dataset.z);
+    else if(t.classList.contains('u')){if(zipMode&&t.dataset.id!==cur)location.hash='m'+t.dataset.id;else select(t.dataset.id);}});
+  $('#panel').addEventListener('click',e=>{const ab=e.target.closest('[data-act]');if(ab){act(ab.dataset.act);return;}const sb=e.target.closest('.share');if(sb){const u=PUB+'#'+sb.dataset.h;
+      (navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>{sb.textContent='Link copied';},()=>{sb.outerHTML=`<input class="share-url" readonly value="${esc(u)}" onclick="this.select()">`;});return;}
+    const li=e.target.closest('.top5 li');if(li)select(li.dataset.id);});
+  $('#geo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGeo(b.dataset.g);});
+  $('#lsel').addEventListener('change',e=>setLayer(e.target.value));
+  $('#tests').addEventListener('change',e=>{const k=e.target.dataset.t;if(k)setTests(k,e.target.checked);});
+  $('#legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;
+    if(on.has(k)&&on.size>1)on.delete(k);else on.add(k);legend();recolor();renderTable();});
+  $('#tbl thead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='n'?1:(L[k]?L[k].asc:1);}renderTable();});
+  $('#tbl tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;
+    if(zipMode)zipPanel(tr.dataset.id);else{select(tr.dataset.id);fig.scrollIntoView({behavior:'smooth',block:'center'});}});
+  $('#more').onclick=()=>{limit+=100;renderTable();};
+  $('#minS').onchange=$('#st').onchange=()=>{limit=50;renderTable();};
+  const q=$('#q'),sug=$('#sug');let hits=[],ai=-1;
+  const mk=()=>{const l=Object.entries(D()).map(([id,d])=>({id,n:d.n,k:d.n.toLowerCase()}));if(geo==='m')for(const [id,u] of Object.entries(MAP.units))if(!DATA.metros[id])l.push({id,n:u.n,k:u.n.toLowerCase()});return l;};let list=mk();window.addEventListener('geochange',()=>{list=mk();});
+  const paint=()=>{sug.innerHTML=hits.map((h,i)=>{const d=D()[h.id];return `<li role="option" data-i="${i}" aria-selected="${i===ai}"><span>${esc(h.n)}${h.sub?` <span class="mute">· ${esc(h.sub)}</span>`:''}</span><b>${h.t==='a'&&d&&val(d)!=null?ly.f(val(d)):''}</b></li>`}).join('');sug.hidden=!hits.length;q.setAttribute('aria-expanded',!!hits.length);};
+  const pickA=id=>{if(zipMode)location.hash='m'+id;else select(id);};
+  const pick=i=>{const h=hits[i];q.value='';hits=[];paint();if(!h)return;
+    if(h.t==='z')goZip(h.u,h.z);else if(h.t==='p'){PENDC=h.n.toLowerCase();goPlace(h.c,h.u,h.z);}else if(h.t==='c')goPlace(h.c,'','');else pickA(h.id);};
+  q.onfocus=loadPL;
+  const find=async()=>{const raw=q.value.trim(),s=raw.toLowerCase();ai=-1;
+    if(s.length<2){hits=[];paint();return;}
+    const area=list.filter(x=>x.k.includes(s)).sort((a,b)=>a.k.indexOf(s)-b.k.indexOf(s)).slice(0,5).map(x=>({...x,t:'a'}));
+    hits=area;paint();const P=await loadPL();if(!P||q.value.trim().toLowerCase()!==s)return;
+    const un=u=>u&&MAP.units[u]?MAP.units[u].n:'';
+    if(/^\d{3,5}$/.test(s)){hits=Object.keys(P.z).filter(z=>z.startsWith(s)).sort().slice(0,8).map(z=>({t:'z',z,u:P.z[z],n:'Zip '+zn(z),sub:un(P.z[z])}));paint();return;}
+    const [cs,st]=s.split(',').map(x=>x.trim()),out=[];
+    for(let i=0;i<P.p.length&&out.length<40;i++)if(P.k[i].startsWith(cs)&&(!st||P.p[i][1].toLowerCase().startsWith(st)))out.push(i);
+    out.sort((a,b)=>(P.k[a]!==cs)-(P.k[b]!==cs)||(!P.p[a][4])-(!P.p[b][4]));
+    const pl=out.slice(0,6).map(i=>{const [n,stt,z,c,u]=P.p[i];return {t:'p',n:n+', '+stt,z,c,u,sub:un(u)||(P.c[c]||'')};});
+    const ct=geo==='m'?Object.entries(P.c).filter(([,n])=>n.toLowerCase().startsWith(cs)).slice(0,3).map(([c,n])=>({t:'c',c,n,sub:'County view'})):[];
+    hits=[...area.slice(0,3),...pl,...ct].slice(0,9);paint();};
+  q.oninput=find;
+  q.onkeydown=e=>{if(e.key==='ArrowDown'){ai=Math.min(hits.length-1,ai+1);paint();e.preventDefault();}else if(e.key==='ArrowUp'){ai=Math.max(0,ai-1);paint();e.preventDefault();}
+    else if(e.key==='Enter'&&hits.length){pick(Math.max(0,ai));}else if(e.key==='Escape'){hits=[];paint();}};
+  sug.onclick=e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i);};
+  document.addEventListener('click',e=>{if(!e.target.closest('.search')){hits=[];paint();}});
+  window.addEventListener('hashchange',route);
+}
+(async()=>{
+  if(!/^(metro-|city-|zip-|m\w)/.test(location.hash.slice(1))){warm('data/counties.json');warm('data/countyshapes.json');}
+  try{[MAP,DATA]=await Promise.all([getJSON('data/map.json'),getJSON('data/metros.json')]);}
+  catch(e){$('#asof').textContent='The data files did not load. Reload the page to try again.';return;}
+  for(const d of Object.values(DATA.metros))score(d);
+  getJSON('data/states.json').then(x=>{STATES=x;}).catch(()=>{});
+  const sts=[...new Set(Object.values(DATA.metros).flatMap(d=>(d.n.split(', ')[1]||'').split('-')))].filter(s=>/^[A-Z]{2}$/.test(s)).sort();
+  $('#st').innerHTML+=sts.map(s=>`<option>${s}</option>`).join('');
+  if(!/^(metro-|city-|zip-|m\w)/.test(location.hash.slice(1)))await setGeo('c');
+  if(geo!=='c'){seg();drawBase();legend();renderTable();}
+  kpis();intro();method();bind();route();hint();
+})();
+function hint(){
+  const KEY='cc-hint-seen',h=$('#hint');let seen=false;try{seen=!!localStorage.getItem(KEY);}catch(e){}
+  if(seen||location.hash.length>1)return;
+  if(matchMedia('(pointer:coarse)').matches)$('#hintx').textContent='Tap any area for its numbers. Pinch to zoom.';
+  h.hidden=false;
+  const done=()=>{h.hidden=true;try{localStorage.setItem(KEY,'1');}catch(e){}svg.removeEventListener('click',done);};
+  $('#hintok').onclick=done;svg.addEventListener('click',done);
+}
+}
+</script>
+</body>
+</html>
