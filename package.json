@@ -7,7 +7,9 @@
     "dev:home": "npx wrangler dev --config apps/home/wrangler.jsonc",
     "test": "node --test \"apps/*/test/*.test.js\"",
     "test:e2e": "node apps/inspect/test/e2e.mjs",
-    "dev:inspect": "npx wrangler dev --config apps/inspect/wrangler.jsonc"
+    "dev:inspect": "npx wrangler dev --config apps/inspect/wrangler.jsonc",
+    "test:realestate": "node apps/realestate/test/smoke.mjs",
+    "sync:realestate": "node scripts/sync-realestate.mjs ../wealthbuilders-tools"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

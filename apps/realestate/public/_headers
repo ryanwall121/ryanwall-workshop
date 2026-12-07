@@ -1,0 +1,19 @@
+# Cloudflare static asset headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+# Short cache on CSS/JS since file names are not hashed; bump if you add hashing later
+/*.css
+  Cache-Control: public, max-age=3600
+/*.js
+  Cache-Control: public, max-age=3600
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/og.png
+  Cache-Control: public, max-age=604800
+# Market data changes quarterly at most; a day of caching keeps the 20 MB map snappy on repeat visits
+/*/data/*
+  Cache-Control: public, max-age=86400

@@ -35,6 +35,7 @@ That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-sn
 
 | Site | What it is |
 |---|---|
+| [apps/realestate](apps/realestate/) | Real Estate Tools: market map, toolkit, Triple X planner, calculator. Copied from wealthbuilders-tools by `npm run sync:realestate`; edit them there. |
 | [apps/inspect](apps/inspect/) | Page Inspector. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
 
 ## Tests
