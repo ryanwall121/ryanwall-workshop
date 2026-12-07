@@ -2,6 +2,24 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-07: Explosion test never saw the explosion, then never saw it settle
+- **Symptom:** The e2e test clicked the hero and waited for the particles to be "unsettled". It timed out, but the screenshot taken 250 ms after the click clearly showed them flying.
+- **Cause 1:** The worker reported how settled the particles were once a second, alongside the fps. With stiff springs the whole explosion was over between two reports.
+- **Fix 1:** Softer springs (it also looks better: about two seconds of drift home instead of a snap) and a separate report every 200 ms.
+- **Cause 2:** The test clicked at the portrait and left the mouse there, so the pointer kept shoving particles and they could never settle. The code was right; the test was standing in the way.
+- **Fix 2:** The test moves the mouse out of the hero after the click, the way a person would.
+
+### 2026-12-07: The RW mark vanished into its own shading
+- **Symptom:** Screenshot of the settled portrait showed a speckled square with letters you had to squint to find.
+- **Cause:** The mark has a grey gradient behind the letters so the dithering has something to do. At 30% grey, Floyd–Steinberg turned it into enough dots to drown out the letters.
+- **Fix:** 14% grey. Still visibly dithered, letters readable at a glance.
+
+### 2026-12-07: Design review fixes
+- The search box had `outline: none`, so keyboard users couldn't see focus land in it. It now has an inset accent ring; the e2e test checks the outline isn't `none`.
+- Cards lifted on `:hover`, which sticks after a tap on phones. The rule is now inside `@media (hover: hover)` (in the shared `styles.css`, so Page Inspector gets the fix too). The phone e2e test hovers a card and checks it didn't move.
+- The "Poor" rating used a red close to the rust accent, so a bad score looked like a link. It's now a crimson (`--status-poor`).
+- The meter marker animated `left`, which re-runs layout every frame. It now slides with `transform`, as a full-width layer whose `::before` is the dot, so `translateX(%)` maps straight onto the track.
+
 ### 2026-12-07: Closing the search box sent focus to the wrong place
 - **Symptom:** Open the palette with Ctrl+K while on a link, press Esc, and focus jumped to the header's search button instead of back to the link. A keyboard user loses their place.
 - **Found by:** The e2e test asserted focus returned to the button. It passed when the palette was opened by clicking the button and failed when opened by shortcut, which is the case that mattered.

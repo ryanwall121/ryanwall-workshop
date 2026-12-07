@@ -111,14 +111,19 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
+      <!-- To use a photo for the particle portrait: put it at /img/portrait.jpg (head and shoulders,
+           plain background, about 600px tall) and add data-portrait="/img/portrait.jpg" here.
+           Without it, the particles form the RW mark. -->
       <canvas id="field" class="field" aria-hidden="true"></canvas>
       <div class="wrap hero-inner">
         <p class="eyebrow">Workshop</p>
         <h1 id="hero-title">Ryan Wall</h1>
         <!-- DRAFT intro: Ryan to confirm or replace -->
         <p class="lede">Marketer and technical SEO with eleven years in WordPress, site performance and local search. This is where I build JavaScript tools with an AI pair programmer, then publish the code, the tests and the list of everything that broke.</p>
-        <p class="hero-hint muted">Move your pointer over the dots. They have opinions about personal space.</p>
+        <p class="hero-hint muted">Move your pointer over the dots. They have opinions about personal space. Click empty space if you want to see them lose it.</p>
       </div>
+      <button type="button" class="ascii-toggle" id="ascii-toggle" aria-pressed="false" hidden
+              data-palette-action="Toggle ASCII mode" data-keywords="text characters retro terminal">ASCII</button>
     </section>
 
     <section id="tools" class="wrap section" aria-labelledby="tools-title" tabindex="-1">
@@ -221,7 +226,7 @@
           <h3>How the page does it</h3>
           <dl>
             <dt>The dots</dt>
-            <dd>An <code>OffscreenCanvas</code> handed to a Web Worker. The main thread only forwards pointer positions, so the animation can't make a click feel slow. It pauses when it's off screen or the tab is hidden, and holds still if your system asks for reduced motion. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/public/js/field-worker.js">field-worker.js</a></dd>
+            <dd>An <code>OffscreenCanvas</code> handed to a Web Worker. The mark on the right is a picture run through Floyd–Steinberg dithering, one particle per dot, each on a spring. Click the hero and they scatter, then find their way home. The ASCII button redraws the same scene as characters from a glyph atlas. The main thread only forwards pointer positions and clicks, so the animation can't make a click feel slow. It pauses when it's off screen or the tab is hidden, and holds still if your system asks for reduced motion. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/public/js/field-worker.js">field-worker.js</a></dd>
             <dt>The numbers</dt>
             <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same rules Chrome reports to Google. <a href="https://github.com/ryanwall121/ryanwall-workshop/blob/main/apps/home/public/js/vitals.js">vitals.js</a></dd>
             <dt>The search</dt>

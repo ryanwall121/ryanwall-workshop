@@ -19,6 +19,7 @@ const fps = document.querySelector('[data-fps]');
 const features = {
   field: () => startField(document.getElementById('field'), document.querySelector('.hero'), {
     onFps: (n) => { if (fps) fps.textContent = `${n} fps, drawn in a Web Worker`; },
+    asciiToggle: document.getElementById('ascii-toggle'),
   }),
   metrics: () => startMetrics(document.getElementById('metrics')),
   palette: () => startPalette(document.getElementById('palette'), document.getElementById('palette-open')),
