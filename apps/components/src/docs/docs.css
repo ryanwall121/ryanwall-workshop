@@ -1,0 +1,64 @@
+/* Docs pages only. The components' own styles are in src/components/components.css. */
+.docs-nav { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.docs-nav__list { display: flex; gap: .25rem; list-style: none; margin-block: 0; padding: .35rem 0; overflow-x: auto; scrollbar-width: thin; }
+.docs-nav__link { display: block; padding: .5rem .75rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 550; white-space: nowrap; }
+.docs-nav__link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.docs-nav__link[aria-current="page"] { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.docs { padding-block: 2.5rem 4rem; }
+.docs h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; }
+.docs h2 { font-size: 1.6rem; margin-top: 3rem; padding-top: .5rem; }
+.docs h3 { font-size: 1.15rem; margin-top: 1.75rem; }
+.docs .lede { margin-bottom: 1.5rem; }
+.docs :is(p, li) { max-width: 46rem; }
+.docs ul, .docs ol { padding-left: 1.25rem; }
+.docs li { margin-bottom: .35rem; }
+.docs code { font: .9em/1.5 var(--mono); }
+.docs :not(pre) > code { padding: .1em .35em; border-radius: 5px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+
+/* Live demo box */
+.demo-wrap { margin: 1.25rem 0 1.5rem; }
+.demo { padding: clamp(1rem, 4vw, 2rem); border: 1px dashed var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 50%, var(--bg)); }
+.docs .demo-label { margin: 0 0 .6rem; padding: 0; font: 600 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.event-log { list-style: none; margin: .6rem 0 0; padding: 0; min-height: 1.5rem; font: .82rem/1.5 var(--mono); color: var(--muted); }
+.event-log li { margin: 0; }
+.event-log:empty::before { content: "Events show up here."; }
+
+/* Code blocks */
+.code-wrap { position: relative; }
+pre.code { margin: 0 0 1.5rem; padding: 2.6rem 1.1rem 1rem; overflow-x: auto; border-radius: var(--radius); background: #1b1d22; color: #e6e1d9; font: .85rem/1.6 var(--mono); }
+pre.code code { font: inherit; }
+.t-tag { color: #f0a27f; }
+.t-attr { color: #9ccfd8; }
+.t-str { color: #c3d98e; }
+.copy { position: absolute; top: .5rem; right: .5rem; min-height: 2rem; padding: .25rem .7rem; border: 1px solid #3a3e47; border-radius: 6px; background: #262931; color: #e6e1d9; font: 600 .78rem/1 var(--font); cursor: pointer; }
+.copy:hover { background: #30343d; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+.docs table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.docs th, .docs td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+.docs th { font-weight: 650; white-space: nowrap; }
+.docs thead th { border-bottom-width: 2px; }
+kbd { display: inline-block; min-width: 1.6em; padding: .1em .4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 600 .8em/1.4 var(--mono); text-align: center; background: var(--surface); }
+.status { display: inline-block; padding: .15em .55em; border-radius: 999px; font: 600 .75rem/1.4 var(--mono); white-space: nowrap; }
+.status-pass { background: color-mix(in srgb, #3f8f55 20%, transparent); }
+.status-todo { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* Overview grid uses the library's own CTA card */
+.card-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); margin: 1.25rem 0 2rem; padding: 0; list-style: none; }
+.card-grid > li { display: flex; margin: 0; max-width: none; }
+.card-grid .rw-cta { flex: 1; }
+
+.callout { border-left: 4px solid var(--accent); padding: .75rem 1rem; margin: 1.25rem 0; background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 0 8px 8px 0; }
+.callout > :last-child { margin-bottom: 0; }
+.demo-form { display: grid; gap: .9rem; margin: 1rem 0 1.25rem; }
+.demo-form label { display: grid; gap: .3rem; font-weight: 600; }
+.demo-form input, .demo-form select { min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .55rem 1.1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 650 1rem/1 var(--font); cursor: pointer; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.btn-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+/* The docs' own heading and list spacing shouldn't reach into the component demos. */
+.docs .rw-cta > :not(.rw-cta__action) { margin: 0; }
+.docs .rw-cta > .rw-cta__text { margin-bottom: .4rem; }
+.docs .card-grid { padding: 0; }

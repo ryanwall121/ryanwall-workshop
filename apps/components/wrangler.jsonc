@@ -1,0 +1,11 @@
+// Component Library. "name" must match the Worker name in Cloudflare.
+// Unlike the other sites, public/ here is Vite build output (npm run build:components), so the
+// Cloudflare build has to run that first. Settings are in docs/cloudflare-setup.md.
+{
+  "name": "rww-components",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

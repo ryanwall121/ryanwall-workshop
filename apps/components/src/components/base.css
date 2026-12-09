@@ -1,0 +1,25 @@
+/* Tokens and focus ring shared by every component. Works on any site, including WordPress, and
+   picks up the workshop's colors when its tokens are present. Override the --rw-* tokens to theme it.
+
+   States are styled from ARIA attributes (aria-expanded, aria-selected), not extra classes,
+   so what a screen reader announces and what the page shows can't drift apart. */
+:where(rw-accordion, rw-tabs, rw-dialog, .rw-cta) {
+  --rw-text: var(--text, #1d1f24);
+  --rw-muted: var(--muted, #5b606b);
+  --rw-surface: var(--surface, #ffffff);
+  --rw-line: var(--line, #d6d0c6);
+  --rw-accent: var(--accent, #b4441f);
+  --rw-accent-ink: var(--accent-ink, #ffffff);
+  --rw-radius: var(--radius, 12px);
+  --rw-focus: 3px solid var(--rw-accent);
+  --rw-speed: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(rw-accordion, rw-tabs, rw-dialog, .rw-cta) { --rw-speed: 0ms; }
+}
+
+/* Shared focus ring: 3px, offset, and the accent color is at least 3:1 against the page (WCAG 1.4.11). */
+:where(rw-accordion, rw-tabs, rw-dialog, .rw-cta) :focus-visible {
+  outline: var(--rw-focus);
+  outline-offset: 2px;
+}

@@ -5,6 +5,8 @@ const pages = {
   home: ['/'],
   seotools: ['/', '/page-inspector/'],
   realestate: ['/', '/housing-market-map/', '/toolkit/', '/triple-x/'],
+  // Built by Vite: run npm run build:components first (CI does).
+  components: ['/', '/accordion/', '/tabs/', '/dialog/', '/cta-card/', '/testing/', '/wordpress/'],
 };
 
 // The bar every page has to clear. Scores run 0 to 1; the timing limits are Google's "good" Core Web Vitals lines.

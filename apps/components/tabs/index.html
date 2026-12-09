@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible Tabs | Ryan Wall Workshop</title>
+  <meta name="description" content="An accessible tabs web component with arrow key support, roving tabindex, right-to-left support and NVDA test notes.">
+  <link rel="canonical" href="https://components.ryanwallworkshop.com/tabs/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Tabs">
+  <meta property="og:description" content="An accessible tabs web component with arrow key support, roving tabindex, right-to-left support and NVDA test notes.">
+  <meta property="og:url" content="https://components.ryanwallworkshop.com/tabs/">
+  <meta property="og:image" content="https://components.ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Component Library on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Tabs",
+    "description": "An accessible tabs web component with arrow key support, roving tabindex, right-to-left support and NVDA test notes.",
+    "url": "https://components.ryanwallworkshop.com/tabs/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Component Library",
+      "url": "https://components.ryanwallworkshop.com/"
+    },
+    "author": {
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "@type": "Person",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    }
+  }
+  </script>
+  <script type="module" src="/src/docs/main.js"></script>
+</head>
+<body>
+  <!--#include header-->
+
+  <main id="main" class="wrap docs">
+    <p class="eyebrow">Component</p>
+    <h1>Tabs</h1>
+    <p class="lede">A row of tabs that shows one panel at a time. Good for content a visitor picks between, like service types or pricing plans.</p>
+
+    <div class="demo-wrap">
+      <h2 class="demo-label">Live demo</h2>
+      <div class="demo">
+<!--demo:tabs-->
+        <rw-tabs label="Services">
+          <div data-tabs-list>
+            <button type="button">Repair</button>
+            <button type="button">Replacement</button>
+            <button type="button">Inspection</button>
+          </div>
+          <div data-tabs-panel>
+            <p>Leaks, missing shingles and storm damage. Most repairs are done in a day.</p>
+          </div>
+          <div data-tabs-panel>
+            <p>Full tear-off and new roof, with a written warranty on materials and labor.</p>
+          </div>
+          <div data-tabs-panel>
+            <p>A one-hour visit with photos and a written report, free after a hail storm.</p>
+          </div>
+        </rw-tabs>
+<!--/demo:tabs-->
+      </div>
+      <ol class="event-log" data-event-log="rw-select" aria-label="Events fired by the demo"></ol>
+    </div>
+
+    <h2>Markup</h2>
+    <p>Buttons inside a <code>data-tabs-list</code> element, then one <code>data-tabs-panel</code> per button. Tabs and panels pair up by order. The component adds <code>role="tablist"</code>, <code>role="tab"</code>, <code>role="tabpanel"</code>, <code>aria-selected</code>, <code>aria-controls</code> and <code>aria-labelledby</code>.</p>
+<!--code:tabs-->
+
+    <h2>Options and events</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>label</code></td><td>Attribute</td><td>Name for the tab list, read out when a screen reader enters it. Required, unless the list has <code>aria-labelledby</code> pointing at a visible heading.</td></tr>
+          <tr><td><code>selected</code></td><td>Attribute</td><td>Which tab starts selected, counting from 0. Defaults to the first.</td></tr>
+          <tr><td><code>rw-select</code></td><td>Event</td><td>Fires when a tab is selected. <code>event.detail</code> has <code>index</code> and <code>tab</code>.</td></tr>
+          <tr><td><code>select(i)</code></td><td>Method</td><td>Selects a tab from your own code, for example from a link elsewhere on the page.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Keyboard</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Key</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd></td><td>Into the tab row, landing on the selected tab. <kbd>Tab</kbd> again goes to the panel, not the next tab.</td></tr>
+          <tr><td><kbd>&rarr;</kbd> / <kbd>&larr;</kbd></td><td>Next or previous tab, and its panel shows right away. Wraps at the ends. Swapped on right-to-left pages.</td></tr>
+          <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First or last tab.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Screen reader</h2>
+    <p>What NVDA should say. Results from real runs are on the <a href="/testing/">Testing</a> page.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Expected</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd> into the tabs</td><td>"Services, tab control", then "Repair, tab, selected, 1 of 3"</td></tr>
+          <tr><td>Press <kbd>&rarr;</kbd></td><td>"Replacement, tab, selected, 2 of 3"</td></tr>
+          <tr><td><kbd>Tab</kbd> again</td><td>"Replacement, property page", then the panel text</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Choices worth knowing</h2>
+    <ul>
+      <li><strong>One Tab stop for the whole row.</strong> Only the selected tab is in the Tab order (<code>tabindex="0"</code>, the rest <code>-1</code>). Keyboard users don't have to tab through every tab to reach the content. The arrow keys move between tabs instead.</li>
+      <li><strong>Selecting on arrow, not on Enter.</strong> The panel changes as soon as a tab gets focus. That's the right call when every panel is already in the page. If a panel had to load from a server, waiting for Enter would be better, so arrowing past it doesn't fire a request.</li>
+      <li><strong>The panel is focusable.</strong> A panel that's only text has nothing to Tab to, so the next Tab would skip it. <code>tabindex="0"</code> on the panel gives keyboard users a stop there.</li>
+      <li><strong>Many tabs scroll sideways on a phone</strong> instead of wrapping onto a second row, where it's unclear which row the panel belongs to.</li>
+    </ul>
+
+    <h2>WCAG 2.2 AA</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Criterion</th><th scope="col">How it's met</th></tr></thead>
+        <tbody>
+          <tr><td>1.4.1 Use of Color</td><td>The selected tab has a thick underline as well as a darker color.</td></tr>
+          <tr><td>2.1.1 Keyboard</td><td>Arrow keys, Home and End, with roving tabindex.</td></tr>
+          <tr><td>2.4.3 Focus Order</td><td>Tab goes from the selected tab to its panel.</td></tr>
+          <tr><td>2.4.11 Focus Not Obscured</td><td>A focused tab in a scrolled row scrolls into view.</td></tr>
+          <tr><td>4.1.2 Name, Role, Value</td><td>Tab roles, <code>aria-selected</code>, and panels labelled by their tab.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!--#include footer-->
+</body>
+</html>

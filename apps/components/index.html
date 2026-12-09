@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Component Library | Ryan Wall Workshop</title>
+  <meta name="description" content="Accessible accordion, tabs, dialog and CTA card components with keyboard and screen reader test notes. Plain HTML first, built with Vite.">
+  <link rel="canonical" href="https://components.ryanwallworkshop.com/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Component Library">
+  <meta property="og:description" content="Accessible accordion, tabs, dialog and CTA card components with keyboard and screen reader test notes. Plain HTML first, built with Vite.">
+  <meta property="og:url" content="https://components.ryanwallworkshop.com/">
+  <meta property="og:image" content="https://components.ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Component Library on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Component Library",
+    "description": "Accessible accordion, tabs, dialog and CTA card components with keyboard and screen reader test notes. Plain HTML first, built with Vite.",
+    "url": "https://components.ryanwallworkshop.com/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Component Library",
+      "url": "https://components.ryanwallworkshop.com/"
+    },
+    "author": {
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "@type": "Person",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    }
+  }
+  </script>
+  <script type="module" src="/src/docs/main.js"></script>
+</head>
+<body>
+  <!--#include header-->
+
+  <main id="main" class="wrap docs">
+    <p class="eyebrow">Component Library</p>
+    <h1>Accessible components for content sites</h1>
+    <p class="lede">An accordion, tabs, a modal dialog and a CTA card. Each one starts as plain HTML, adds JavaScript only where the HTML can't do the job, and is built to WCAG 2.2 AA, with keyboard tests in a real browser and a screen reader test script.</p>
+
+    <ul class="card-grid">
+      <li>
+        <article class="rw-cta">
+          <p class="rw-cta__kicker">Show and hide</p>
+          <h2 class="rw-cta__title">Accordion</h2>
+          <p class="rw-cta__text">FAQ sections and long service pages. Closed sections still turn up in Ctrl+F.</p>
+          <a class="rw-cta__action" href="/accordion/">Accordion docs</a>
+        </article>
+      </li>
+      <li>
+        <article class="rw-cta">
+          <p class="rw-cta__kicker">One at a time</p>
+          <h2 class="rw-cta__title">Tabs</h2>
+          <p class="rw-cta__text">Arrow keys between tabs, one Tab stop for the whole row, and right-to-left support.</p>
+          <a class="rw-cta__action" href="/tabs/">Tabs docs</a>
+        </article>
+      </li>
+      <li>
+        <article class="rw-cta">
+          <p class="rw-cta__kicker">Modal</p>
+          <h2 class="rw-cta__title">Dialog</h2>
+          <p class="rw-cta__text">Built on the native <code>&lt;dialog&gt;</code>, so the browser handles focus trapping and Escape.</p>
+          <a class="rw-cta__action" href="/dialog/">Dialog docs</a>
+        </article>
+      </li>
+      <li>
+        <article class="rw-cta">
+          <p class="rw-cta__kicker">No JavaScript</p>
+          <h2 class="rw-cta__title">CTA card</h2>
+          <p class="rw-cta__text">The whole card is clickable, and a screen reader still hears one short link. These cards are it.</p>
+          <a class="rw-cta__action" href="/cta-card/">CTA card docs</a>
+        </article>
+      </li>
+    </ul>
+
+    <h2>Use it on a page</h2>
+    <p>Add the stylesheet and the script, then write the HTML each component's page shows. The script finds the components and adds the ids, roles and keyboard handling.</p>
+    <template data-snippet>
+      <link rel="stylesheet" href="https://components.ryanwallworkshop.com/lib/rw-components.css">
+      <script type="module" src="https://components.ryanwallworkshop.com/lib/rw-components.js"></script>
+    </template>
+    <p>Only need one component? Each has its own file: <code>/lib/accordion.js</code>, <code>/lib/tabs.js</code> and <code>/lib/dialog.js</code>. The CTA card is CSS only.</p>
+    <p>To theme it, set the <code>--rw-*</code> custom properties on a parent element. By default they pick up a site's <code>--accent</code>, <code>--text</code>, <code>--surface</code> and <code>--line</code> if it has them.</p>
+    <template data-snippet>
+      <style>
+        .my-site { --rw-accent: #0b6e4f; --rw-radius: 4px; }
+      </style>
+    </template>
+
+    <h2>How it's built</h2>
+    <ul>
+      <li><strong>The browser does the hard parts.</strong> Real <code>&lt;button&gt;</code> elements and the native <code>&lt;dialog&gt;</code> come with keyboard support and screen reader roles already. Less code to write means less code to get wrong.</li>
+      <li><strong>Custom elements, no shadow DOM.</strong> Each component is a custom element that upgrades HTML already on the page. Skipping shadow DOM means theme CSS and WordPress block styles can reach inside, and search engines see the content.</li>
+      <li><strong>ARIA state drives the styles.</strong> The CSS reads <code>aria-expanded</code> and <code>aria-selected</code> instead of extra classes, so what the page shows and what a screen reader announces can't disagree.</li>
+      <li><strong>Vite for the build.</strong> A dev server with live reload, then two production builds: this docs site with hashed, minified files, and the library on its own for other sites to load. A small Vite plugin copies each live demo's markup into the code sample under it, so the docs can't drift from the demos.</li>
+      <li><strong>One source, two platforms.</strong> The accordion's <a href="/wordpress/">WordPress block</a> runs the same JavaScript and CSS file as this site.</li>
+      <li><strong>Tested by machine and by hand.</strong> Unit tests, browser tests that drive every component with the keyboard only, an axe scan in light and dark mode, Lighthouse, and a written NVDA test script. Details on the <a href="/testing/">Testing</a> page.</li>
+    </ul>
+
+    <h2>Size</h2>
+    <p>Minified and gzipped, measured on every build. A page with all four components needs only the first two files.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">File</th><th scope="col">Gzipped</th></tr></thead>
+        <tbody>
+          <!--#sizes-->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!--#include footer-->
+</body>
+</html>
