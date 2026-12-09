@@ -100,3 +100,12 @@ section[tabindex="-1"]:focus { outline: none; }
   .palette[open] { animation: pop .14s ease-out; }
   @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 }
+
+/* About: work history list and skills */
+#about h3 { margin-top: 2rem; }
+.before { max-width: 72ch; padding-left: 1.2rem; }
+.before li { margin: .55rem 0; }
+#about .tags { margin-top: 1.25rem; }
+
+/* The headline is a sentence, not a two-word name, so it runs a size smaller to keep the proof strip on the first screen. */
+.up-stage .hero h1#hero-title { font-size: clamp(2.75rem, 7.5vw, 6rem); }
