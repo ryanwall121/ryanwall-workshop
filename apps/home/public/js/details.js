@@ -23,7 +23,7 @@ export function startDetails(dialog) {
     kicker.textContent = card.querySelector('.card-kicker')?.textContent || '';
     title.textContent = card.querySelector('h3').textContent;
     const intro = document.createElement('p');
-    intro.textContent = link.querySelector('p:not(.card-kicker)')?.textContent || '';
+    intro.textContent = card.querySelector('.card-main > p:not(.card-kicker)')?.textContent || '';
     body.replaceChildren(intro, card.querySelector('template.card-notes').content.cloneNode(true));
     open.href = link.href;
     open.textContent = `Open ${title.textContent}`;

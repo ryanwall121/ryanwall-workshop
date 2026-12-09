@@ -299,7 +299,8 @@ await check('"How it\'s built": the card opens into a dialog with its notes, Esc
   assert.equal(await page.$eval('#tool-sheet', (d) => d.open), false);
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "How it's built");
   // The card itself still goes straight to the tool, and screen readers hear a short name for it.
-  assert.equal(await page.getAttribute('#project-grid .card-link', 'aria-labelledby'), 'pi-name');
+  // The link wraps only the name: screen readers hear "Page Inspector, link" and the name matches the visible text (WCAG 2.5.3).
+  assert.equal(await page.textContent('#project-grid .card-link'), 'Page Inspector');
   assert.deepEqual(errors, []);
   await context.close();
 });
