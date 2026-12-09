@@ -1,0 +1,12 @@
+# How GitHub groups pull requests in the auto-written release notes. A PR lands in the first
+# category whose label it has. Labels are optional; unlabeled PRs go under "Other changes".
+changelog:
+  categories:
+    - title: Fixes
+      labels: [fix]
+    - title: New and improved
+      labels: [feature]
+    - title: Docs and tooling
+      labels: [docs, ci, chore]
+    - title: Other changes
+      labels: ['*']

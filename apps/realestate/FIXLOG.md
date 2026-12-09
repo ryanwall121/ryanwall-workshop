@@ -1,5 +1,13 @@
 # Fix log: Real Estate Tools
 
+### 2026-12-09: The new accessibility scan failed three spots on its first run
+- **Found by:** `npm run test:a11y` (axe-core, WCAG 2.2 AA), the day it was added to CI. It checks every page in light and dark mode.
+- **Problems:** The "First X / Second X / Third X" labels on Triple X were brand gold `#d79c62` on white, a 2.4:1 contrast ratio. Small text needs 4.5:1. On the housing map in dark mode, the two "Color the map by" dropdowns were navy text on a near-black card, 1.8:1. Nobody had looked at those dropdowns in dark mode.
+- **Fix:** Triple X labels use a darker gold in light mode (`#8a5a1f`, 5.9:1) and keep the brand gold in dark mode, where it already passed (6.6:1). The map dropdowns use the light-blue navy the rest of the dark theme uses (`#9cc4e4`). Both edits were made in wealthbuilders-tools too, so the next sync keeps them.
+- **Also:** Lighthouse flagged the hub's tool cards for jumping from `<h1>` to `<h3>`. Screen reader users move around by heading level, and a skipped level reads like a missing section. The card titles are `<h2>` now; they look the same.
+- **Still open:** Lighthouse measures layout shift on a simulated phone of about 0.49 on the map and 0.26 on Triple X (the bar is 0.1). Logged as known exceptions in `docs/github-standards.md`; each gets its own fix.
+- **Lesson:** Check both color schemes. The dark-mode problem was invisible to anyone using light mode.
+
 ### 2026-12-07: Live site showed old tools and the old "Count the Cost" name
 - **Problem:** Ryan still saw "Count the Cost market map" on the hub. The repo already said Housing Market Map; the live site was a manual deploy from before that change, and nothing redeploys this Worker when main changes. The tools themselves were two days behind wealthbuilders-tools (no population data, old toolkit, Google-hosted fonts).
 - **Re-sync found five more problems:**

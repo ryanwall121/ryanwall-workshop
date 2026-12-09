@@ -1,0 +1,14 @@
+# Who has to review changes to which files. GitHub asks these people for a review automatically,
+# and with the "main" ruleset's code owner rule on, a PR can't merge without their approval.
+# Later lines win over earlier ones for the same file.
+# Today that's all one person. The point is that the file exists, so adding a teammate is a one-line change.
+
+*                       @ryanwall121
+
+# CI, release and repo rules: changes here change how every other change gets checked.
+/.github/               @ryanwall121
+/lighthouserc.cjs       @ryanwall121
+
+# Shared by every site. A change here can break pages that aren't in the diff.
+/apps/home/public/styles.css  @ryanwall121
+/apps/_template/        @ryanwall121
