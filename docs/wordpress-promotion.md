@@ -77,7 +77,7 @@ A backup you've never restored is a guess. Restore one on staging now and then, 
 
 ## Case study: a slow query, an index, and a scare on staging
 
-**Setting:** a large nonprofit's WordPress site, May 2025. Pages were slow and the server error rate was close to 100%.
+**Setting:** Focus on the Family's main WordPress site, May 2025. Pages were slow and the server error rate was close to 100%.
 
 **What I measured first.** New Relic traced the slowness to one database query from Toolset (a plugin for custom fields and views). To build a view, it searched `wp_postmeta`, the table where WordPress keeps custom field data, for a particular key and value. That table had about 55,000 rows, and the query had nothing to narrow the search, so MySQL read every row, on every request that needed that view.
 
@@ -91,7 +91,7 @@ ALTER TABLE wp_postmeta ADD INDEX meta_key_value (meta_key(191), meta_value(100)
 ALTER TABLE wp_postmeta DROP INDEX meta_key_value;
 ```
 
-**The scare.** The first try on staging looked like it had wiped the site's calls to action. That's what a backup is for. I stopped, restored staging from the backup, and rebuilt it carefully, checking the CTAs as I went.
+**The scare.** The first try on staging looked like it had wiped the site's calls to action: the page still had room for them, but the content didn't show. That's what a backup is for. I stopped, restored staging from the backup, and rebuilt it carefully, checking the CTAs as I went.
 
 **Proving it before production.** `EXPLAIN` asks MySQL how it plans to run a query without running it. I ran the slow query through it on staging, with the index, and on production, without it. Production's plan was a full table scan. Staging's used the index. Same query, same data size, different plan. That's the proof the index would help on production too.
 
