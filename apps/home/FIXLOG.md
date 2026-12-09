@@ -2,6 +2,11 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: The case study pages weren't in the accessibility scan, and failed it
+- **Found by:** Adding the three `/case-studies/` pages to `npm run test:a11y`. The scan now scrolls each page and waits for animations to end, so it scores the finished scene instead of a half-faded frame.
+- **Problems:** Same pattern as the scroll story: pending steps and days dimmed with `opacity: .45`. Plus three final-state colors: green numbers on a green tint (4.3:1), pink on a dark pink tint in dark mode (4.29:1), and the tag list in the speed study inheriting gray text on its dark panel (2.5:1).
+- **Fix:** Pending items use the muted text color and a dashed border; done items switch to ink. Green numbers use ink text, dark-mode pink is lighter (`#f48fb1`), and the tag list sets its own light text. Lighthouse and CI's browser job now cover the case studies too.
+
 ### 2026-12-09: The axe scan in CI failed the home page twice
 - **Symptom:** The Accessibility scan check (axe-core, added with the release process) went red on main after the home page features landed, and turned every open PR red with it.
 - **Finding 1, contrast (WCAG 1.4.3):** The scroll story dimmed the steps you weren't on with `opacity: .4`. Faded grey on cream is well under 4.5:1. **Fix:** no fading. Every step keeps readable muted text; the current one turns full-strength and its number fills with the accent color.
