@@ -1,6 +1,7 @@
 // End-to-end check of the case study pages in a real browser.
 // Serves public/ with the CSP from _headers for each path, scrolls every page top to bottom,
-// and checks for console/CSP errors, horizontal overflow on a phone, and the chapter bar.
+// and checks for console/CSP errors, horizontal overflow on a phone, the chapter bar, and that
+// scenes play once when they come into view (not before).
 // Run: npm run test:e2e:case-studies   (set PW_CHANNEL=chrome to use an installed Chrome)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -111,6 +112,31 @@ for (const path of pages.slice(1)) {
     await context.close();
   });
 }
+
+await check('a scene waits off screen, then plays to its finished state once in view', async () => {
+  const { page, context, errors } = await open('/case-studies/homepage-speed/');
+  const save = '#after [data-k=save]';
+  assert.equal(await page.textContent(save), '$0', 'should not play before it is seen');
+  await page.$eval('#after .vis', (el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForFunction((sel) => document.querySelector(sel).textContent === '$3,000', save, { timeout: 9000 });
+  // Scrolling away and back doesn't replay it.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.$eval('#after .vis', (el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  assert.equal(await page.textContent(save), '$3,000');
+  assert.deepEqual(real(errors), []);
+  await context.close();
+});
+
+await check('reduced motion: a scene in view is drawn finished, with no in-between values', async () => {
+  const { page, context, errors } = await open('/case-studies/homepage-speed/', { reducedMotion: 'reduce' });
+  await page.$eval('#after .vis', (el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  assert.equal(await page.textContent('#after [data-k=save]'), '$3,000');
+  assert.deepEqual(real(errors), []);
+  await context.close();
+});
 
 await browser.close();
 server.close();
