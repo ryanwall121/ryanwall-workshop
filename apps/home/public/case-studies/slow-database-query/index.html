@@ -96,9 +96,9 @@
 <section class="scene" data-scene="stack" id="detail"><div class="stage wrap">
   <div class="copy">
     <p class="eyebrow">The detail</p>
-    <h2>Every page passes through six layers. One was stuck.</h2>
+    <h2>Where the time went</h2>
     <p>A page request travels down through the server and back up. New Relic's traces showed where the time went: a Toolset query near the bottom that read about 55,000 rows of <code>wp_postmeta</code> on every call.</p>
-    <p class="plain"><b>In plain terms:</b> picture a stack of floors in a building. The request rides the elevator down, and the basement is where it waits.</p>
+    <p class="plain"><b>In plain terms:</b> the request was fast everywhere except one database call at the bottom, and that call held everything up.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><div class="token"></div></div>
 </div></section>
@@ -106,10 +106,10 @@
 <section class="scene" data-scene="trail" data-dur="4000" id="trail"><div class="stage wrap">
   <div class="copy">
     <p class="eyebrow">Following the trail</p>
-    <h2>Who was asking for all those rows?</h2>
+    <h2>Tracing the query to one shortcode</h2>
     <p>The slow query had a caller. New Relic's stack trace walks from the raw <code>mysqli_query</code> call up through WordPress's database class into Toolset's <code>get_attachment_id_by_url()</code>, and from there to a Types field shortcode inside a View loop.</p>
     <p>That led to one content template, Article Permissions &amp; Copyright: <code>[types field="permissions-copyright" item='$current_page']</code>. A shortcode like that can sit in any template, so before changing anything I went through all 37 content templates. The article-body CTA template used the same kind of fields.</p>
-    <p class="plain"><b>In plain terms:</b> find which faucet is leaking before you shut off water to the whole house.</p>
+    <p class="plain"><b>In plain terms:</b> find the one template causing it before changing the database for the whole site.</p>
   </div>
   <div class="vis" aria-hidden="true"><div class="trail">
     <ol class="frames">
@@ -128,7 +128,7 @@
   <div class="copy">
     <p class="eyebrow">Why it was slow</p>
     <h2>Reading every row, every time</h2>
-    <p><code>wp_postmeta</code> is where WordPress keeps extra details about each post. New Relic's query analysis said it plainly: the lookup used the <code>meta_key</code> index and still scanned approximately 54,900 rows. WordPress indexes <code>meta_key</code> by default but not <code>meta_value</code>, and this query filtered on both, so MySQL read through the rows to find the few it needed.</p>
+    <p><code>wp_postmeta</code> is where WordPress keeps extra details about each post. New Relic's query analysis showed that the lookup used the <code>meta_key</code> index and still scanned approximately 54,900 rows. WordPress indexes <code>meta_key</code> by default but not <code>meta_value</code>, and this query filtered on both, so MySQL read through the rows to find the few it needed.</p>
     <p class="plain"><b>In plain terms:</b> finding one recipe by reading every page of the cookbook. Then doing it again for the next visitor.</p>
   </div>
   <div class="vis" aria-hidden="true"><canvas></canvas><p class="cap">Rows read this call: <b class="big cnt cnt-bad" data-k="rows">0</b></p></div>
@@ -137,7 +137,7 @@
 <section class="scene" data-scene="fix" data-dur="4000" id="solution"><div class="stage wrap">
   <div class="copy">
     <p class="eyebrow">The solution</p>
-    <h2>The solution? One index.</h2>
+    <h2>A composite index</h2>
     <p>I wrote out the options first: add indexes, rewrite the query, cache results with <code>wp_cache_get()</code>, trim the Toolset views, tune MySQL. The index was the cheapest, safest first move.</p>
     <p>I added a composite index on <code>meta_key</code> and <code>meta_value</code> in phpMyAdmin. With both columns in one sorted index, MySQL walks a short path to the matching rows instead of reading the pile.</p>
 <pre><code>ALTER TABLE wp_postmeta
@@ -145,7 +145,7 @@
   (meta_key(191), meta_value(191));</code></pre>
     <p class="plain"><b>In plain terms:</b> the index at the back of the cookbook. Look up the word, go to the page.</p>
   </div>
-  <div class="vis" aria-hidden="true"><div class="beat">The solution?</div><svg></svg><p class="cap">Rows read this call: <b class="cnt cnt-good" data-k="idx">55,000</b></p></div>
+  <div class="vis" aria-hidden="true"><div class="beat">The fix</div><svg></svg><p class="cap">Rows read this call: <b class="cnt cnt-good" data-k="idx">55,000</b></p></div>
 </div></section>
 
 <section class="scene" data-scene="scare" data-dur="4000" id="scare"><div class="stage wrap">
@@ -183,8 +183,8 @@
   <div class="copy">
     <p class="eyebrow">Side by side</p>
     <h2>Same page, before and after</h2>
-    <p>Here's the same lookup on the same clock, before and after the index. Before, MySQL read the rows one at a time. It even found the matches early, but it had to keep reading, because without an index it can't know there aren't more further down. After, it walks the sorted index straight to them.</p>
-    <p class="plain"><b>In plain terms:</b> two cooks get the same order. One reads the whole cookbook. The other flips to the index and is plating while the first is still on page 300.</p>
+    <p>The same lookup, timed on the same clock, before and after the index. Before, MySQL read the rows one at a time. It even found the matches early, but it had to keep reading, because without an index it can't know there aren't more further down. After, it walks the sorted index straight to them.</p>
+    <p class="plain"><b>In plain terms:</b> before, the database read the whole table on every lookup. After, it jumps straight to the matching rows.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><svg></svg></div>
 </div></section>
@@ -211,7 +211,7 @@
   <ul class="take">
     <li><b>Follow the evidence</b>Monitoring, then the stack trace, then the templates, then the query plan. Each step narrowed where to look next.</li>
     <li><b>Break it where it's safe</b>The first try failed on staging, which is the reason staging exists. Backup, rebuild, compare, then ship.</li>
-    <li><b>Explain it to anyone</b>The same fix, told so an engineer and a stakeholder can both follow it.</li>
+    <li><b>Explain it to anyone</b>Every step has a plain-terms version, so a stakeholder can follow what an engineer reads.</li>
   </ul>
 </section>
 </main>
