@@ -106,3 +106,6 @@ section[tabindex="-1"]:focus { outline: none; }
 .before { max-width: 72ch; padding-left: 1.2rem; }
 .before li { margin: .55rem 0; }
 #about .tags { margin-top: 1.25rem; }
+
+/* The headline is a sentence, not a two-word name, so it runs a size smaller to keep the proof strip on the first screen. */
+.up-stage .hero h1#hero-title { font-size: clamp(2.75rem, 7.5vw, 6rem); }
