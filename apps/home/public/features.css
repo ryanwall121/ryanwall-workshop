@@ -63,9 +63,12 @@
 .st-packet { fill: var(--accent); opacity: 0; }
 .story-prog { display: none; }
 /* With the script running, steps take turns and the diagram follows. */
-.story-live .story-steps li { min-height: 32vh; padding-top: 1rem; opacity: .4; transition: opacity .35s; }
-.story-live .story-steps li.on { opacity: 1; }
-.story-live .story-steps li.on::before { border-color: var(--accent); color: var(--accent); }
+.story-live .story-steps li { min-height: 32vh; padding-top: 1rem; }
+/* The step being told is marked by color, not by fading the others: faded text failed contrast
+   (WCAG 1.4.3, caught by the axe scan in CI). Muted text still passes 4.5:1 in both themes. */
+.story-live .story-steps li:not(.on) strong { color: var(--muted); transition: color .35s; }
+.story-live .story-steps li.on, .story-live .story-steps li.on strong { color: var(--text); }
+.story-live .story-steps li.on::before { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .story-live .story-fig { position: sticky; top: calc(50vh - 10rem); }
 .st-node.lit rect { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .st-wire.lit { stroke: var(--accent); }
@@ -167,3 +170,7 @@
 .cs-stats dd { margin: .15rem 0 0; font: 700 clamp(1.3rem, 2.4vw, 1.75rem)/1.15 var(--mono); letter-spacing: -.02em; }
 /* Four nav links don't fit a phone header; Case studies has its own section and palette entry there. */
 @media (max-width: 34rem) { .header-nav .nav li:nth-child(3) { display: none; } }
+
+/* The card's link is only its name now, so show the focus ring around the whole card instead. */
+.card:has(.card-link:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.card-link:focus-visible { outline: none; }

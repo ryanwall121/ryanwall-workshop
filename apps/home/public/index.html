@@ -150,13 +150,15 @@
       </div>
 
       <!--
-        Add one <li> per tool. Copy this block, and add it to the ItemList in the JSON-LD above:
+        Add one <li> per tool. Copy this block, and add it to the ItemList in the JSON-LD above.
+        The link wraps only the name, so a screen reader announces just the name (WCAG 2.5.3);
+        .card-link::after stretches it over the whole card, so the whole card is still clickable:
 
         <li class="card">
-          <a class="card-link" href="https://SLUG.ryanwallworkshop.com/">
-            <h3>Tool name</h3>
+          <div class="card-main">
+            <h3><a class="card-link" href="https://SLUG.ryanwallworkshop.com/">Tool name</a></h3>
             <p>One sentence on what it does and who it is for.</p>
-          </a>
+          </div>
           <ul class="tags" aria-label="Built with">
             <li>JavaScript</li><li>Canvas</li>
           </ul>
@@ -164,11 +166,11 @@
       -->
       <ul class="grid" id="project-grid">
         <li class="card card-feature">
-          <a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/" aria-labelledby="pi-name" aria-describedby="pi-desc">
+          <div class="card-main">
             <p class="card-kicker">Technical SEO</p>
-            <h3 id="pi-name">Page Inspector</h3>
-            <p id="pi-desc">Paste a URL and see the page the way a search engine reads it: the redirect chain, your search snippet measured in pixels, the heading outline, structured data and local SEO checks. Run it again later and it shows what changed.</p>
-          </a>
+            <h3><a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/">Page Inspector</a></h3>
+            <p>Paste a URL and see the page the way a search engine reads it: the redirect chain, your search snippet measured in pixels, the heading outline, structured data and local SEO checks. Run it again later and it shows what changed.</p>
+          </div>
           <ul class="tags" aria-label="Built with">
             <li>Cloudflare Worker</li><li>DOMParser</li><li>IndexedDB</li><li>Canvas text metrics</li>
           </ul>
@@ -194,11 +196,11 @@
       </div>
       <ul class="grid" id="re-grid">
         <li class="card card-feature">
-          <a class="card-link" href="https://realestate.ryanwallworkshop.com/" aria-labelledby="re-name" aria-describedby="re-desc">
+          <div class="card-main">
             <p class="card-kicker">Buy and hold</p>
-            <h3 id="re-name">Real Estate Tools</h3>
-            <p id="re-desc">The Housing Market Map colors every US metro, county, city and zip by the numbers landlords care about. Then run a deal through the analyzer and map out your plan with the Triple X Factor planner.</p>
-          </a>
+            <h3><a class="card-link" href="https://realestate.ryanwallworkshop.com/">Real Estate Tools</a></h3>
+            <p>The Housing Market Map colors every US metro, county, city and zip by the numbers landlords care about. Then run a deal through the analyzer and map out your plan with the Triple X Factor planner.</p>
+          </div>
           <ul class="tags" aria-label="Built with">
             <li>SVG map</li><li>Open data</li><li>Calculators</li>
           </ul>
@@ -223,11 +225,11 @@
       </div>
       <ul class="grid">
         <li class="card card-feature cs-card">
-          <a class="card-link" href="/case-studies/" aria-labelledby="cs-name" aria-describedby="cs-desc">
+          <div class="card-main">
             <p class="card-kicker">Performance</p>
-            <h3 id="cs-name">Read the case studies</h3>
-            <p id="cs-desc">A slow database query behind a wave of errors, and a home page that took twelve seconds to load. What was wrong, how I found it, and what changed.</p>
-          </a>
+            <h3><a class="card-link" href="/case-studies/">Read the case studies</a></h3>
+            <p>A slow database query behind a wave of errors, and a home page that took twelve seconds to load. What was wrong, how I found it, and what changed.</p>
+          </div>
           <dl class="cs-stats">
             <div><dt>Errors</dt><dd>98.7% <span aria-hidden="true">→</span><span class="visually-hidden">to</span> under 1%</dd></div>
             <div><dt>Load time</dt><dd>12.2 s <span aria-hidden="true">→</span><span class="visually-hidden">to</span> 1.69 s</dd></div>
