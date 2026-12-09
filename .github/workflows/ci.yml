@@ -49,6 +49,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: screenshots, path: test-results/, retention-days: 7 }
 
+  copy:
+    name: Copy check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      # No npm ci: the script has no dependencies. It lists AI writing tells (em dashes, banned
+      # words, "not X, it's Y") in page text and never edits a page.
+      - run: npm run copy-check
+
   a11y:
     name: Accessibility scan
     runs-on: ubuntu-latest

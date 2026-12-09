@@ -58,6 +58,7 @@ On a team, the `main` ruleset would require one approving review and a code owne
 | Unit tests | `npm test`: the pure JavaScript modules, plus a check that every page has its title, canonical, share image and icons | Logic bugs, missing SEO tags |
 | Browser tests | Each site in real Chromium (Playwright) with the production Content-Security-Policy applied | Pages that break in a browser, CSP mistakes, layout shift, keyboard focus bugs |
 | Accessibility scan | `npm run test:a11y`: axe-core on every page, in light and dark mode, against WCAG 2.2 A and AA | Low contrast, missing labels, bad ARIA, missing alt text |
+| Copy check | `npm run copy-check`: reads the visible text of every page (plus titles, meta descriptions and alt text) and lists em dashes, banned words like "leverage" and "seamless", "not X, it's Y" lines and other AI writing tells. It reports with file and line and never edits a page. False positives go in `scripts/copy-check/allow.json` with a reason | Copy that reads like a chatbot wrote it |
 | Lighthouse | Each page 3 times on a simulated mid-range phone; the middle run counts | Slow pages, layout shift, SEO and best-practice regressions |
 
 The Lighthouse bar (in `lighthouserc.cjs`):
