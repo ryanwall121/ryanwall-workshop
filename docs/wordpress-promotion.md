@@ -77,7 +77,7 @@ A backup you've never restored is a guess. Restore one on staging now and then, 
 
 ## Case study: a slow query, an index, and a scare on staging
 
-**Setting:** Focus on the Family's main WordPress site, May 2025. Pages were slow and the server error rate was close to 100%.
+**Setting:** A Focus on the Family WordPress site, May 2025. Pages were slow and the server error rate was close to 100%.
 
 **What I measured first.** New Relic traced the slowness to one database query from Toolset (a plugin for custom fields and views). To build a view, it searched `wp_postmeta`, the table where WordPress keeps custom field data, for a particular key and value. That table had about 55,000 rows, and the query had nothing to narrow the search, so MySQL read every row, on every request that needed that view.
 
