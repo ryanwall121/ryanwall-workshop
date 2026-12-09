@@ -13,11 +13,26 @@ import { serve, types } from './serve.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pages = {
-  home: ['/'],
+  home: ['/', '/case-studies/', '/case-studies/homepage-speed/', '/case-studies/slow-database-query/'],
   seotools: ['/', '/page-inspector/'],
   realestate: ['/', '/housing-market-map/', '/toolkit/', '/triple-x/'],
 };
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+// Scroll through the page so anything that plays "when in view" plays, then wait for running
+// animations to end. Otherwise axe scores text that's halfway through fading in as low contrast.
+async function settle(page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 500) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(500);
+  await page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+    new Promise((r) => setTimeout(r, 5000)),
+  ]));
+}
 
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 let failed = 0;
@@ -36,6 +51,7 @@ try {
         catch { await r.fulfill({ status: 404, body: '' }); }
       });
       await page.goto(base + path, { waitUntil: 'networkidle' });
+      await settle(page);
       const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
       if (violations.length) {
         failed += violations.length;

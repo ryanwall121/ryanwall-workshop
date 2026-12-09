@@ -3,8 +3,8 @@
    Layout: scenes stack normally. Each one plays its animation once, the first time its
    picture comes into view (see case-study.js). Below 820px the copy sits above the picture. */
 :root { --ink: var(--text); --bad: #c2185b; --good: #1d7a43; --warn: #9a6500; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad: #f06292; --good: #5fd08f; --warn: #e0a640; } }
-:root[data-theme="dark"] { --bad: #f06292; --good: #5fd08f; --warn: #e0a640; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad: #f48fb1; --good: #5fd08f; --warn: #e0a640; } }
+:root[data-theme="dark"] { --bad: #f48fb1; --good: #5fd08f; --warn: #e0a640; }
 body.has-chap { padding-bottom: 64px; }
 .hero h1 { max-width: 14ch; }
 .ai { font-size: 15px; color: var(--muted); max-width: 40rem; border-left: 3px solid var(--line); padding-left: .8rem; }
@@ -49,7 +49,7 @@ body.has-chap { padding-bottom: 64px; }
 .frames li.hit{color:var(--bad);border-color:var(--bad);font-weight:700}
 .tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;align-content:start}
 .tpl i{aspect-ratio:1;border-radius:5px;border:1px solid var(--line);display:grid;place-items:center;font:600 11px var(--mono);color:var(--muted);font-style:normal;transition:background .2s,border-color .2s}
-.tpl i.ok{background:color-mix(in srgb,var(--good) 16%,transparent);border-color:var(--good);color:var(--good)}
+.tpl i.ok{background:color-mix(in srgb,var(--good) 16%,transparent);border-color:var(--good);color:var(--ink)}
 .trail .cap{position:static;margin:0}
 .tpl-h{display:flex;justify-content:space-between;font:600 13.5px var(--mono);margin-bottom:.5rem}
 /* scene: solution */
@@ -68,9 +68,10 @@ pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:.8rem 1rem;
 .cta .gone{position:absolute;inset:0;display:grid;place-items:center;font:600 13px var(--mono);color:var(--bad);opacity:0}
 .cta.empty{border-style:dashed;border-color:var(--bad)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14.5px}
-.steps li{display:flex;gap:.6rem;align-items:center;color:var(--muted);opacity:.45;transition:opacity .25s,color .25s}
+/* Pending steps and days use the muted text color, never low opacity: faded text fails contrast (WCAG 1.4.3). */
+.steps li{display:flex;gap:.6rem;align-items:center;color:var(--muted);transition:color .25s}
 .steps li::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line)}
-.steps li.ok{opacity:1;color:var(--ink)}
+.steps li.ok{color:var(--ink)}
 .steps li.ok::before{background:var(--good);border-color:var(--good);box-shadow:inset 0 0 0 3px var(--surface)}
 .steps li.ship{font-weight:700}
 /* scene: cleanup */
@@ -134,7 +135,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:.8rem 1rem;
 .vrow .b i{display:block;height:100%;width:0;background:#f06292}
 .vrow span:last-child{text-align:right;white-space:nowrap}
 .tags{list-style:none;margin:0;padding:0;display:grid;gap:3px}
-.tags li{padding:.2rem .45rem;border-radius:4px;background:#1f2229;overflow-wrap:anywhere}
+.tags li{padding:.2rem .45rem;border-radius:4px;background:#1f2229;color:#e9e5dc;overflow-wrap:anywhere}
 .tags li.dup{background:color-mix(in srgb,#f06292 22%,#1f2229)}
 
 .browser{position:absolute;inset:1.2rem 1.2rem auto;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -176,9 +177,9 @@ pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:.8rem 1rem;
 .proto{position:absolute;left:1.2rem;right:1.2rem;bottom:1.2rem}
 .proto .row{display:flex;justify-content:space-between;font:600 14px var(--mono);margin-bottom:.4rem}
 .days{position:absolute;inset:0;padding:1.1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:8px;align-content:center}
-.day{border:1.5px solid var(--line);border-radius:10px;padding:.6rem .7rem;font-size:13.5px;line-height:1.35;opacity:.45;transition:opacity .25s,border-color .25s}
+.day{border:1.5px dashed var(--line);border-radius:10px;padding:.6rem .7rem;font-size:13.5px;line-height:1.35;color:var(--muted);transition:color .25s,border-color .25s}
 .day b{display:block;font-size:15px;margin-bottom:.25rem}
-.day.on{opacity:1;border-color:var(--good)}
+.day.on{color:var(--ink);border-style:solid;border-color:var(--good)}
 .day ul{margin:0;padding-left:1rem;color:var(--muted)}
 .backup{grid-column:1/-1;font:600 13px var(--mono);color:var(--good);text-align:center}
 .weight{position:absolute;inset:0;padding:1.4rem;display:grid;align-content:center;gap:.7rem}
