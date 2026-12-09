@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case studies | Ryan Wall Workshop</title>
+  <meta name="description" content="Case studies from real production work: what broke, how I traced it, and what the numbers looked like before and after the fix.">
+  <link rel="canonical" href="https://ryanwallworkshop.com/case-studies/">
+  <meta name="author" content="Ryan Wall">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Case studies">
+  <meta property="og:description" content="Case studies from real production work: what broke, how I traced it, and what the numbers looked like before and after the fix.">
+  <meta property="og:url" content="https://ryanwallworkshop.com/case-studies/">
+  <meta property="og:image" content="https://ryanwallworkshop.com/case-studies/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Case studies by Ryan Wall: real production fixes, start to finish.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/case-studies/case-study.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Case studies",
+    "url": "https://ryanwallworkshop.com/case-studies/",
+    "description": "Case studies from real production work: what broke, how I traced it, and what the numbers looked like before and after the fix.",
+    "hasPart": [
+      {
+        "@type": "Article",
+        "headline": "The 55,000-row problem",
+        "url": "https://ryanwallworkshop.com/case-studies/slow-database-query/"
+      },
+      {
+        "@type": "Article",
+        "headline": "The 12-second homepage",
+        "url": "https://ryanwallworkshop.com/case-studies/homepage-speed/"
+      }
+    ],
+    "isPartOf": {
+      "@id": "https://ryanwallworkshop.com/#website"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="Ryan Wall Workshop home">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <ul class="nav">
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/case-studies/">Case studies</a></li>
+          <li><a href="/#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <h1>Case studies</h1>
+      <p class="lede">Real production problems I worked on, told start to finish: how I found the cause, what I tried, what broke along the way, and the numbers after.</p>
+    </section>
+    <section class="wrap" aria-label="Case studies">
+      <ul class="cases">
+        <li class="card">
+          <p class="card-kicker">WordPress, MySQL, PHP</p>
+          <h2><a href="/case-studies/slow-database-query/">The 55,000-row problem</a></h2>
+          <p class="muted">A Toolset query read 54,900 rows on every call. I traced it from New Relic to one shortcode and fixed it with a composite index.</p>
+          <p class="stat">Errors: 98.7% to under 1%</p>
+        </li>
+        <li class="card">
+          <p class="card-kicker">Front-end performance</p>
+          <h2><a href="/case-studies/homepage-speed/">The 12-second homepage</a></h2>
+          <p class="muted">An outside firm quoted four months. I did the big push in three weeks, then went after the JavaScript.</p>
+          <p class="stat">Load time: 12.2 s to 1.69 s</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>&copy; 2026 Ryan Wall</p>
+    </div>
+  </footer>
+</body>
+</html>
