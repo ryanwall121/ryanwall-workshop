@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: Case study pages, moved from preview to the site
+- **CSP blocked the inline styles.** The previews set bar widths and colors with `style="..."` attributes. The site's policy is `style-src 'self'`, so those would have been dropped silently and the bars would have rendered empty. Fix: utility classes in `case-study.css` (`w40` to `w92`, `bg-good`, `bg-bad` and so on) for fixed values, and JavaScript CSSOM (`el.style.width = ...`), which the policy allows, for values that animate.
+- **Each new path needed its own CSP line.** `_headers` sets the policy per path, so `/case-studies/...` had none at first. Added explicit entries, and the new e2e test reads the policy for each path from `_headers` so a missing one fails the test.
+- **Reduced motion showed numbers that never happened.** The first version stepped the animation in coarse chunks, so a gauge could stop at 43%, a value the real data never had. Now each scene jumps between its real start and end states, and counters only show real counts.
+- **Phone overflow.** Absolute-positioned labels in the trace, stack and DevTools scenes ran off a 390 px screen. Those containers now flow normally on small screens, long frame names wrap with `overflow-wrap: anywhere`, and the e2e test fails if the page is wider than the phone.
+- **Test:** `npm run test:e2e:case-studies` scrolls every page top to bottom with the production CSP, on desktop, a 390 px phone and reduced motion, and fails on any console error, CSP violation or horizontal overflow.
+
 ### 2026-12-07: "Move your pointer over the dots" and the dots didn't move
 - **Symptom:** Ryan, on Windows Chrome: the hint invites you to move your pointer, but nothing happened.
 - **Cause (most likely, not confirmed on his PC):** Windows with "Animation effects" turned off makes Chrome report `prefers-reduced-motion: reduce`. In that mode the worker drew one still frame and then ignored the pointer completely, while the hint kept making a promise the page wasn't keeping. Every e2e test ran with motion on, except one that only checked the still frame existed.
