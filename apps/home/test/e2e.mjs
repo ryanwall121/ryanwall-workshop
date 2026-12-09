@@ -166,7 +166,7 @@ await check('polish: below-the-fold blocks rise in, on-screen ones never hide, n
   assert.equal(hiddenAbove, 0);
   assert.ok(await page.$$eval('.rv:not(.in)', (els) => els.length) > 0, 'blocks further down wait to be revealed');
   // The intro paragraph is still plain text, one node, unchanged by the polish.
-  assert.match(await page.textContent('.hero .lede'), /^Marketer and technical SEO/);
+  assert.match(await page.textContent('.hero .lede'), /^Eleven years building WordPress sites/);
 
   await page.locator('#metrics').scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
