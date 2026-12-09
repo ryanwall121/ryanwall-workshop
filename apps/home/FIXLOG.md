@@ -2,6 +2,12 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: The axe scan in CI failed the home page twice
+- **Symptom:** The Accessibility scan check (axe-core, added with the release process) went red on main after the home page features landed, and turned every open PR red with it.
+- **Finding 1, contrast (WCAG 1.4.3):** The scroll story dimmed the steps you weren't on with `opacity: .4`. Faded grey on cream is well under 4.5:1. **Fix:** no fading. Every step keeps readable muted text; the current one turns full-strength and its number fills with the accent color.
+- **Finding 2, label in name (WCAG 2.5.3):** To shorten what screen readers announce for each tool card, the card link got `aria-labelledby` pointing at the tool name. But the link still wrapped the kicker and the description, so its visible text was much longer than its accessible name, and voice-control users saying what they see could miss it. **Fix:** the link now wraps only the name (`<h3><a class="card-link">Page Inspector</a></h3>`), and the existing `::after` overlay stretches it over the whole card, so the whole card is still clickable. No ARIA needed. Focus ring moved to the card with `:has()`.
+- **Lesson:** The X-ray checks for missing names, not mismatched ones, and a fix that only adds ARIA deserves a second look. Running `npm run test:a11y` before pushing would have caught both.
+
 ### 2026-12-09: Case study pages, moved from preview to the site
 - **CSP blocked the inline styles.** The previews set bar widths and colors with `style="..."` attributes. The site's policy is `style-src 'self'`, so those would have been dropped silently and the bars would have rendered empty. Fix: utility classes in `case-study.css` (`w40` to `w92`, `bg-good`, `bg-bad` and so on) for fixed values, and JavaScript CSSOM (`el.style.width = ...`), which the policy allows, for values that animate.
 - **Each new path needed its own CSP line.** `_headers` sets the policy per path, so `/case-studies/...` had none at first. Added explicit entries, and the new e2e test reads the policy for each path from `_headers` so a missing one fails the test.

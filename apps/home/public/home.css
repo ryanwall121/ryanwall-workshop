@@ -36,7 +36,7 @@ code { font: .92em var(--mono); }
 .card-feature { grid-column: 1 / -1; }
 @media (min-width: 48rem) {
   .card-feature { display: grid; grid-template-columns: 1.6fr 1fr; column-gap: 2rem; padding: 1.75rem; }
-  .card-feature .card-link { grid-row: span 2; }
+  .card-feature .card-main { grid-row: span 2; }
   .card-feature h3 { font-size: 1.6rem; }
   .card-feature .tags { margin-top: 0; align-self: start; }
   .card-feature .card-meta { align-self: end; }
