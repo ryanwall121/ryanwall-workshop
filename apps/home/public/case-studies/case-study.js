@@ -28,7 +28,7 @@ export const col = (name) => { probe.style.color = `var(${name})`; return getCom
 export const scenes = [...document.querySelectorAll('.scene')].map((el) => ({
   el, name: el.dataset.scene, vis: el.querySelector('.vis'),
   // Clip length in ms; a scene can set its own with data-dur.
-  dur: Number(el.dataset.dur) || 4200,
+  dur: Number(el.dataset.dur) || 3400,
   p: 0, start: 0, playing: false, played: false,
 }));
 export const q = (s, sel) => s.vis.querySelector(sel);
