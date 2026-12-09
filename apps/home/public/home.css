@@ -100,3 +100,9 @@ section[tabindex="-1"]:focus { outline: none; }
   .palette[open] { animation: pop .14s ease-out; }
   @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 }
+
+/* About: work history list and skills */
+#about h3 { margin-top: 2rem; }
+.before { max-width: 72ch; padding-left: 1.2rem; }
+.before li { margin: .55rem 0; }
+#about .tags { margin-top: 1.25rem; }

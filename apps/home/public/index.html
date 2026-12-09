@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ryan Wall | Workshop: JavaScript tools and experiments</title>
-  <meta name="description" content="Ryan Wall's workshop: JavaScript tools you can use, built and tested by hand in plain JavaScript.">
+  <title>Ryan Wall | Web Developer, Site Speed and Technical SEO</title>
+  <meta name="description" content="Free SEO and real estate tools I built in JavaScript, tested and measured. This page even grades its own Core Web Vitals, live in your browser.">
   <link rel="canonical" href="https://ryanwallworkshop.com/">
   <meta name="author" content="Ryan Wall">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,13 +13,13 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ryan Wall Workshop">
-  <meta property="og:title" content="Ryan Wall | Workshop">
-  <meta property="og:description" content="JavaScript tools by Ryan Wall, with the code, tests and build notes behind each one.">
+  <meta property="og:title" content="Ryan Wall | Web developer, site speed and technical SEO">
+  <meta property="og:description" content="Free SEO and real estate tools, built in JavaScript and tested before they ship.">
   <meta property="og:url" content="https://ryanwallworkshop.com/">
   <meta property="og:image" content="https://ryanwallworkshop.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ryan Wall Workshop: JavaScript tools, with the code behind them.">
+  <meta property="og:image:alt" content="Ryan Wall, web developer: site speed and technical SEO, from the front end down to the database.">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -43,7 +43,7 @@
         "name": "Ryan Wall",
         "url": "https://ryanwallworkshop.com/",
         "jobTitle": "Web Developer and Technical SEO",
-        "knowsAbout": ["JavaScript", "Technical SEO", "Web performance", "WordPress"]
+        "knowsAbout": ["JavaScript", "HTML", "CSS", "PHP", "SQL", "WordPress", "Web performance", "Technical SEO"]
       },
       {
         "@type": "WebSite",
@@ -124,13 +124,12 @@
     <section class="hero" aria-labelledby="hero-title">
       <canvas id="field" class="field" aria-hidden="true"></canvas>
       <div class="wrap hero-inner">
-        <p class="eyebrow">Workshop</p>
-        <h1 id="hero-title">Ryan Wall</h1>
-        <!-- DRAFT intro: Ryan to confirm or replace -->
-        <p class="lede">Eleven years building WordPress sites and making them fast and easy to find. This is where I build JavaScript tools, test them properly and keep notes on everything that broke.</p>
+        <p class="eyebrow">Ryan Wall, web developer</p>
+        <h1 id="hero-title">From 12.2 seconds to 1.69.</h1>
+        <p class="lede">That's the Focus on the Family homepage, and I led the speed project. I've built and fixed websites since 2015, from the front end down to the database, with performance and technical SEO as my specialty.</p>
         <p class="hero-cta">
-          <a class="cta cta-main" href="#tools">See the tools</a>
-          <a class="cta" href="#under-the-hood">How this page works</a>
+          <a class="cta cta-main" href="/case-studies/homepage-speed/">How I did it</a>
+          <a class="cta" href="#tools">See the tools</a>
         </p>
         <p class="hero-hint muted">Move your pointer over the dots. They have opinions about personal space.</p>
       </div>
@@ -146,8 +145,8 @@
 
     <section id="tools" class="wrap section" aria-labelledby="tools-title" tabindex="-1">
       <div class="section-head">
-        <h2 id="tools-title">Tools</h2>
-        <p class="muted">Free to use. Each one runs on its own subdomain.</p>
+        <h2 id="tools-title">SEO tools</h2>
+        <p class="muted">Free, no sign-up.</p>
       </div>
 
       <!--
@@ -168,7 +167,7 @@
           <a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/" aria-labelledby="pi-name" aria-describedby="pi-desc">
             <p class="card-kicker">Technical SEO</p>
             <h3 id="pi-name">Page Inspector</h3>
-            <p id="pi-desc">Paste a URL and see what a search engine sees: redirect chain, snippet preview measured in pixels, heading outline, structured data checks and local SEO checks. It remembers your last run, so the next one shows what changed.</p>
+            <p id="pi-desc">Paste a URL and see the page the way a search engine reads it: the redirect chain, your search snippet measured in pixels, the heading outline, structured data and local SEO checks. Run it again later and it shows what changed.</p>
           </a>
           <ul class="tags" aria-label="Built with">
             <li>Cloudflare Worker</li><li>DOMParser</li><li>IndexedDB</li><li>Canvas text metrics</li>
@@ -191,14 +190,14 @@
     <section id="real-estate" class="wrap section" aria-labelledby="re-title" tabindex="-1">
       <div class="section-head">
         <h2 id="re-title">Real estate tools</h2>
-        <p class="muted">Maps and calculators for real estate investors, on their own subdomain.</p>
+        <p class="muted">Market maps and deal calculators for buy-and-hold investors.</p>
       </div>
       <ul class="grid" id="re-grid">
         <li class="card card-feature">
           <a class="card-link" href="https://realestate.ryanwallworkshop.com/" aria-labelledby="re-name" aria-describedby="re-desc">
             <p class="card-kicker">Buy and hold</p>
             <h3 id="re-name">Real Estate Tools</h3>
-            <p id="re-desc">A US market map, a rental deal analyzer and a set of planning calculators for buy-and-hold investors. Size up a market, run the numbers on a deal, then plan the path to financial freedom.</p>
+            <p id="re-desc">The Housing Market Map colors every US metro, county, city and zip by the numbers landlords care about. Then run a deal through the analyzer and map out your plan with the Triple X Factor planner.</p>
           </a>
           <ul class="tags" aria-label="Built with">
             <li>SVG map</li><li>Open data</li><li>Calculators</li>
@@ -220,7 +219,7 @@
     <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
       <div class="section-head">
         <h2 id="cs-title">Case studies</h2>
-        <p class="muted">Production problems I tracked down and fixed, with the numbers.</p>
+        <p class="muted">Production problems I tracked down and fixed at Focus on the Family, with the numbers.</p>
       </div>
       <ul class="grid">
         <li class="card card-feature cs-card">
@@ -240,7 +239,7 @@
     <section id="under-the-hood" class="wrap section" aria-labelledby="hood-title" tabindex="-1">
       <div class="section-head">
         <h2 id="hood-title">Under the hood</h2>
-        <p class="muted">A technical SEO with a slow home page would be a bit much. So this page grades itself.</p>
+        <p class="muted">A speed specialist with a slow home page would be a bit much. So this page grades itself.</p>
       </div>
 
       <div class="hood">
@@ -281,7 +280,7 @@
           <h3>How the page does it</h3>
           <dl>
             <dt>The numbers</dt>
-            <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same rules Chrome reports to Google.</dd>
+            <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same way Chrome measures them for Google's field data.</dd>
             <dt>The search</dt>
             <dd>Press <kbd data-mod-key>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>. A fuzzy matcher scores every alignment of your letters with a small dynamic program, favoring word starts and runs. It builds its list from the page, so new tools show up without extra code.</dd>
             <dt>Accessibility</dt>
@@ -320,8 +319,19 @@
 
     <section id="about" class="wrap section" aria-labelledby="about-title" tabindex="-1">
       <h2 id="about-title">About</h2>
-      <!-- Ryan to supply: short bio, photo (about/ryan.jpg) and contact links. Nothing here is final. -->
-      <p>Plain HTML, CSS and JavaScript. No framework, no build step, no tracking scripts. Every tool here is a separate static site on Cloudflare's edge.</p>
+      <!-- Contact links go here once Ryan supplies them. -->
+      <p>I'm Ryan, a web developer who specializes in site speed and technical SEO. For eleven years I've built and fixed WordPress sites, a lot of them in Elementor and Toolset, and I also ran my own SEO business for contractors like remodelers and roofers.</p>
+      <p>My favorite work is the stuff nobody owns. When the Focus on the Family sites slowed down, the problems didn't belong to any one team, so I dug through New Relic and fixed them. This site is the same habit pointed at JavaScript: I plan each tool, build it, write the tests, and keep a log of what broke.</p>
+      <h3>Before this site</h3>
+      <ul class="before">
+        <li><strong>Database and server.</strong> Traced a wave of server errors to one slow Toolset query on a 55,000-row table, then fixed it with a composite index and Redis object cache. Errors went from about 98.7% to under 1%, and response time from 2.5 seconds to about 1.</li>
+        <li><strong>Front-end speed.</strong> Led the homepage speed project: third-party JavaScript, CSS delivery, images and fonts. Load time went from 12.2 seconds to 1.69, and page weight from 8.8 MB to 2.6 MB.</li>
+        <li><strong>Broken pages.</strong> Found the cause of a white-screen bug by comparing the source of a page that loaded against one that didn't.</li>
+        <li><strong>Builds and migrations.</strong> Moved client sites from Wix to WordPress, built pages from Figma designs in Elementor, and set up a Laravel site's DNS and Search Console.</li>
+      </ul>
+      <ul class="tags" aria-label="Day to day">
+        <li>HTML</li><li>CSS</li><li>JavaScript</li><li>PHP</li><li>SQL</li><li>JSON-LD</li><li>WordPress</li><li>Elementor</li><li>Toolset</li><li>New Relic</li><li>Lighthouse</li><li>Cloudflare Workers</li>
+      </ul>
     </section>
   </main>
 
