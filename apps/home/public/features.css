@@ -160,3 +160,10 @@
    the track. On a phone that made the whole page scroll sideways by a few pixels once the numbers
    came in. Clip sideways only, so the dot can still stick out above and below the track. */
 .m-track { overflow-x: clip; overflow-clip-margin: 7px; }
+
+/* ---------- Case studies card ---------- */
+.cs-stats { display: grid; gap: 1rem; margin: 0 0 .75rem; align-self: start; }
+.cs-stats dt { font-size: .8rem; color: var(--muted); }
+.cs-stats dd { margin: .15rem 0 0; font: 700 clamp(1.3rem, 2.4vw, 1.75rem)/1.15 var(--mono); letter-spacing: -.02em; }
+/* Four nav links don't fit a phone header; Case studies has its own section and palette entry there. */
+@media (max-width: 34rem) { .header-nav .nav li:nth-child(3) { display: none; } }
