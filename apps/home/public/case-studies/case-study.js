@@ -1,16 +1,13 @@
-// Scroll engine for the case study pages.
+// Animation engine for the case study pages.
 //
-// Each <section class="scene" data-scene="name"> gets a progress value from 0 to 1 as the
-// reader scrolls through it, and the page's renderer for that name draws the scene at that
-// point. Scrolling back up runs it backwards, like scrubbing a video.
+// Each <section class="scene" data-scene="name"> has a renderer that draws the scene at a
+// progress value from 0 to 1. A scene waits at 0 until its picture (.vis) is mostly in view,
+// then plays from 0 to 1 once, on a timer, like a short clip. It doesn't replay or run
+// backwards when the reader scrolls around; scrolling only decides when each clip starts.
 //
-// Wide screens: the scene is 230vh tall and its .stage is position: sticky, so progress is
-// how far the scene has scrolled past the top. Narrow screens: no sticky, so progress follows
-// the picture (.vis) as it moves up through the viewport.
-//
-// Reduced motion: scenes still respond to scroll, but seg() snaps to 0 or 1, so pictures jump
-// between finished states and never show an in-between value (a gauge stuck at 43% would be
-// a number that never happened). Counted steps (frames, tiles, checklist items) use segN().
+// Reduced motion: scenes are drawn finished (progress 1) from the start, so nothing moves
+// and no in-between value ever shows. seg() also snaps to 0 or 1 in that mode, and counted
+// steps (frames, tiles, checklist items) use segN().
 
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -28,52 +25,72 @@ probe.hidden = true;
 document.body.append(probe);
 export const col = (name) => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
 
-export const scenes = [...document.querySelectorAll('.scene')].map((el) => ({ el, name: el.dataset.scene, vis: el.querySelector('.vis'), last: -1 }));
+export const scenes = [...document.querySelectorAll('.scene')].map((el) => ({
+  el, name: el.dataset.scene, vis: el.querySelector('.vis'),
+  // Clip length in ms; a scene can set its own with data-dur.
+  dur: Number(el.dataset.dur) || 4200,
+  p: 0, start: 0, playing: false, played: false,
+}));
 export const q = (s, sel) => s.vis.querySelector(sel);
 
 /** Start drawing. R maps each scene name to a function (progress, scene) => void. */
 export function run(R) {
-  let sticky = true, queued = false;
   const chapters = [...document.querySelectorAll('.chap a')];
   const fill = document.querySelector('.chap .fill');
+  let ticking = false;
 
-  const progress = (s) => {
-    const vh = innerHeight;
-    if (sticky) {
-      const r = s.el.getBoundingClientRect(), span = r.height - vh;
-      return span > 0 ? clamp(-r.top / span) : 1;
+  const draw = (s) => R[s.name](s.p, s);
+
+  const tick = (now) => {
+    ticking = false;
+    for (const s of scenes) {
+      if (!s.playing) continue;
+      if (!s.start) s.start = now;
+      s.p = clamp((now - s.start) / s.dur);
+      if (s.p >= 1) { s.playing = false; s.played = true; }
+      draw(s);
     }
-    const v = s.vis.getBoundingClientRect();
-    return clamp((vh * .92 - v.top) / (vh * .7));
+    if (scenes.some((s) => s.playing)) { ticking = true; requestAnimationFrame(tick); }
+  };
+  const play = (s) => {
+    if (s.played || s.playing) return;
+    if (reduce.matches) { s.p = 1; s.played = true; draw(s); return; }
+    s.playing = true; s.start = 0;
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
   };
 
-  const frame = () => {
-    queued = false;
-    for (const s of scenes) {
-      const p = progress(s);
-      if (Math.abs(p - s.last) < .002) continue;
-      s.last = p;
-      R[s.name](p, s);
+  // Start a scene when most of its picture is on screen (or all of the screen is picture).
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const s = scenes.find((x) => x.vis === e.target);
+      if (s && (e.intersectionRatio >= .55 || e.intersectionRect.height >= innerHeight * .6)) play(s);
     }
+  }, { threshold: [0, .25, .55, .8, 1] });
+  scenes.forEach((s) => io.observe(s.vis));
+
+  // Chapter bar: reading position, and which scene is current.
+  let queued = false;
+  const bar = () => {
+    queued = false;
     const doc = document.documentElement;
     fill.style.width = clamp(scrollY / (doc.scrollHeight - innerHeight)) * 100 + '%';
     let cur = -1;
     scenes.forEach((s, i) => { if (s.el.getBoundingClientRect().top < innerHeight * .5) cur = i; });
     chapters.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
   };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
-  // Redraw everything when the layout mode, motion setting or color theme changes.
-  const measure = () => {
-    sticky = getComputedStyle(scenes[0].el.querySelector('.stage')).position === 'sticky';
-    scenes.forEach((s) => { s.last = -1; });
-    queue();
-  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(bar); } }, { passive: true });
 
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', measure);
-  reduce.addEventListener('change', measure);
-  const themeWatch = new MutationObserver(measure);
-  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', measure);
-  measure();
+  // Redraw at the current progress when size, motion setting or color theme changes.
+  const redraw = () => {
+    for (const s of scenes) {
+      if (reduce.matches && (s.played || s.playing)) { s.playing = false; s.played = true; s.p = 1; }
+      draw(s);
+    }
+    bar();
+  };
+  addEventListener('resize', redraw);
+  reduce.addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  redraw();
 }
