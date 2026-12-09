@@ -166,7 +166,7 @@ await check('polish: below-the-fold blocks rise in, on-screen ones never hide, n
   assert.equal(hiddenAbove, 0);
   assert.ok(await page.$$eval('.rv:not(.in)', (els) => els.length) > 0, 'blocks further down wait to be revealed');
   // The intro paragraph is still plain text, one node, unchanged by the polish.
-  assert.match(await page.textContent('.hero .lede'), /^Eleven years building WordPress sites/);
+  assert.match(await page.textContent('.hero .lede'), /^That's the Focus on the Family homepage, and I led the speed project\./);
 
   await page.locator('#metrics').scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
@@ -330,7 +330,7 @@ await check('accessibility X-ray: this page passes, and a planted bug is caught'
   await page.waitForTimeout(100);
   const issues = await page.textContent('[data-issues]');
   assert.match(issues, /A button has no name/);
-  assert.match(issues, /Heading jumps from H1 to H4 \("Tools"\)/);
+  assert.match(issues, /Heading jumps from H1 to H4 \("SEO tools"\)/);
   await page.screenshot({ path: join(shots, 'xray-bug.png') });
   await page.click('.xr-panel >> text=Close');
   assert.equal(await page.locator('.xr-layer, .xr-panel').count(), 0);
@@ -375,7 +375,7 @@ await check('first screen: the proof strip fills in with this page\'s own number
 
 await check('works with JavaScript off', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
-  assert.equal(await page.textContent('h1'), 'Ryan Wall');
+  assert.equal(await page.textContent('h1'), 'From 12.2 seconds to 1.69.');
   assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
   assert.ok(await page.$eval('#palette-open', (b) => b.hidden), 'palette button stays hidden without JS');
   assert.ok(await page.$eval('#theme-toggle', (b) => b.hidden), 'theme button stays hidden without JS');
