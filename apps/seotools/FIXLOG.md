@@ -2,6 +2,11 @@
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: Hub headings skipped a level
+- **Found by:** Lighthouse in the new CI checks. The hub went from `<h1>` straight to `<h3>` for each tool card.
+- **Why it matters:** Screen reader users jump through a page by heading level. A skipped level sounds like a missing section.
+- **Fix:** Card titles are `<h2>`. The shared `styles.css` styles `.card h2` the same as `.card h3`, so nothing looks different.
+
 ### 2026-12-07: Moved from inspect.ryanwallworkshop.com to seotools.ryanwallworkshop.com/page-inspector/
 - **Why:** One hub per topic, like the real estate site, so later SEO tools live next to this one.
 - **Watch out for:** The page's script tag was `/app.js` and the CSP in `_headers` only covered `/`. Both would have broken quietly after the move: a 404 on the script, or a tool page with no CSP. The script path now includes `/page-inspector/`, and the CSP covers `/*`.

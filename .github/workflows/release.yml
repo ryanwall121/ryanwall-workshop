@@ -1,0 +1,50 @@
+name: Release
+
+# Every push to main is a deploy (Cloudflare builds and ships main on its own). This tags that exact
+# commit and writes a GitHub Release listing the pull requests in it, so every deploy has a name
+# you can point at, compare, or roll back to. Tag format: v2026.12.09, then v2026.12.09.2 for a
+# second release the same day. See docs/github-standards.md, "Releases and tags".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create the tag and the release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag and release notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, fetch-tags: true }
+
+      - name: Pick the next tag
+        id: tag
+        run: |
+          if git tag --points-at HEAD | grep -q '^v'; then echo "This commit is already tagged."; echo "skip=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          day="v$(TZ=America/Denver date +%Y.%m.%d)"
+          n=$(git tag -l "$day" "$day.*" | wc -l)
+          if [ "$n" -eq 0 ]; then tag="$day"; else tag="$day.$((n + 1))"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Next tag: $tag"
+
+      - name: Create the release
+        if: steps.tag.outputs.skip != 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          sites=$(git diff --name-only ${prev:-$(git rev-list --max-parents=0 HEAD | tail -1)} HEAD -- apps \
+            | cut -d/ -f2 | sort -u | grep -v '^_template$' | paste -sd, - | sed 's/,/, /g')
+          gh api "repos/${GITHUB_REPOSITORY}/releases" \
+            -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="$TAG" \
+            -F generate_release_notes=true \
+            -f body="Sites changed: ${sites:-none (docs, tests or tooling only)}"
