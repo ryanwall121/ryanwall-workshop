@@ -31,6 +31,7 @@ export function startField(canvas, host, { onFps, onState } = {}) {
   worker.postMessage({
     type: 'init', canvas: offscreen, width: box.width, height: box.height,
     dpr: Math.min(2, devicePixelRatio || 1), colors: readColors(), still: motion.matches,
+    intro: document.documentElement.classList.contains('up-stage'), // the opening ripple
   }, [offscreen]);
 
   const setState = (state) => { canvas.setAttribute('data-state', state); onState?.(state); };
@@ -66,7 +67,9 @@ export function startField(canvas, host, { onFps, onState } = {}) {
     worker.postMessage({ type: 'still', still: motion.matches });
     setState(motion.matches ? 'still' : 'running');
   });
-  scheme.addEventListener('change', () => worker.postMessage({ type: 'colors', colors: readColors() }));
+  const recolor = () => worker.postMessage({ type: 'colors', colors: readColors() });
+  scheme.addEventListener('change', recolor);
+  document.addEventListener('themechange', () => { recolor(); worker.postMessage({ type: 'wave' }); }); // theme switch (theme.js)
 
   return worker;
 }

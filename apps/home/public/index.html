@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="up-reveal up-glow up-intro up-cards up-count up-grain up-links">
+<html lang="en" class="up-reveal up-glow up-intro up-cards up-count up-grain up-links up-stage">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,9 +26,11 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <script src="/theme-init.js"></script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/home.css">
   <link rel="stylesheet" href="/polish.css">
+  <link rel="stylesheet" href="/features.css">
   <link rel="modulepreload" href="/js/field.js">
 
   <script type="application/ld+json">
@@ -109,6 +111,10 @@
           <span class="visually-hidden">Search the site</span>
           <kbd data-mod-key>Ctrl</kbd><kbd>K</kbd>
         </button>
+        <button type="button" class="icon-btn" id="theme-toggle" hidden aria-label="Switch theme">
+          <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
       </nav>
     </div>
   </header>
@@ -121,7 +127,19 @@
         <h1 id="hero-title">Ryan Wall</h1>
         <!-- DRAFT intro: Ryan to confirm or replace -->
         <p class="lede">Marketer and technical SEO with eleven years in WordPress, site performance and local search. This is where I build JavaScript tools with an AI pair programmer, then test them properly and keep notes on everything that broke.</p>
+        <p class="hero-cta">
+          <a class="cta cta-main" href="#tools">See the tools</a>
+          <a class="cta" href="#under-the-hood">How this page works</a>
+        </p>
         <p class="hero-hint muted">Move your pointer over the dots. They have opinions about personal space.</p>
+      </div>
+      <div class="wrap">
+        <dl class="proof" id="proof" aria-label="This page, measured live in your browser">
+          <div><dt>Main content showed up in</dt><dd data-proof="LCP">–</dd></div>
+          <div><dt>Layout shift</dt><dd data-proof="CLS">–</dd></div>
+          <div><dt>JavaScript on this page</dt><dd data-proof="js">–</dd></div>
+          <div><dt>Trackers</dt><dd>0</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -146,14 +164,24 @@
       -->
       <ul class="grid" id="project-grid">
         <li class="card card-feature">
-          <a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/">
+          <a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/" aria-labelledby="pi-name" aria-describedby="pi-desc">
             <p class="card-kicker">Technical SEO</p>
-            <h3>Page Inspector</h3>
-            <p>Paste a URL and see what a search engine sees: redirect chain, snippet preview measured in pixels, heading outline, structured data checks and local SEO checks. It remembers your last run, so the next one shows what changed.</p>
+            <h3 id="pi-name">Page Inspector</h3>
+            <p id="pi-desc">Paste a URL and see what a search engine sees: redirect chain, snippet preview measured in pixels, heading outline, structured data checks and local SEO checks. It remembers your last run, so the next one shows what changed.</p>
           </a>
           <ul class="tags" aria-label="Built with">
             <li>Cloudflare Worker</li><li>DOMParser</li><li>IndexedDB</li><li>Canvas text metrics</li>
           </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>A tiny server and a smart browser.</strong> Browsers can't read other sites' HTML, so a Cloudflare Worker fetches the page and hands it back. Every check runs in your browser.</li>
+              <li><strong>A locked-down fetcher.</strong> A public URL fetcher is a classic way into private networks. Every URL and every redirect hop is checked before the next request, and only requests from this site are accepted.</li>
+              <li><strong>Snippets measured in pixels.</strong> The preview measures text on a canvas and binary-searches for the word where Google would cut it off.</li>
+              <li><strong>Tested against a broken page.</strong> The checks are pure functions with unit tests, and an end-to-end test runs the real Worker against a page with known problems planted in it.</li>
+            </ul>
+          </template>
         </li>
       </ul>
       <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
@@ -166,14 +194,24 @@
       </div>
       <ul class="grid" id="re-grid">
         <li class="card card-feature">
-          <a class="card-link" href="https://realestate.ryanwallworkshop.com/">
+          <a class="card-link" href="https://realestate.ryanwallworkshop.com/" aria-labelledby="re-name" aria-describedby="re-desc">
             <p class="card-kicker">Buy and hold</p>
-            <h3>Real Estate Tools</h3>
-            <p>A US market map, a rental deal analyzer and a set of planning calculators for buy-and-hold investors. Size up a market, run the numbers on a deal, then plan the path to financial freedom.</p>
+            <h3 id="re-name">Real Estate Tools</h3>
+            <p id="re-desc">A US market map, a rental deal analyzer and a set of planning calculators for buy-and-hold investors. Size up a market, run the numbers on a deal, then plan the path to financial freedom.</p>
           </a>
           <ul class="tags" aria-label="Built with">
             <li>SVG map</li><li>Open data</li><li>Calculators</li>
           </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>Three tools on one site.</strong> The Housing Market Map, the Stewardship Toolkit of calculators and the Triple X Factor planner.</li>
+              <li><strong>It loads what you look at.</strong> The map's zip code data is split into 64 files, and a metro's zips download only when you open that metro.</li>
+              <li><strong>Public data, credited.</strong> Census, BLS, HUD and Redfin numbers, with every source listed on the map page.</li>
+              <li><strong>No framework.</strong> The map, its panels and its search are plain JavaScript.</li>
+            </ul>
+          </template>
         </li>
       </ul>
           </section>
@@ -221,15 +259,40 @@
         <div class="panel how">
           <h3>How the page does it</h3>
           <dl>
-            <dt>The dots</dt>
-            <dd>An <code>OffscreenCanvas</code> handed to a Web Worker. The main thread only forwards pointer positions, so the animation can't make a click feel slow. It pauses when it's off screen or the tab is hidden, and holds still if your system asks for reduced motion.</dd>
             <dt>The numbers</dt>
             <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same rules Chrome reports to Google.</dd>
             <dt>The search</dt>
             <dd>Press <kbd data-mod-key>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>. A fuzzy matcher scores every alignment of your letters with a small dynamic program, favoring word starts and runs. It builds its list from the page, so new tools show up without extra code.</dd>
+            <dt>Accessibility</dt>
+            <dd>Turn on the X-ray to see this page the way a screen reader gets it: landmarks, heading levels, tab order and the name each control announces. It checks for missing names, skipped heading levels and targets under 24 pixels (WCAG 2.2).
+              <button type="button" class="xr-toggle" data-xray-toggle aria-pressed="false" hidden>Turn on the X-ray</button></dd>
             <dt>The rest</dt>
             <dd>Plain HTML, CSS and ES modules. No framework, no build step, a strict Content Security Policy, and tests for every pure function.</dd>
           </dl>
+        </div>
+      </div>
+
+      <div class="story" id="story">
+        <h3 class="story-title">How the dots stay out of your way</h3>
+        <div class="story-grid">
+          <ol class="story-steps">
+            <li data-step="1"><strong>You move the pointer.</strong> The main thread, the part of the browser that also handles your clicks and typing, notes where it is, at most once per frame.</li>
+            <li data-step="2"><strong>It sends a Web Worker two numbers.</strong> Just x and y. Posting that message is the main thread's whole job.</li>
+            <li data-step="3"><strong>The worker does the drawing.</strong> It moves the dots and paints them on an <code>OffscreenCanvas</code> the page handed over at startup. It pauses when the hero is off screen or the tab is hidden.</li>
+            <li data-step="4"><strong>The main thread stays free.</strong> The heavy work never touched it, so a click anywhere on the page gets an answer right away. The INP number above is the proof.</li>
+          </ol>
+          <figure class="story-fig" aria-hidden="true">
+            <span class="story-prog"></span>
+            <svg viewBox="0 0 320 290">
+              <path class="st-wire" id="st-w1" d="M160 70 V120"/>
+              <path class="st-wire" id="st-w2" d="M160 170 V220"/>
+              <path class="st-wire" id="st-w3" d="M230 245 H285 V45 H230"/>
+              <g class="st-node" id="st-main"><rect x="90" y="20" width="140" height="50" rx="10"/><text x="160" y="42">Main thread</text><text class="st-sub" id="st-main-sub" x="160" y="59">clicks and keys</text></g>
+              <g class="st-node" id="st-worker"><rect x="90" y="120" width="140" height="50" rx="10"/><text x="160" y="142">Web Worker</text><text class="st-sub" x="160" y="159">dot math</text></g>
+              <g class="st-node" id="st-canvas"><rect x="90" y="220" width="140" height="50" rx="10"/><text x="160" y="242">OffscreenCanvas</text><text class="st-sub" x="160" y="259">frames to screen</text></g>
+              <circle class="st-packet" id="st-packet" r="6" cx="160" cy="70"/>
+            </svg>
+          </figure>
         </div>
       </div>
     </section>
@@ -240,6 +303,18 @@
       <p>Plain HTML, CSS and JavaScript. No framework, no build step, no tracking scripts. Every tool here is a separate static site on Cloudflare's edge.</p>
     </section>
   </main>
+
+  <dialog id="tool-sheet" class="tool-sheet" aria-labelledby="sheet-title">
+    <div class="sheet">
+      <p class="card-kicker" data-sheet-kicker></p>
+      <h2 id="sheet-title" tabindex="-1"></h2>
+      <div class="sheet-body" data-sheet-body></div>
+      <div class="sheet-actions">
+        <a class="sheet-open" data-sheet-open href="/">Open</a>
+        <button type="button" class="sheet-close" data-sheet-close>Close</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="palette" class="palette" aria-label="Search the site">
     <div class="palette-box">

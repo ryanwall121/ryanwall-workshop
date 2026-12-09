@@ -4,6 +4,49 @@
 // aria-activedescendant points at the highlighted option.
 import { search, highlight } from './fuzzy.js';
 
+// Actions other modules add (switch theme, X-ray, copy link...). Each source is a function, so
+// labels can follow the current state ("Switch to dark theme" vs "Switch to light theme").
+const sources = [];
+export function addCommands(fn) { sources.push(fn); }
+
+const RECENT_KEY = 'palette-recent';
+const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } };
+const keyOf = (cmd) => cmd.id || cmd.label; // actions whose label flips ("Switch to dark/light theme") keep one id
+function remember(cmd) {
+  const k = keyOf(cmd);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify([k, ...readRecent().filter((l) => l !== k)].slice(0, 3))); } catch { /* not saved */ }
+}
+
+/**
+ * With an empty search, the last few commands you ran come first, marked "Recent".
+ * Results are the fuzzy search's { item, indices } objects; recent holds ids (or labels), newest first.
+ */
+export function withRecent(results, recent) {
+  const picked = [];
+  for (const k of recent) {
+    const hit = results.find((r) => keyOf(r.item) === k);
+    if (hit) picked.push({ ...hit, item: { ...hit.item, group: 'Recent' } });
+  }
+  const used = new Set(picked.map((r) => keyOf(r.item)));
+  return [...picked, ...results.filter((r) => !used.has(keyOf(r.item)))];
+}
+
+/** A short message at the bottom of the screen, read out by screen readers (role="status"). */
+export function toast(message) {
+  let box = document.getElementById('toast');
+  if (!box) {
+    box = document.createElement('p');
+    box.id = 'toast';
+    box.className = 'toast';
+    box.setAttribute('role', 'status');
+    document.body.append(box);
+  }
+  box.textContent = message;
+  box.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => box.classList.remove('show'), 2200);
+}
+
 /** Collect commands from the page itself, so a new project card shows up here with no extra work. */
 export function collectCommands(doc = document) {
   const cmds = [];
@@ -17,6 +60,9 @@ export function collectCommands(doc = document) {
   }
   for (const a of doc.querySelectorAll('[data-palette-action]')) {
     cmds.push({ group: 'Do', label: a.dataset.paletteAction, keywords: a.dataset.keywords || '', href: a.href });
+  }
+  for (const fn of sources) {
+    try { cmds.push(...fn().map((c) => ({ group: 'Do', keywords: '', href: '', ...c }))); } catch { /* one bad source shouldn't empty the palette */ }
   }
   return cmds;
 }
@@ -33,6 +79,7 @@ export function startPalette(dialog, trigger) {
 
   function render() {
     results = search(commands, input.value, (c) => c.label, (c) => `${c.group} ${c.keywords}`);
+    if (!input.value.trim()) results = withRecent(results, readRecent());
     active = Math.min(active, Math.max(0, results.length - 1));
     list.replaceChildren(...results.map(({ item, indices }, i) => {
       const li = document.createElement('li');
@@ -65,7 +112,10 @@ export function startPalette(dialog, trigger) {
 
   function run(cmd) {
     dialog.close();
-    if (cmd.href.startsWith('#')) {
+    remember(cmd);
+    if (cmd.run) {
+      cmd.run();
+    } else if (cmd.href.startsWith('#')) {
       const target = document.querySelector(cmd.href);
       history.pushState(null, '', cmd.href);
       target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

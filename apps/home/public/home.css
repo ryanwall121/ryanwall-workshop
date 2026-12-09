@@ -8,7 +8,7 @@ code { font: .92em var(--mono); }
 
 /* Status colors for the vitals panel. "Poor" is a crimson, well away from the rust accent,
    so a bad score never looks like a link or a highlight. */
-:root { --status-poor: #c2185b; }
+:root { --status-poor: #c2185b; }  /* dark value set below */
 
 /* Header: nav + palette button */
 .header-nav { display: flex; align-items: center; gap: 1.25rem; }
@@ -55,14 +55,12 @@ section[tabindex="-1"]:focus { outline: none; }
 .m-name .muted { font-weight: 400; font-size: .85rem; }
 .m-value { font: 600 1rem var(--mono); font-variant-numeric: tabular-nums; }
 .m-rating { font: 500 .72rem/1 var(--mono); padding: .3rem .45rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.m-rating[data-rating="good"] { color: #1d7a43; border-color: currentColor; }
-.m-rating[data-rating="needs-improvement"] { color: #9a6500; border-color: currentColor; }
+/* light-dark() follows color-scheme, which the theme switch sets, so one rule covers the system
+   setting and an explicit pick. Browsers without light-dark() keep the light value above it. */
+.m-rating[data-rating="good"] { color: #1d7a43; color: light-dark(#1d7a43, #5fd08f); border-color: currentColor; }
+.m-rating[data-rating="needs-improvement"] { color: #9a6500; color: light-dark(#9a6500, #f2b84b); border-color: currentColor; }
 .m-rating[data-rating="poor"] { color: var(--status-poor); border-color: currentColor; }
-@media (prefers-color-scheme: dark) {
-  .m-rating[data-rating="good"] { color: #5fd08f; }
-  .m-rating[data-rating="needs-improvement"] { color: #f2b84b; }
-  :root { --status-poor: #ff7096; }
-}
+:root { --status-poor: light-dark(#c2185b, #ff7096); }
 /* Three equal bands: good | needs work | poor. vitals.js position() maps values onto it. */
 .m-track {
   grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px;

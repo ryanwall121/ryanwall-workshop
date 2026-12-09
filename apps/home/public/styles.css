@@ -14,8 +14,21 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
+/* Dark tokens apply when the system asks for dark, unless the visitor picked light on the home
+   page's theme switch (data-theme on <html>). The block is repeated for an explicit dark pick. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16181d;
+  --surface: #1f2229;
+  --text: #ebe7e0;
+  --muted: #a3a8b3;
+  --line: #2f333c;
+  --accent: #f0875f;
+  --accent-ink: #16181d;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #16181d;
     --surface: #1f2229;
     --text: #ebe7e0;

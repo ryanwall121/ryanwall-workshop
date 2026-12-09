@@ -20,6 +20,8 @@ export function startMetrics(root) {
     pill.dataset.rating = rating || '';
     row.querySelector('.m-marker').style.setProperty('--pos', position(metric, value));
     row.dataset.state = rating ? 'measured' : 'waiting';
+    // The hero's proof strip (proof.js) shows a few of these too.
+    if (value != null) document.dispatchEvent(new CustomEvent('vital', { detail: { metric, value, text: format(metric, value), rating } }));
   }
   function unsupported(metric) {
     const row = rows[metric];
