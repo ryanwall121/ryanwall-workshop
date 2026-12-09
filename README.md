@@ -29,7 +29,17 @@ scripts/
 docs/
   cloudflare-setup.md   dashboard steps for the home page and each new site
   site-polish.md        what every page should have (icons, share cards, SEO tags) and why
+  github-standards.md   branches, pull requests, CI checks, release tags, rollback
+  wordpress-promotion.md  moving WordPress changes local > dev > staging > production, with a real case study
+.github/
+  workflows/ci.yml      tests, browser tests, accessibility scan and Lighthouse on every pull request
+  workflows/release.yml tags every deploy to main (v2026.12.09) and writes release notes
+  pull_request_template.md, CODEOWNERS, rulesets/main.json (branch rules to import in Settings)
 ```
+
+## How changes ship
+
+Branch, pull request, green checks, squash merge. Every merge to `main` deploys and gets a dated release tag. Details in [docs/github-standards.md](docs/github-standards.md).
 
 ## Add a sample site
 
@@ -58,6 +68,10 @@ npm test               # unit tests for every site, plus test/site-polish.test.j
 npm run test:e2e:home  # home page in a real browser, with the production CSP applied
 npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at a fixture page
 npm run test:realestate   # every real estate page in a real browser, with the production CSP applied
+npm run test:a11y         # axe-core accessibility scan of every page, light and dark mode (WCAG 2.2 AA)
+SITE=home npm run test:lighthouse   # Lighthouse scores and Core Web Vitals limits (home, seotools or realestate)
 ```
+
+CI runs all of these on every pull request.
 
 Screenshots from the e2e run go to `test-results/` (git-ignored).

@@ -12,9 +12,12 @@
     "test:e2e:seotools": "node apps/seotools/test/e2e.mjs",
     "dev:seotools": "npx wrangler dev --config apps/seotools/wrangler.jsonc",
     "test:realestate": "node apps/realestate/test/smoke.mjs",
-    "sync:realestate": "node scripts/sync-realestate.mjs ../wealthbuilders-tools"
+    "sync:realestate": "node scripts/sync-realestate.mjs ../wealthbuilders-tools",
+    "test:a11y": "node test/a11y.mjs",
+    "test:lighthouse": "npx @lhci/cli@0.16 autorun"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.63.0"
   }
 }
