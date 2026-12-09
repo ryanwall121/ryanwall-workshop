@@ -34,7 +34,3 @@
 
 - [ ] Something broke while building this, and I added it to the site's `FIXLOG.md`
 - [ ] Nothing worth logging
-
-## AI help
-
-<!-- Which parts were written or reviewed with an AI tool (Claude Code, etc.). Every line was read and understood before merging. -->

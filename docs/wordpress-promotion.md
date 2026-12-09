@@ -4,7 +4,7 @@ How a change moves from a laptop to a live WordPress site: local, dev, staging, 
 
 The sites in this repo are static, so a rollback there is just older files. WordPress is harder. Code lives in Git, but content, settings and plugin data live in a database that keeps changing while you work. Most WordPress deploy trouble comes from treating the database like code.
 
-This is the process I'd run for a team managing several WordPress sites. The case study at the end is a real production fix from 2025, and a lot of this runbook comes from what that fix taught me. Written with help from Claude Code.
+This is the promotion process for a team managing several WordPress sites. The case study at the end is a production fix I shipped in 2025, and a lot of this runbook comes from what that fix taught me.
 
 ## The one rule
 

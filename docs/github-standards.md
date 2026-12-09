@@ -4,8 +4,6 @@ How code gets from an idea to the live sites in this repo: branches, pull reques
 
 The workshop is mostly a one-person repo, but these rules are written the way I'd run them for a team. The tools don't care how many people use them, and setting them up early is cheaper than adding them after something breaks.
 
-I wrote these standards and the CI setup with Claude Code (an AI coding tool). I read, tested and can explain every piece.
-
 ## The short version
 
 1. `main` is always live. Cloudflare deploys it on every push.
@@ -27,7 +25,6 @@ Name branches by the kind of change:
 | `fix/` | Something broken | `fix/map-layout-shift` |
 | `docs/` | Docs only | `docs/release-process` |
 | `chore/` | Tooling, dependencies, CI | `chore/update-playwright` |
-| `claude/` | Branches an AI session creates | `claude/project-thread-1oqzf3` |
 | `sync/` | The weekly real estate sync bot | `sync/realestate-2026-12-14` |
 
 Keep branches small and short. A branch that lives more than a few days should probably be two pull requests. Delete the branch after it merges (the repo does this automatically).
@@ -41,7 +38,6 @@ Every PR uses the template in `.github/pull_request_template.md`. It asks for:
 - **How it was checked**, including keyboard and screen reader checks for anything interactive. Automated scans catch about a third to half of accessibility problems. The rest takes a person.
 - **Risk and rollback.** Most changes undo with a revert. Anything that can't (data, DNS, Cloudflare settings) gets spelled out.
 - **Fix log.** If something broke along the way, it goes in that site's `FIXLOG.md`. That log is the real record of how the code got where it is.
-- **AI help.** What was written or reviewed with an AI tool.
 
 Title: a plain sentence that starts with a verb and says what a visitor would notice. "Fix layout shift on the housing map," not "map fixes" or "update index.html."
 
