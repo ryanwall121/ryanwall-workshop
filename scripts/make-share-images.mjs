@@ -3,7 +3,7 @@
 // when someone pastes a link (the og:image). One per page listed in PAGES.
 // Usage: npm run share-images            (all pages)
 //        npm run share-images -- seotools (one site)
-// The home page's og.png is drawn by hand and is not listed here.
+// The home page's own og.png is drawn by hand and is not listed here; its subpages are.
 // Text uses Inter when it's installed and the system font otherwise, so regenerate on a
 // machine with Inter (https://rsms.me/inter/) to match the committed images exactly.
 import { writeFile } from 'node:fs/promises';
@@ -23,12 +23,18 @@ export const PAGES = [
   ['realestate', '/housing-market-map/', 'Real Estate Tools', 'Housing Market Map', 'Every US metro, county, city and zip, colored by the numbers that matter to landlords.'],
   ['realestate', '/toolkit/', 'Real Estate Tools', 'Stewardship Toolkit', 'Deal analyzer, BRRRR, debt snowball, freedom number and more, in one place.'],
   ['realestate', '/triple-x/', 'Real Estate Tools', 'Triple X Factor planner', 'Plan the three crossovers and track your months against the plan.'],
+  ['home', '/case-studies/', 'Ryan Wall Workshop', 'Case studies', 'Real production fixes, start to finish, with the numbers before and after.'],
+  ['home', '/case-studies/slow-database-query/', 'Case study', 'The 55,000-row problem', 'One Toolset query, a composite index, and errors from 98.7% to under 1%.'],
+  ['home', '/case-studies/homepage-speed/', 'Case study', 'The 12-second homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
 ];
+
+// The home page lives on the bare domain; every other site is a subdomain.
+const hostOf = (site) => (site === 'home' ? 'ryanwallworkshop.com' : `${site}.ryanwallworkshop.com`);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function shareHtml({ site, path, eyebrow, title, description }) {
-  const host = `${site}.ryanwallworkshop.com${path === '/' ? '' : path.replace(/\/$/, '')}`;
+  const host = `${hostOf(site)}${path === '/' ? '' : path.replace(/\/$/, '')}`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   *{box-sizing:border-box}
   body{margin:0;width:1200px;height:630px;background:#f6f3ee;color:#1d1f24;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;position:relative;overflow:hidden}
@@ -49,7 +55,7 @@ export function shareHtml({ site, path, eyebrow, title, description }) {
 export function shareImage(site, path) {
   return {
     file: join(root, 'apps', site, 'public', ...path.split('/').filter(Boolean), 'og.png'),
-    url: `https://${site}.ryanwallworkshop.com${path}og.png`,
+    url: `https://${hostOf(site)}${path}og.png`,
   };
 }
 

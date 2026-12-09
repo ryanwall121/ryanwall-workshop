@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: Case study pages, moved from preview to the site
+- **CSP blocked the inline styles.** The previews set bar widths and colors with `style="..."` attributes. The site's policy is `style-src 'self'`, so those would have been dropped silently and the bars would have rendered empty. Fix: utility classes in `case-study.css` (`w40` to `w92`, `bg-good`, `bg-bad` and so on) for fixed values, and JavaScript CSSOM (`el.style.width = ...`), which the policy allows, for values that animate.
+- **Each new path needed its own CSP line.** `_headers` sets the policy per path, so `/case-studies/...` had none at first. Added explicit entries, and the new e2e test reads the policy for each path from `_headers` so a missing one fails the test.
+- **Reduced motion showed numbers that never happened.** The first version stepped the animation in coarse chunks, so a gauge could stop at 43%, a value the real data never had. Now each scene jumps between its real start and end states, and counters only show real counts.
+- **Phone overflow.** Absolute-positioned labels in the trace, stack and DevTools scenes ran off a 390 px screen. Those containers now flow normally on small screens, long frame names wrap with `overflow-wrap: anywhere`, and the e2e test fails if the page is wider than the phone.
+- **Test:** `npm run test:e2e:case-studies` scrolls every page top to bottom with the production CSP, on desktop, a 390 px phone and reduced motion, and fails on any console error, CSP violation or horizontal overflow.
+
 ### 2026-12-08: The accessibility X-ray failed its own page on the first run
 - **Symptom:** The first time the new X-ray ran over the home page it reported three problems: the nav links (Tools, Under the hood, About) were 20 pixels tall, under the 24 by 24 minimum in WCAG 2.2 (2.5.8). It also listed each tool card's link name as the whole card: "Technical SEO Page Inspector Paste a URL and see what a search engine sees..." read out in one breath.
 - **Found by:** The X-ray itself, which is the point of it.
