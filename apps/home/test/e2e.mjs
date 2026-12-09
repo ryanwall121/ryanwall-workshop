@@ -166,7 +166,7 @@ await check('polish: below-the-fold blocks rise in, on-screen ones never hide, n
   assert.equal(hiddenAbove, 0);
   assert.ok(await page.$$eval('.rv:not(.in)', (els) => els.length) > 0, 'blocks further down wait to be revealed');
   // The intro paragraph is still plain text, one node, unchanged by the polish.
-  assert.match(await page.textContent('.hero .lede'), /^Marketer and technical SEO/);
+  assert.match(await page.textContent('.hero .lede'), /^Eleven years building WordPress sites/);
 
   await page.locator('#metrics').scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
@@ -230,6 +230,8 @@ await check('dark mode and a phone-sized screen', async () => {
   const { page, context, errors } = await openPage({ colorScheme: 'dark', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await page.waitForSelector('#field[data-state="running"]', { timeout: 5000 });
   // Tapping a card must not leave it lifted (sticky :hover on touch screens).
+  await page.locator('#project-grid .card').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900); // let the scroll reveal finish, it moves the card too
   await page.hover('#project-grid .card');
   await page.waitForTimeout(250);
   assert.equal(await page.$eval('#project-grid .card', (el) => getComputedStyle(el).transform), 'none', 'card stays put on a touch screen');
@@ -240,11 +242,145 @@ await check('dark mode and a phone-sized screen', async () => {
   await context.close();
 });
 
+await check('theme switch: wipes to dark, remembers it, and the next visit starts dark with no flash', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForSelector('#theme-toggle:not([hidden])');
+  assert.equal(await page.getAttribute('#theme-toggle', 'aria-label'), 'Switch to dark theme');
+  await page.click('#theme-toggle');
+  await page.waitForTimeout(800);
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(22, 24, 29)');
+  assert.equal(await page.getAttribute('#theme-toggle', 'aria-label'), 'Switch to light theme');
+  assert.equal(await page.getAttribute('meta[name="theme-color"]', 'content'), '#16181d');
+  // Next visit, with main.js held back: the saved theme must already be on before any module runs.
+  delayMain = 600;
+  try {
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.getAttribute('html', 'data-theme'), 'dark', 'theme-init.js set it before first paint');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(22, 24, 29)');
+  } finally { delayMain = 0; }
+  await page.screenshot({ path: join(shots, 'theme-dark.png') });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('tag explainers: a tag opens its note, Esc closes it and focus returns to the tag', async () => {
+  const { page, context, errors } = await openPage();
+  const tag = page.locator('#project-grid .tag-btn', { hasText: 'IndexedDB' });
+  await tag.click();
+  const tip = page.locator('.tip:popover-open');
+  assert.equal(await tip.count(), 1);
+  assert.match(await tip.textContent(), /database inside your browser/);
+  // It sits next to its tag, not in a corner of the screen.
+  const [t, b] = [await tip.boundingBox(), await tag.boundingBox()];
+  assert.ok(Math.abs(t.y + t.height - b.y) < 20 || Math.abs(t.y - (b.y + b.height)) < 20, `note is next to the tag (${t.y}, ${b.y})`);
+  await page.screenshot({ path: join(shots, 'tag-note.png') });
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.tip:popover-open').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'IndexedDB');
+  assert.equal(await page.locator('#re-grid .tags li', { hasText: 'Calculators' }).locator('button').count(), 0, 'tags without a note stay plain');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('"How it\'s built": the card opens into a dialog with its notes, Esc returns to the card', async () => {
+  const { page, context, errors } = await openPage();
+  const btn = page.locator('#project-grid [data-details]');
+  await btn.click();
+  await page.waitForTimeout(600);
+  assert.ok(await page.$eval('#tool-sheet', (d) => d.open));
+  assert.equal(await page.textContent('#sheet-title'), 'Page Inspector');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'sheet-title', 'focus lands on the title');
+  assert.match(await page.textContent('#tool-sheet'), /A locked-down fetcher/);
+  assert.equal(await page.getAttribute('[data-sheet-open]', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
+  await page.screenshot({ path: join(shots, 'how-its-built.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+  assert.equal(await page.$eval('#tool-sheet', (d) => d.open), false);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "How it's built");
+  // The card itself still goes straight to the tool, and screen readers hear a short name for it.
+  assert.equal(await page.getAttribute('#project-grid .card-link', 'aria-labelledby'), 'pi-name');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('scroll story: the step in the middle of the screen lights its part of the diagram', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForSelector('#story.story-live');
+  await page.$eval('[data-step="3"]', (el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(500);
+  assert.equal(await page.$eval('[data-step].on', (el) => el.dataset.step), '3');
+  assert.deepEqual(await page.$$eval('#story .lit', (els) => els.map((e) => e.id).sort()), ['st-canvas', 'st-w2', 'st-worker']);
+  await page.screenshot({ path: join(shots, 'story.png') });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('accessibility X-ray: this page passes, and a planted bug is caught', async () => {
+  const { page, context, errors } = await openPage();
+  await page.click('[data-xray-toggle]');
+  await page.waitForSelector('.xr-panel');
+  assert.match(await page.textContent('[data-issues]'), /^No problems found/);
+  assert.ok(await page.locator('.xr-land').count() >= 5, 'landmarks are drawn');
+  assert.ok(await page.locator('.xr-stop').count() >= 10, 'tab stops are numbered');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: join(shots, 'xray.png') });
+  await page.click('.xr-panel >> text=Plant a bug');
+  await page.waitForTimeout(100);
+  const issues = await page.textContent('[data-issues]');
+  assert.match(issues, /A button has no name/);
+  assert.match(issues, /Heading jumps from H1 to H4 \("Tools"\)/);
+  await page.screenshot({ path: join(shots, 'xray-bug.png') });
+  await page.click('.xr-panel >> text=Close');
+  assert.equal(await page.locator('.xr-layer, .xr-panel').count(), 0);
+  assert.equal(await page.$eval('#tools-title', (h) => h.tagName), 'H2', 'closing puts the page back');
+  assert.ok(await page.getAttribute('#theme-toggle', 'aria-label'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('palette actions: switch theme by name, recent commands come first', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForSelector('#palette-open:not([hidden])');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('dark');
+  assert.equal(await page.locator('#palette-list [role="option"] .cmd-label').first().textContent(), 'Switch to dark theme');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(800);
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
+  await page.keyboard.press('Control+k');
+  const first = page.locator('#palette-list [role="option"]').first();
+  assert.equal(await first.locator('.cmd-group').textContent(), 'Recent');
+  // The same command, now pointing the other way: recents are kept by id, not by label.
+  assert.equal(await first.locator('.cmd-label').textContent(), 'Switch to light theme');
+  await page.keyboard.type('x-ray');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.xr-panel');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('first screen: the proof strip fills in with this page\'s own numbers', async () => {
+  const { page, context, errors } = await openPage();
+  await page.waitForFunction(() => /\d/.test(document.querySelector('[data-proof="LCP"]').textContent), null, { timeout: 5000 });
+  assert.equal(await page.textContent('[data-proof="CLS"]'), '0');
+  assert.match(await page.textContent('[data-proof="js"]'), /^\d+(\.\d)? KB$/);
+  // The proof strip is part of the first screen on a laptop.
+  const box = await page.locator('#proof').boundingBox();
+  assert.ok(box.y + box.height <= 900, `proof strip visible without scrolling (bottom at ${box.y + box.height})`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 await check('works with JavaScript off', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   assert.equal(await page.textContent('h1'), 'Ryan Wall');
   assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
   assert.ok(await page.$eval('#palette-open', (b) => b.hidden), 'palette button stays hidden without JS');
+  assert.ok(await page.$eval('#theme-toggle', (b) => b.hidden), 'theme button stays hidden without JS');
+  assert.equal(await page.locator('[data-details]:visible, [data-xray-toggle]:visible').count(), 0, 'no buttons that would do nothing');
+  assert.equal(await page.$eval('[data-proof="LCP"]', (el) => getComputedStyle(el).visibility), 'hidden', 'no empty dashes in the proof strip');
+  assert.equal(await page.$$eval('[data-step]', (els) => els.every((e) => getComputedStyle(e).opacity === '1')), true, 'every story step readable');
   await context.close();
 });
 

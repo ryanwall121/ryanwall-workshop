@@ -1,7 +1,7 @@
 // Draws the hero dot field on an OffscreenCanvas, inside a Web Worker.
 // The main thread only forwards pointer positions, so the animation can't slow down
 // scrolling, clicks or typing, and the page's INP stays clean while it runs.
-import { gridPoints, displace, approach, DEFAULTS } from './field-math.js';
+import { gridPoints, displace, approach, addRipple, waveAt, DEFAULTS } from './field-math.js';
 
 let ctx, canvas, w = 0, h = 0, dpr = 1;
 let pts = new Float32Array(0);
@@ -11,6 +11,8 @@ let target = null;                                 // where the pointer is, or n
 const pointer = { x: 0, y: 0, strength: 0 };      // eased copy that the field actually reacts to
 let last = 0, frames = 0, fpsSince = 0;
 const tmp = new Float32Array(3);
+let waveStart = -1;                                // when the current ripple began, or -1 for none
+let wave = null;
 
 // Safari's workers had no requestAnimationFrame until recently; fall back to a timer.
 const nextFrame = self.requestAnimationFrame
@@ -36,6 +38,7 @@ function draw(t, opts = DEFAULTS) {
   const hot = [];
   for (let i = 0; i < pts.length; i += 2) {
     displace(pts[i], pts[i + 1], t, pointer, tmp, opts);
+    if (wave) addRipple(tmp, pts[i], pts[i + 1], wave);
     if (tmp[2] > 0.02) { hot.push(tmp[0], tmp[1], tmp[2]); continue; }
     ctx.moveTo(tmp[0] + 1.3, tmp[1]);
     ctx.arc(tmp[0], tmp[1], 1.3, 0, Math.PI * 2);
@@ -64,6 +67,9 @@ function tick(now) {
     pointer.y = pointer.strength > 0.01 ? approach(pointer.y, target.y, dt) : target.y;
   }
   pointer.strength = approach(pointer.strength, target ? 1 : 0, dt, 140);
+  // The ring starts where the field is most visible (the hero mask is centered at 75% 50%).
+  wave = waveStart >= 0 ? waveAt(now - waveStart, w, h, w * 0.72, h * 0.5) : null;
+  if (!wave && waveStart >= 0 && now > waveStart) waveStart = -1;
   draw(now);
 
   frames++;
@@ -90,6 +96,7 @@ self.onmessage = ({ data }) => {
       resize(data.width, data.height, data.dpr);
       still ? drawStill() : draw(0); // one frame right away, so there's never an empty hero
       self.postMessage({ type: 'ready' });
+      if (data.intro && !still) waveStart = performance.now() + 250;
       start();
       break;
     case 'resize': resize(data.width, data.height, data.dpr); still ? drawStill() : draw(performance.now()); break;
@@ -104,6 +111,7 @@ self.onmessage = ({ data }) => {
         drawStill();
       }
       break;
+    case 'wave': if (!still) waveStart = performance.now(); break;
     case 'play': start(); break;
     case 'pause': running = false; break;
     case 'still':

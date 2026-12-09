@@ -9,6 +9,36 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Phone overflow.** Absolute-positioned labels in the trace, stack and DevTools scenes ran off a 390 px screen. Those containers now flow normally on small screens, long frame names wrap with `overflow-wrap: anywhere`, and the e2e test fails if the page is wider than the phone.
 - **Test:** `npm run test:e2e:case-studies` scrolls every page top to bottom with the production CSP, on desktop, a 390 px phone and reduced motion, and fails on any console error, CSP violation or horizontal overflow.
 
+### 2026-12-08: The accessibility X-ray failed its own page on the first run
+- **Symptom:** The first time the new X-ray ran over the home page it reported three problems: the nav links (Tools, Under the hood, About) were 20 pixels tall, under the 24 by 24 minimum in WCAG 2.2 (2.5.8). It also listed each tool card's link name as the whole card: "Technical SEO Page Inspector Paste a URL and see what a search engine sees..." read out in one breath.
+- **Found by:** The X-ray itself, which is the point of it.
+- **Fix:** Nav links get a little vertical padding (`display: inline-block; padding-block: .3rem`), now 28 pixels tall. Card links use `aria-labelledby` for the tool name and `aria-describedby` for the sentence, so a screen reader says "Page Inspector, link" and then the description.
+- **Test:** The e2e test turns the X-ray on and expects "No problems found", then plants two bugs and expects both to be caught.
+
+### 2026-12-08: X-ray's planted heading bug wasn't a bug
+- **Symptom:** "Plant a bug" turned the "Under the hood" H2 into an H4 and the X-ray didn't flag it. The test failed.
+- **Cause:** The checker was right. The heading before it is the H3 on the Real Estate card, and H3 to H4 is a legal step. The planted bug was the mistake.
+- **Fix:** The planted bug now turns "Tools" into an H4, right after the H1. That one really skips two levels.
+
+### 2026-12-08: "Recent" in the palette forgot the theme command
+- **Symptom:** Run "Switch to dark theme" from the palette, open it again, and it isn't under Recent.
+- **Cause:** Recents were saved by label, and that command's label flips to "Switch to light theme" once you're in dark mode.
+- **Fix:** Commands whose label changes carry a fixed `id` (`theme`, `xray`), and recents are saved by id. Unit test covers the flip.
+
+### 2026-12-08: Sideways scroll on a phone after the vitals loaded
+- **Symptom:** On this branch at 390 pixels wide the page scrolled sideways by about 12 pixels, but only after the vitals numbers arrived.
+- **Cause:** The vitals marker is a full-width layer slid along with `transform`. Its right edge sticks out past the track, and transforms still count toward the page's scroll width.
+- **Fix:** `.m-track { overflow-x: clip }`. Clipping only sideways keeps the dot free to stick out above and below the track.
+
+### 2026-12-08: Proof strip one pixel below the first screen
+- **Symptom:** The e2e test wanted the hero's live numbers fully visible on a 900 pixel tall laptop screen. Bottom edge: 901.
+- **Cause:** The hero's height was the screen minus the 4rem header, but the header also has a 1 pixel border.
+- **Fix:** `calc(100svh - 4rem - 1px)`.
+
+### 2026-12-08: The theme switch had to work before any JavaScript module runs
+- **Not a bug yet, a trap avoided.** Modules load deferred, so a theme set by `main.js` would paint the light theme first, then flash to dark on every visit. The page's CSP forbids inline scripts, so the usual inline snippet wasn't an option either.
+- **Fix:** `theme-init.js`, seven lines, loaded as a plain blocking script before the stylesheets. The e2e test delays `main.js` and checks the saved theme is already on.
+
 ### 2026-12-07: "Move your pointer over the dots" and the dots didn't move
 - **Symptom:** Ryan, on Windows Chrome: the hint invites you to move your pointer, but nothing happened.
 - **Cause (most likely, not confirmed on his PC):** Windows with "Animation effects" turned off makes Chrome report `prefers-reduced-motion: reduce`. In that mode the worker drew one still frame and then ignored the pointer completely, while the hint kept making a promise the page wasn't keeping. Every e2e test ran with motion on, except one that only checked the still frame existed.

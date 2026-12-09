@@ -54,3 +54,31 @@ export function displace(x, y, t, pointer, out, o = DEFAULTS) {
 export function approach(current, target, dtMs, halfLifeMs = 90) {
   return target + (current - target) * Math.pow(0.5, dtMs / halfLifeMs);
 }
+
+/**
+ * A ring that travels out from a point, lifting the dots it passes and lighting them up.
+ * Plays once as the page opens and again when the theme changes.
+ * wave: { x, y, r (current radius), width, amp (0..1, fades as the ring grows) }.
+ * Adds to a displace() result in place, so the two effects stack.
+ */
+export function addRipple(out, x, y, wave) {
+  if (!wave || wave.amp <= 0) return out;
+  const vx = x - wave.x, vy = y - wave.y;
+  const d = Math.hypot(vx, vy);
+  const k = (d - wave.r) / wave.width;
+  if (k < -3 || k > 3 || d < 0.0001) return out; // far from the ring: nothing to add
+  const f = Math.exp(-k * k) * wave.amp;
+  out[0] += (vx / d) * f * 14;
+  out[1] += (vy / d) * f * 14;
+  out[2] = Math.max(out[2], f * 0.9);
+  return out;
+}
+
+/** Ring radius and strength at elapsed ms. Null once the ring has left the canvas. */
+export function waveAt(elapsed, w, h, ox, oy, speed = 0.75) {
+  if (elapsed < 0) return null;
+  const r = elapsed * speed;
+  const far = Math.max(Math.hypot(ox, oy), Math.hypot(w - ox, oy), Math.hypot(ox, h - oy), Math.hypot(w - ox, h - oy));
+  if (r > far + 120) return null;
+  return { x: ox, y: oy, r, width: 46, amp: Math.max(0, 1 - r / (far + 120)) };
+}
