@@ -283,7 +283,7 @@ await check('tag explainers: a tag opens its note, Esc closes it and focus retur
 
 await check('"How it\'s built": the card opens into a dialog with its notes, Esc returns to the card', async () => {
   const { page, context, errors } = await openPage();
-  const btn = page.locator('#project-grid [data-details]');
+  const btn = page.locator('#project-grid [data-details]').first(); // Page Inspector's card
   await btn.click();
   await page.waitForTimeout(600);
   assert.ok(await page.$eval('#tool-sheet', (d) => d.open));

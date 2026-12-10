@@ -107,6 +107,19 @@
               "isAccessibleForFree": true,
               "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
             }
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "item": {
+              "@type": "WebApplication",
+              "name": "Component Library",
+              "url": "https://components.ryanwallworkshop.com/",
+              "applicationCategory": "DeveloperApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
           }
         ]
       }
@@ -163,7 +176,7 @@
             <li><a href="https://seotools.ryanwallworkshop.com/page-inspector/" data-piece="inspector"><b>Page Inspector</b><span>Technical SEO</span></a></li>
             <li><a href="https://realestate.ryanwallworkshop.com/toolkit/" data-piece="toolkit"><b>Stewardship Toolkit</b><span>Deal calculators</span></a></li>
             <li><a href="https://realestate.ryanwallworkshop.com/triple-x/" data-piece="triplex"><b>Triple X Factor planner</b><span>Planning chart</span></a></li>
-            <li><a href="#bench" data-piece="components"><b>Component Library</b><span>On the bench</span></a></li>
+            <li><a href="https://components.ryanwallworkshop.com/" data-piece="components"><b>Component Library</b><span>Accessible UI</span></a></li>
           </ul>
         </div>
         <div class="stack" aria-hidden="true">
@@ -171,12 +184,12 @@
           <div class="slab" data-piece="inspector"><img src="/shots/inspector.webp" alt="" width="960" height="600"></div>
           <div class="slab" data-piece="toolkit"><img src="/shots/toolkit.webp" alt="" width="960" height="600" loading="lazy"></div>
           <div class="slab" data-piece="triplex"><img src="/shots/triplex.webp" alt="" width="960" height="600" loading="lazy"></div>
-          <div class="slab slab-wip" data-piece="components"><img src="/shots/components.webp" alt="" width="960" height="600" loading="lazy"></div>
+          <div class="slab" data-piece="components"><img src="/shots/components.webp" alt="" width="960" height="600" loading="lazy"></div>
           <span class="slab-tag" data-piece="map">Housing Market Map</span>
           <span class="slab-tag" data-piece="inspector">Page Inspector</span>
           <span class="slab-tag" data-piece="toolkit">Stewardship Toolkit</span>
           <span class="slab-tag" data-piece="triplex">Triple X Factor planner</span>
-          <span class="slab-tag" data-piece="components">Component Library <i>on the bench</i></span>
+          <span class="slab-tag" data-piece="components">Component Library</span>
         </div>
       </div>
     </section>
@@ -264,6 +277,27 @@
             <li>SVG chart</li><li>Plain JavaScript</li>
           </ul>
         </li>
+        <li class="card">
+          <img class="card-shot" src="/shots/components.webp" alt="" width="960" height="600" loading="lazy">
+          <div class="card-main">
+            <p class="card-kicker">Accessibility</p>
+            <h3><a class="card-link" href="https://components.ryanwallworkshop.com/" data-piece="components">Component Library</a></h3>
+            <p>An accordion, tabs, a modal dialog and a CTA card built to WCAG 2.2 AA, with docs, keyboard tests and a WordPress block.</p>
+          </div>
+          <ul class="tags" aria-label="Built with">
+            <li>Vite</li><li>Custom elements</li><li>WordPress block</li>
+          </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>The browser does the hard parts.</strong> Real buttons and the native dialog element bring keyboard support and screen reader roles, so there's less code to get wrong.</li>
+              <li><strong>ARIA state drives the styles.</strong> The CSS reads aria-expanded and aria-selected, so what you see and what a screen reader announces can't disagree.</li>
+              <li><strong>One source, two platforms.</strong> The accordion's WordPress block runs the same JavaScript file as the docs site.</li>
+              <li><strong>Tested with the keyboard.</strong> Browser tests drive every component with the keyboard only, and axe and Lighthouse run on every page.</li>
+            </ul>
+          </template>
+        </li>
       </ul>
       <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
     </section>
@@ -274,12 +308,6 @@
         <p class="muted">Work in progress.</p>
       </div>
       <ul class="bench">
-        <li class="bench-item">
-          <p class="bench-status">In progress</p>
-          <h3>Component Library</h3>
-          <p>Accessible UI components for content sites, with a WordPress block.</p>
-          <img class="bench-shot" src="/shots/components.webp" alt="" width="960" height="600" loading="lazy">
-        </li>
         <li class="bench-item bench-idea">
           <p class="bench-status">Idea</p>
           <h3>Real user monitoring</h3>

@@ -11,6 +11,9 @@ export const NOTES = {
   'Canvas text metrics': 'Measures text in real pixels. Google cuts titles and descriptions by pixel width, not character count, so the snippet preview measures them the same way.',
   'SVG map': 'The map is drawn as vector shapes, so it stays sharp at any zoom, and each county or zip is an element the code can color and click.',
   'Open data': 'Public data from the Census Bureau, BLS, HUD and Redfin instead of a paid feed. The map page lists every source.',
+  'Vite': 'A build tool. It runs a dev server with live reload, then builds the docs site and the library files other sites load, minified and measured.',
+  'Custom elements': 'The browser\'s own way to define a new HTML tag, like <rw-accordion>. Each one upgrades markup already on the page, so it works in any site or CMS.',
+  'WordPress block': 'The accordion is also a block for the WordPress editor. It saves the same markup and runs the same JavaScript file as the docs site.',
 };
 
 let uid = 0;
