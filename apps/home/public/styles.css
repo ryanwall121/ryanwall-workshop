@@ -61,17 +61,41 @@ p { margin: 0 0 1rem; }
 .skip:focus { left: .5rem; }
 
 /* Header */
-.site-header { border-bottom: 1px solid var(--line); }
+/* One header for every workshop page; scripts/site-header.mjs writes the markup into each page.
+   Root domain pages add data-sticky: the header stays at the top, and js/header.js adds
+   .is-compact once the first screen scrolls away. Subdomain sites leave it off. */
+.site-header { border-bottom: 1px solid var(--line); background: var(--bg); }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.header-nav { display: flex; align-items: center; gap: 1.25rem; }
+.nav a[aria-current="page"] { color: var(--accent); }
+.site-header[data-sticky] { position: sticky; top: 0; z-index: 30; margin-bottom: 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
+  transition: margin-bottom .2s ease, box-shadow .2s ease; }
+.site-header[data-sticky] .header-row { transition: min-height .2s ease; }
+.site-header[data-sticky] .brand-mark { transition: width .2s ease, height .2s ease; }
+/* Compact: .75rem shorter, with .75rem of margin added below, so the page under it never moves. */
+.site-header.is-compact { margin-bottom: .75rem; box-shadow: 0 8px 24px -16px #0006; }
+.site-header.is-compact .header-row { min-height: 3.25rem; }
+.site-header.is-compact .brand-mark { width: 1.6rem; height: 1.6rem; }
+.header-marker { position: absolute; top: 0; left: 0; width: 1px; height: 160px; pointer-events: none; visibility: hidden; }
+/* Links to #sections land below the sticky header instead of under it. */
+html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.25rem; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header[data-sticky], .site-header[data-sticky] .header-row, .site-header[data-sticky] .brand-mark { transition: none; }
+}
+@media print { .site-header[data-sticky] { position: static; } }
 .brand { white-space: nowrap; display: inline-flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-weight: 700; }
 .brand em { font-style: normal; color: var(--muted); font-weight: 500; }
 .brand-mark { width: 2rem; height: 2rem; flex: none; }
 .brand-mark rect { fill: var(--accent); }
 .brand-mark text { fill: var(--accent-ink); }
 .nav { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
-.nav a { color: var(--text); text-decoration: none; font-weight: 500; }
+.nav a { color: var(--text); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .nav a:hover { color: var(--accent); }
-@media (max-width: 26rem) { .nav { gap: .9rem; } .brand-mark { width: 1.75rem; height: 1.75rem; } }
+@media (max-width: 34rem) { .nav .nav-wide, .brand-short em { display: none; } .header-nav .nav { gap: 1rem; } }
+@media (max-width: 26rem) { .header-nav .nav { gap: .9rem; } .brand-mark { width: 1.75rem; height: 1.75rem; } .brand em { display: none; } }
+/* Smallest phones with local links: the logo alone stands for the brand (the link keeps its aria-label). */
+@media (max-width: 22.5rem) { .brand-short span { display: none; } }
 
 /* Hero */
 .hero { padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2rem, 5vw, 3.5rem); }

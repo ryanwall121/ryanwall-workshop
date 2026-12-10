@@ -209,7 +209,8 @@ test('old real estate map URLs redirect to the new one', async () => {
 test('every real estate tool page links back to the hub and the main site', async () => {
   for (const tool of Object.values(TOOLS)) {
     const html = await readFile(join(apps, 'realestate', 'public', tool, 'index.html'), 'utf8');
-    assert.match(html, /<nav class="rww-bar" aria-label="Breadcrumb">/, tool);
+    assert.match(html, /<div class="rww-bar">.*?<nav aria-label="Breadcrumb">/, tool);
+    assert.match(html, /href="https:\/\/ryanwallworkshop\.com\/case-studies\/"/, tool);
     assert.match(html, /href="https:\/\/ryanwallworkshop\.com\/"/, tool);
     assert.match(html, /<li><a href="\/">Real Estate Tools<\/a><\/li>/, tool);
   }

@@ -16,7 +16,6 @@ code { font: .92em var(--mono); }
 :root { --status-poor: #c2185b; }  /* dark value set below */
 
 /* Header: nav + palette button */
-.header-nav { display: flex; align-items: center; gap: 1.25rem; }
 .kbd-btn { display: inline-flex; gap: .2rem; align-items: center; padding: .3rem .4rem; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
 .kbd-btn:hover { border-color: var(--accent); }
 /* Hidden until JS starts the palette, but it keeps its space: if it popped in, the nav links
@@ -249,7 +248,7 @@ section[tabindex="-1"]:focus { outline: none; }
 @media (max-width: 48rem) {
   .story-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .story-fig { order: -1; }
-  .story-live .story-fig { top: 0; z-index: 2; background: var(--bg); padding-block: .5rem; border-bottom: 1px solid var(--line); }
+  .story-live .story-fig { top: var(--sticky-h, 0); z-index: 2; background: var(--bg); padding-block: .5rem; border-bottom: 1px solid var(--line); }
   .story-fig svg { max-width: 15rem; }
   .story-live .story-steps li { min-height: 34vh; }
 }

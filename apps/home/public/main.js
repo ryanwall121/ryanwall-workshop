@@ -50,6 +50,7 @@ afterPaint().then(async () => {
   const [metrics, palette, polish, theme, tips, details, story, xray] = await Promise.all([
     load('./js/metrics.js'), load('./js/palette.js'), load('./js/polish.js'), load('./js/theme.js'),
     load('./js/tips.js'), load('./js/details.js'), load('./js/story.js'), load('./js/xray.js'),
+    load('./js/header.js'), // starts itself: the sticky header shrinks once the hero scrolls away
   ]);
   const addCommands = (fn) => palette?.addCommands(fn);
   run({

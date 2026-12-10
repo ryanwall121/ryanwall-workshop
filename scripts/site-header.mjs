@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// The one workshop header. Every page that has the marker
+//   <!-- site-header -->  ...  <!-- /site-header -->
+// gets the same markup written between the markers, so the look and links can't drift apart.
+//
+//   npm run headers           rewrite every page's header
+//   npm run headers -- --check  only report pages that are out of date (the tests run this)
+//
+// Root domain pages (apps/home) get relative links and data-sticky (styles.css, js/header.js).
+// Subdomain sites get full links back to ryanwallworkshop.com and a header that scrolls away.
+//
+// Per-page options go in the opening marker as JSON:
+//   <!-- site-header {"local":[["SEO Tools","/"]]} -->   extra links to this site's own pages, shown first
+//   <!-- site-header {"compactAfter":".hero"} -->        shrink once this element scrolls away (sticky pages)
+// The home page (apps/home/public/index.html) keeps a hand-written header because its nav carries
+// the search and theme buttons; test/site-header.test.js checks it still matches the shared look.
+
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, dirname, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const HOME = 'https://ryanwallworkshop.com';
+
+/** The workshop's main links, in order. Paths are on the root domain. */
+export const NAV = [
+  ['Tools', '/#tools'],
+  ['Case studies', '/case-studies/'],
+  ['About', '/#about'],
+];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * Header markup for one page.
+ * @param {object} o
+ * @param {boolean} [o.root]          true on the root domain: relative links and a sticky header
+ * @param {string}  [o.path]          the page's URL path, to mark the current link
+ * @param {[string,string][]} [o.local]  links to this site's own pages, shown before the main links
+ * @param {string}  [o.compactAfter]  CSS selector; sticky header shrinks once it scrolls away
+ */
+export function renderHeader({ root = false, path = '/', local = [], compactAfter } = {}) {
+  const base = root ? '' : HOME;
+  // Mark the current page. "/case-studies/" stays current on each case study too.
+  const isHere = ([, href], own) => (own ? href === path : root && !href.includes('#') && path.startsWith(href));
+  // Phones have room for the logo and about three short links. One main link hides there
+  // (class nav-wide, see styles.css): Case studies, or About when Case studies is the current page.
+  const wide = NAV.some((l) => isHere(l, false)) ? 'About' : 'Case studies';
+  const link = (l, own) => {
+    const [label, href] = l;
+    const full = own ? href : base + href;
+    const cls = !own && label === wide ? ' class="nav-wide"' : '';
+    return `          <li${cls}><a href="${esc(full)}"${isHere(l, own) ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`;
+  };
+  const attrs = root ? ` data-sticky${compactAfter ? ` data-compact-after="${esc(compactAfter)}"` : ''}` : '';
+  return [
+    `  <header class="site-header"${attrs}>`,
+    '    <div class="wrap header-row">',
+    // With longer links showing, phones also drop the word "Workshop" from the brand to make room.
+    `      <a class="brand${local.length || wide === 'About' ? ' brand-short' : ''}" href="${base}/" aria-label="Ryan Wall Workshop home">`,
+    '        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">',
+    '        <span>Ryan Wall <em>Workshop</em></span>',
+    '      </a>',
+    '      <nav aria-label="Main" class="header-nav">',
+    '        <ul class="nav">',
+    ...local.map((l) => link(l, true)),
+    ...NAV.map((l) => link(l, false)),
+    '        </ul>',
+    '      </nav>',
+    '    </div>',
+    '  </header>',
+  ].join('\n');
+}
+
+const OPEN = /<!-- site-header(?: (\{.*?\}))? -->/;
+const CLOSE = '<!-- /site-header -->';
+
+/** Rewrite the header between the markers. Returns the page unchanged if it has no marker. */
+export function stampHeader(html, { root, path }) {
+  const m = html.match(OPEN);
+  if (!m) return html;
+  const end = html.indexOf(CLOSE, m.index);
+  if (end === -1) throw new Error(`"${m[0]}" has no closing "${CLOSE}"`);
+  const opts = m[1] ? JSON.parse(m[1]) : {};
+  const body = renderHeader({ root, path, ...opts });
+  return `${html.slice(0, m.index)}${m[0]}\n${body}\n  ${html.slice(end)}`;
+}
+
+/** Every public HTML page in apps/*, with whether it's on the root domain and its URL path. */
+export async function listPages(appsDir) {
+  const pages = [];
+  async function walk(dir, app, pub) {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) { if (e.name !== 'node_modules') await walk(p, app, pub); continue; }
+      if (!e.name.endsWith('.html')) continue;
+      const rel = relative(pub, p).split(sep).join('/');
+      const path = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
+      pages.push({ file: p, app, root: app === 'home', path });
+    }
+  }
+  for (const app of await readdir(appsDir)) {
+    const pub = join(appsDir, app, 'public');
+    try { await walk(pub, app, pub); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+  }
+  return pages;
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const apps = join(dirname(fileURLToPath(import.meta.url)), '..', 'apps');
+  const check = process.argv.includes('--check');
+  const stale = [];
+  for (const page of await listPages(apps)) {
+    const html = await readFile(page.file, 'utf8');
+    const out = stampHeader(html, page);
+    if (out === html) continue;
+    stale.push(relative(apps, page.file));
+    if (!check) await writeFile(page.file, out);
+  }
+  if (check && stale.length) { console.error(`Header out of date (run npm run headers):\n  ${stale.join('\n  ')}`); process.exit(1); }
+  console.log(check ? 'All headers up to date.' : `Updated ${stale.length} page(s).`);
+}
