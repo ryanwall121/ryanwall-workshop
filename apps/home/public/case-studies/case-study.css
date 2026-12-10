@@ -6,7 +6,7 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad: #f48fb1; --good: #5fd08f; --warn: #e0a640; } }
 :root[data-theme="dark"] { --bad: #f48fb1; --good: #5fd08f; --warn: #e0a640; }
 body.has-chap { padding-bottom: 64px; }
-.hero h1 { max-width: 14ch; }
+.hero h1 { max-width: 22ch; }
 .ai { font-size: 15px; color: var(--muted); max-width: 40rem; border-left: 3px solid var(--line); padding-left: .8rem; }
 .breadcrumb { font-size: .95rem; margin: 0 0 1.25rem; }
 .breadcrumb a { color: var(--muted); }

@@ -25,9 +25,9 @@ export const PAGES = [
   ['realestate', '/triple-x/', 'Real Estate Tools', 'Triple X Factor planner', 'Plan the three crossovers and track your months against the plan.'],
   ['home', '/', 'Web developer', 'Ryan Wall', 'Site speed and technical SEO, from the front end down to the database.'],
   ['home', '/case-studies/', 'Ryan Wall Workshop', 'Case studies', 'Real production fixes, start to finish, with the numbers before and after.'],
-  ['home', '/case-studies/slow-database-query/', 'Case study', 'The 55,000-row problem', 'One Toolset query, a composite index, and errors from 98.7% to under 1%.'],
-  ['home', '/case-studies/homepage-speed/', 'Case study', 'The 12-second homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
-  ['home', '/case-studies/white-screen/', 'Case study', 'The white screen that kept coming back', 'Truncated HTML, a crashing inline script, a cached broken page and Bootstrap twice.'],
+  ['home', '/case-studies/slow-database-query/', 'Case study', 'Fixing a slow WordPress database query', 'One Toolset query, a composite index, and errors from 98.7% to under 1%.'],
+  ['home', '/case-studies/homepage-speed/', 'Case study', 'Speeding up a 12-second WordPress homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
+  ['home', '/case-studies/white-screen/', 'Case study', 'Fixing intermittent white screens on a WordPress site', 'Truncated HTML, a crashing inline script, a cached broken page and Bootstrap twice.'],
 ];
 
 // The home page lives on the bare domain; every other site is a subdomain.

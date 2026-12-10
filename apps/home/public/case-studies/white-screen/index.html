@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Case study: The white screen that kept coming back</title>
+  <title>Case study: Fixing intermittent white screens on a WordPress site</title>
   <meta name="description" content="How I tracked an intermittent white screen on the Christian Counselors Network site through truncated HTML, a JavaScript crash, a cached broken page and Bootstrap loading twice.">
   <link rel="canonical" href="https://ryanwallworkshop.com/case-studies/white-screen/">
   <meta name="author" content="Ryan Wall">
@@ -13,13 +13,13 @@
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Ryan Wall Workshop">
-  <meta property="og:title" content="The white screen that kept coming back">
+  <meta property="og:title" content="Fixing intermittent white screens on a WordPress site">
   <meta property="og:description" content="How I tracked an intermittent white screen on the Christian Counselors Network site through truncated HTML, a JavaScript crash, a cached broken page and Bootstrap loading twice.">
   <meta property="og:url" content="https://ryanwallworkshop.com/case-studies/white-screen/">
   <meta property="og:image" content="https://ryanwallworkshop.com/case-studies/white-screen/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The white screen that kept coming back: a JavaScript and WordPress debugging case study.">
+  <meta property="og:image:alt" content="Fixing intermittent white screens on a WordPress site: a JavaScript and WordPress debugging case study.">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -33,7 +33,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "The white screen that kept coming back",
+    "headline": "Fixing intermittent white screens on a WordPress site",
     "description": "How I tracked an intermittent white screen on the Christian Counselors Network site through truncated HTML, a JavaScript crash, a cached broken page and Bootstrap loading twice.",
     "url": "https://ryanwallworkshop.com/case-studies/white-screen/",
     "image": "https://ryanwallworkshop.com/case-studies/white-screen/og.png",
@@ -74,7 +74,7 @@
 <section class="hero wrap" id="start">
   <p class="breadcrumb"><a href="/case-studies/">Case studies</a></p>
   <p class="eyebrow">Case study: Christian Counselors Network, 2026</p>
-  <h1>The white screen that kept coming back</h1>
+  <h1>Fixing intermittent white screens on a WordPress site</h1>
   <p class="lede">Christian Counselors Network is Focus on the Family's directory of Christian counselors. Starting in July 2026, the home page and the counselor search pages would sometimes load as a blank white page. Refresh, and it might come back. It took three rounds over about a month to find everything that was wrong. The fixes went in at the end of August, and the white screens haven't come back since.</p>
   <p class="ai">Each scene ends with a plain-language version for non-technical readers. The code and console output are from the real site.</p>
 </section>
@@ -216,14 +216,14 @@
 
 <section class="scene" data-scene="counts" data-dur="4000" id="solution"><div class="stage wrap">
   <div class="copy">
-    <p class="eyebrow">The solution</p>
-    <h2>The solution? Stop counting counselors on every page load.</h2>
+    <p class="eyebrow">The fix</p>
+    <h2>Removing the Toolset counts</h2>
     <p>A couple of ideas didn't pan out first. Removing a conditional wrapper around the keyword search form didn't help, and lazy-loading the search would have meant an iframe or a custom AJAX load just to run a test.</p>
     <p>So then I looked at what the three broken pages had in common: a Toolset search form. Each one showed a live count next to every option in seven filter groups, and a total count of all counselors had been added under the results not long before. Every one of those counts is a database query that runs while the server builds the page.</p>
     <p>I took out the seven <code>%%COUNT%%</code> calls in both search Views and the total count in the loop. After that, the white screens stopped. Search, filters, the map and pagination all work the same, minus the numbers. The total count went in shortly before the white screens started, so my best guess is that it pushed the pages over the limit. With a bug that only shows up sometimes, I can't prove that one change did it.</p>
     <p class="plain"><b>In plain terms:</b> the page was counting every counselor in the directory before it would load. Now it doesn't.</p>
   </div>
-  <div class="vis" aria-hidden="true"><div class="beat">The solution?</div><div class="dev cnts">
+  <div class="vis" aria-hidden="true"><div class="beat">The fix</div><div class="dev cnts">
     <h3>Toolset View, Search and Pagination</h3>
 <pre class="code"><span class="del">- format="%%NAME%% (%%COUNT%%)"</span>
 <span class="add">+ format="%%NAME%%"</span></pre>
