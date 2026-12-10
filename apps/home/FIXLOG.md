@@ -132,3 +132,9 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Symptom:** The hub test failed: no link to `/case-studies/white-screen/` inside the case study list.
 - **Cause:** The script that added the card inserted it before the first `</ul>` on the page, which belongs to the header nav, not the `.cases` list.
 - **Fix:** Moved the card into `.cases`. The hub test now checks for all three case study links.
+
+### 2026-12-10: One shared header, sticky on the root domain
+- **Change:** Every page's header now comes from `scripts/site-header.mjs` (`npm run headers` rewrites it, `test/site-header.test.js` fails if a page drifts). The home page and case studies stick to the top and shrink once the first screen scrolls away (`js/header.js`). Subdomain sites get the same look, with full links home, and scroll normally.
+- **Problem avoided:** Shrinking a sticky header makes it shorter, which pulls everything under it up by the same amount: a layout shift on scroll, and near the threshold it can flip back and forth. The compact style adds bottom margin equal to the height it loses, so the page under it never moves. The e2e test checks `<main>` stays put.
+- **Caught in phone screenshots:** With the logo added and three or four links, the header was wider than a 360 to 390px screen on the case studies and subdomain pages, so the page scrolled sideways. Phones now hide one main link (never the current page's) and, where there are extra links, the word "Workshop".
+- **Also:** On phones the scroll story's diagram sticks to the top; it now sits below the sticky header (`--sticky-h`) instead of under it. In-page links like `#about` land below the header (`scroll-padding-top`).

@@ -414,6 +414,30 @@ await check('works with JavaScript off', async () => {
   await context.close();
 });
 
+await check('sticky header: stays on top, shrinks after the hero, content below never moves', async () => {
+  const { page, context } = await openPage();
+  await page.waitForFunction(() => document.querySelector('.site-header')?.dataset.headerStarted !== undefined);
+  const firstY = () => page.$eval('main', (m) => m.getBoundingClientRect().top + scrollY);
+  const before = await firstY();
+  assert.equal(await page.$eval('.site-header', (h) => h.classList.contains('is-compact')), false, 'full size at the top');
+  const heroBottom = await page.$eval('.hero', (h) => h.getBoundingClientRect().bottom + scrollY);
+  await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), heroBottom);
+  await page.waitForFunction(() => document.querySelector('.site-header').classList.contains('is-compact'));
+  await page.waitForTimeout(300); // let the shrink transition finish
+  const box = await page.$eval('.site-header', (h) => { const r = h.getBoundingClientRect(); return { top: r.top, height: r.height }; });
+  assert.equal(box.top, 0, 'header is stuck to the top');
+  assert.ok(box.height < 60, `compact header is shorter (${box.height}px)`);
+  assert.equal(await firstY(), before, 'shrinking did not move the page under it');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => !document.querySelector('.site-header').classList.contains('is-compact'));
+  // An in-page link lands below the header, not under it.
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; location.hash = '#about'; });
+  await page.waitForTimeout(200);
+  const gap = await page.evaluate(() => document.getElementById('about').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom);
+  assert.ok(gap >= 0, `#about starts below the header (gap ${gap}px)`);
+  await context.close();
+});
+
 await check('JSON-LD parses and lists every tool card', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'));

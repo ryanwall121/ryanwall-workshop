@@ -40,3 +40,8 @@
 - **Missed on the first pass:** The arrows sat in three different shapes (plain text, `<small aria-hidden="true">↗</small>`, and a string inside a JS link object in `tools.js`). The first regex only caught plain text. Caught by looking at a screenshot of the map's nav bar; all 13 are gone now.
 - **Also:** Triple X told visitors to "Sign in to claude.ai to keep your months across devices." True as an artifact, wrong here, where it always saves to the browser. The sync script removes that sentence.
 - **Guard:** `npm run test:realestate` loads every page in a browser and fails on script errors, missing data files, broken internal links, or any leftover claude.ai artifact link.
+
+### 2026-12-10: Workshop links in the tools' top bar
+- **Change:** The thin dark bar above each tool now has "All tools", "Case studies" and "About" on the right. It is still added by `scripts/realestate-pages.mjs` during the sync, so the WealthBuilders copies of the tools never show it.
+- **Rule:** The bar must stay one line (36px) so it takes no more room from the map. Under 640px it keeps only "All tools"; under 368px it drops the links entirely.
+- **Caught in a screenshot:** At 320px the breadcrumb wrapped to two lines even with the links hidden, because the hidden list's empty `<nav>` still claimed the 24px gap. Hiding the whole `<nav>` fixed it.
