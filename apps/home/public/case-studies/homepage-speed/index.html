@@ -124,7 +124,7 @@
     <h2>Sort first, then fix in batches</h2>
     <p>Instead of chasing problems one at a time, I sorted them into three groups: images (heavy files), code (how things load, how many requests) and UX (layout and shifting content). Grouping turned up shared causes, so one fix often cleared several problems at once.</p>
     <p>Every problem went through the same loop: find it, categorize it, solve it, then write it down as a standard procedure so it stays solved.</p>
-    <p class="plain"><b>In plain terms:</b> sort the laundry before you start washing.</p>
+    <p class="plain"><b>In plain terms:</b> grouping the problems showed which ones shared a cause, so one fix could clear several.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><p class="loop">find → categorize → solve → document</p>
     <div class="bins"><div>Images</div><div>Code</div><div>UX</div></div></div>
@@ -134,7 +134,7 @@
   <div class="copy">
     <p class="eyebrow">The scare</p>
     <h2>One checkbox broke every form</h2>
-    <p>The site leaned hard on JavaScript, a lot of it from outside tools. When I turned on JavaScript minification, every form on the site stopped working for a short time. Big sites with many tools don't forgive one-click fixes.</p>
+    <p>The site leaned hard on JavaScript, a lot of it from outside tools. When I turned on JavaScript minification, every form on the site stopped working for a short time.</p>
     <p>So nothing went live without our 86-step, 8-page test protocol, run on staging first. For scripts, I deferred specific files instead of compressing everything, so forms and tracking kept working.</p>
     <p class="plain"><b>In plain terms:</b> a donate button that doesn't work costs more than a slow page.</p>
   </div>
@@ -150,7 +150,7 @@
     <h2>One kind of change a day</h2>
     <p>Moving the staging fixes to the live site, the week of April 3, 2023, I shipped one category of change per day: JavaScript loading first, then CSS and DOM output, then images and fonts, using Elementor's performance features and WP Rocket. If something broke, I'd know which change did it.</p>
     <p>Each day teammates checked an assigned list of high-traffic pages. Support knew what to watch for, and a full copy of the site was ready in case we needed to roll back.</p>
-    <p class="plain"><b>In plain terms:</b> change one thing at a time, so when something squeaks you know what to oil.</p>
+    <p class="plain"><b>In plain terms:</b> one change a day meant any new bug pointed straight at that day's change.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><div class="days">
     <div class="day"><b>Monday: JavaScript</b><ul><li>Improved asset loading</li><li>Defer and delay JS</li></ul></div>
@@ -193,11 +193,11 @@
 <section class="scene" data-scene="cut" id="solution"><div class="stage wrap">
   <div class="copy">
     <p class="eyebrow">The solution</p>
-    <h2>The solution? Stop streamlining. Start removing.</h2>
-    <p>After the settings, the images and the cleanup, JavaScript was still about two thirds of the page's weight. There was no more magic left to work. The real question became what we could get rid of: fewer tracking scripts in Google Tag Manager, combined social scripts, vendors fixing their own code, and a full plugin audit.</p>
-    <p class="plain"><b>In plain terms:</b> you can only fold the clothes so small. At some point you pack fewer shirts.</p>
+    <h2>Cutting scripts instead of tuning them</h2>
+    <p>After the settings, the images and the cleanup, JavaScript was still about two thirds of the page's weight. After that, the remaining savings came from removing things: fewer tracking scripts in Google Tag Manager, combined social scripts, vendors fixing their own code, and a full plugin audit.</p>
+    <p class="plain"><b>In plain terms:</b> after a point, the only way to a lighter page is to load fewer scripts.</p>
   </div>
-  <div class="vis" aria-hidden="true"><div class="beat">The solution?</div><div class="weight">
+  <div class="vis" aria-hidden="true"><div class="beat">The fix</div><div class="weight">
     <h3>Page weight by file type, later in the project</h3>
     <div class="wrow"><span>Script</span><span class="b"><i data-w="67.83"></i></span><span>2.2 MB</span></div>
     <div class="wrow"><span>Image</span><span class="b"><i data-w="20.22"></i></span><span>648.7 KB</span></div>
@@ -231,7 +231,7 @@
   <ul class="take">
     <li><b>Sort before you fix</b>Grouping 300-plus requests into three kinds of problems turned a mess into a plan.</li>
     <li><b>Respect what can break</b>One checkbox took down every form. After that, staging, an 86-step test and one change a day.</li>
-    <li><b>Know when to cut</b>When tuning stops paying off, the win is removing things, and that's a people conversation as much as a code one.</li>
+    <li><b>Know when to cut</b>Once tuning stopped paying off, the remaining savings meant removing scripts and plugins.</li>
   </ul>
   <p>This was the project that led my director and manager to steer me toward more technical work, and later to my promotion.</p>
 </section>
