@@ -248,7 +248,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:.8rem 1rem;
 .dev .why{color:#9aa0ab;margin:0}
 .dev pre.code .add{opacity:0}
 .dev pre.code .add.on{opacity:1}
-.dev pre.code .gone,.dev pre.code .del.gone{text-decoration:line-through;opacity:.55}
+.dev pre.code .gone,.dev pre.code .del.gone{text-decoration:line-through}
 .dev .reqs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .dev .reqs span{text-align:center;padding:.5rem 0;border-radius:6px;background:color-mix(in srgb,#5fd08f 22%,#1f2229);font-weight:700}
 .dev .reqs span.e{background:#f06292;color:#15171c}
@@ -271,7 +271,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:.8rem 1rem;
 .dev .glabel{margin:0;color:#9aa0ab}
 .dev .glabel b{color:#e9e5dc}
 .dev .total{margin:0;transition:opacity .25s}
-.dev .total.gone{text-decoration:line-through;opacity:.55}
+.dev .total.gone{text-decoration:line-through}
 .dev pre.code+.groups{margin-top:.2rem}
 .cnts pre.code .add{opacity:0}
 .res-log div:not(.fixed){color:var(--ink)}

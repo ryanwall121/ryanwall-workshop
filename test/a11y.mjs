@@ -13,7 +13,7 @@ import { serve, types } from './serve.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pages = {
-  home: ['/', '/case-studies/', '/case-studies/homepage-speed/', '/case-studies/slow-database-query/'],
+  home: ['/', '/case-studies/', '/case-studies/homepage-speed/', '/case-studies/slow-database-query/', '/case-studies/white-screen/'],
   seotools: ['/', '/page-inspector/'],
   realestate: ['/', '/housing-market-map/', '/toolkit/', '/triple-x/'],
 };
