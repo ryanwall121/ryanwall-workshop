@@ -48,8 +48,10 @@ export function renderHeader({ root = false, path = '/', local = [], compactAfte
   const link = (l, own) => {
     const [label, href] = l;
     const full = own ? href : base + href;
+    // Off the main site, "Tools" could read as this site's tools, so it says "All tools" there.
+    const text = !own && !root && href === '/#tools' ? 'All tools' : label;
     const cls = !own && label === wide ? ' class="nav-wide"' : '';
-    return `          <li${cls}><a href="${esc(full)}"${isHere(l, own) ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`;
+    return `          <li${cls}><a href="${esc(full)}"${isHere(l, own) ? ' aria-current="page"' : ''}>${esc(text)}</a></li>`;
   };
   const attrs = root ? ` data-sticky${compactAfter ? ` data-compact-after="${esc(compactAfter)}"` : ''}` : '';
   return [

@@ -42,7 +42,7 @@ test('root domain pages are sticky with relative links; subdomains are not stick
 test('local links come first and are marked current on their own page', () => {
   const html = renderHeader({ path: '/', local: [['SEO Tools', '/']] });
   const labels = [...html.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ['SEO Tools', ...NAV.map(([l]) => l)]);
+  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
   assert.match(html, /<a href="\/" aria-current="page">SEO Tools<\/a>/);
   assert.match(html, /class="brand brand-short"/);
 });
