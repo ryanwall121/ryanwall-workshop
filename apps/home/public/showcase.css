@@ -126,3 +126,7 @@
   .slab { left: 50%; width: 78%; }
   .stack { height: 19rem; }
 }
+
+/* Tool names in the smaller cards are 1.2rem, which can render under 24px tall (WCAG 2.2 target
+   size) with some system fonts. The whole card is clickable anyway; this keeps the link itself big enough. */
+.card h3 .card-link { display: inline-block; min-height: 24px; }

@@ -113,3 +113,8 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Symptom:** The zoom-in test timed out: "hero-grid intercepts pointer events".
 - **Cause:** Playwright clicked near the corner of the slab's bounding box. The slab is rotated into a diamond, so that corner is empty space.
 - **Fix:** The test clicks the middle of the box, which is always on the slab.
+
+### 2026-12-10: Tool names were under the 24px target size on CI
+- **Symptom:** The X-ray test passed on my machine and failed in CI: "Page Inspector" is smaller than 24 by 24 pixels, and the same for the other two tool cards.
+- **Cause:** The new tool cards use 1.2rem names. With CI's fonts the link box came out a pixel or two under 24px tall.
+- **Fix:** `.card h3 .card-link` is now an inline block with a 24px minimum height, so the size no longer depends on which font the machine has.
