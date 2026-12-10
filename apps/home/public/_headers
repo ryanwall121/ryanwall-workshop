@@ -24,10 +24,18 @@
 # The font file never changes under the same name, so it can be cached for a year.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+# Browsers only accept speculation rules served with this type.
+/speculation-rules.json
+  Content-Type: application/speculationrules+json
 
 # Scripts, workers and styles from this origin only. The JSON-LD block isn't executed, so CSP doesn't need to allow it.
+# Speculation-Rules: Chrome and Edge start fetching a tool's page when someone rests the pointer on
+# its link or presses it (see speculation-rules.json); other browsers ignore it. A header instead
+# of an inline <script>, so the script policy stays 'self' only. Keep it below the CSP line: the
+# tests read the CSP from the line right after "/".
 /
   Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Speculation-Rules: "/speculation-rules.json"
 
 # Case studies: same policy as the home page. Listed one by one because a /case-studies/* rule
 # is not guaranteed to cover the /case-studies/ index itself.
