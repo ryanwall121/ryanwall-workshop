@@ -143,7 +143,7 @@
     <p class="eyebrow">Round two</p>
     <h2>A JavaScript error on line 166</h2>
     <p>But then, in late August, the keyword search page went white again. The accessibility badge still loaded, every stylesheet in the Network tab came back 200, and the console showed <code>Uncaught TypeError: (intermediate value) is not iterable</code> at line 166 of the page.</p>
-    <p>Line 166 was an inline script that builds the site's button colors. It reads the CSS variables out of WordPress's Additional CSS block (<code>#wp-custom-css</code>) and writes matching <code>.btn-</code>, <code>.text-</code> and <code>.link-</code> classes. I checked for that element in the console and got <code>null</code>. It wasn't in View Source either, so the server had sent the page without it.</p>
+    <p>Line 166 was an inline script that builds the site's button colors. It reads the CSS variables out of WordPress's Additional CSS block (<code>#wp-custom-css</code>) and writes matching <code>.btn-</code>, <code>.text-</code> and <code>.link-</code> classes. I checked for that element in the console and got <code>null</code>. It wasn't in View Source either, so the server had sent the page without it. The response headers showed a cache HIT, which is why refreshing didn't help: Pantheon had saved the broken copy and was serving it to everyone.</p>
     <p class="plain"><b>In plain terms:</b> a small script that sets button colors expected a block of CSS to be on the page. When the block was missing, the script crashed instead of skipping it.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><div class="dev cons">
@@ -158,31 +158,11 @@
   </div></div>
 </div></section>
 
-<section class="scene" data-scene="headers" id="cache"><div class="stage wrap">
-  <div class="copy">
-    <p class="eyebrow">The cache</p>
-    <h2>The cache saved the broken page</h2>
-    <p>So then I checked the response headers, to see why refreshing didn't always help. This copy came from Pantheon's edge cache: a cache HIT, a <code>max-age</code> of seven days and an <code>Age</code> of 2,448 seconds. The broken page had been sitting in the cache and getting served to visitors for about 40 minutes before I loaded it.</p>
-    <p class="plain"><b>In plain terms:</b> once a broken copy got into the cache, everyone got that copy until the cache cleared.</p>
-  </div>
-  <div class="vis" aria-hidden="true"><div class="dev hdrs">
-    <h3>Response headers</h3>
-    <dl>
-      <div><dt>Status</dt><dd>200 OK</dd></div>
-      <div><dt>Cache-Control</dt><dd>public, max-age=604800</dd></div>
-      <div><dt>Age</dt><dd>2448</dd></div>
-      <div><dt>Via</dt><dd>1.1 varnish, 1.1 varnish, 1.1 varnish, 1.1 varnish</dd></div>
-      <div><dt>X-Cache</dt><dd>HIT, HIT, MISS, MISS</dd></div>
-    </dl>
-    <p class="clock"><b data-k="age">0</b> seconds in the cache</p>
-  </div></div>
-</div></section>
-
 <section class="scene" data-scene="guard" id="guard"><div class="stage wrap">
   <div class="copy">
     <p class="eyebrow">Reading the code</p>
     <h2>Making the script handle a missing block</h2>
-    <p>That gave me two things to fix: the script that crashed, and the cache that kept handing out the broken page. I started with the script, since one missing CSS block shouldn't take down the whole page. I rewrote the line so a missing block, or a missing <code>:root</code> rule, gives an empty string instead of <code>undefined</code>. No colors get added and the rest of the page keeps going. When the block is there, it works the same as before. I also loosened the regex so the spacing before the brace doesn't matter.</p>
+    <p>I started with the script, since one missing CSS block shouldn't take down the whole page. I rewrote the line so a missing block, or a missing <code>:root</code> rule, gives an empty string instead of <code>undefined</code>. No colors get added and the rest of the page keeps going. When the block is there, it works the same as before. I also loosened the regex so the spacing before the brace doesn't matter.</p>
     <p class="plain"><b>In plain terms:</b> if the colors aren't there, skip them and move on.</p>
   </div>
   <div class="vis" aria-hidden="true"><div class="dev guardv">
@@ -288,7 +268,7 @@
   </footer>
 
 <div class="chap"><i class="fill"></i><nav aria-label="Chapters">
-  <a href="#problem">Problem</a><a href="#source">Source</a><a href="#diff">Diff</a><a href="#error">Error</a><a href="#cache">Cache</a><a href="#guard">Guard</a><a href="#scare">Scare</a><a href="#bootstrap">Bootstrap</a><a href="#solution">Solution</a><a href="#after">After</a>
+  <a href="#problem">Problem</a><a href="#source">Source</a><a href="#diff">Diff</a><a href="#error">Error</a><a href="#guard">Guard</a><a href="#scare">Scare</a><a href="#bootstrap">Bootstrap</a><a href="#solution">Solution</a><a href="#after">After</a>
 </nav></div>
 </body>
 </html>

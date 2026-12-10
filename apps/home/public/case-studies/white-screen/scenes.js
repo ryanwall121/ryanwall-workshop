@@ -51,13 +51,6 @@ R.console = (p, s) => {
   q(s, '.why').classList.toggle('on', p >= .78);
 };
 
-R.headers = (p, s) => {
-  const rows = all(s, 'dl div');
-  reveal(rows, Math.ceil(segN(p, .05, .45) * rows.length));
-  rows.forEach((el, i) => el.classList.toggle('hot', [1, 2, 4].includes(i) && p >= .5));
-  q(s, '[data-k=age]').textContent = fmt(2448 * ease(seg(p, .5, .9)));
-};
-
 R.guard = (p, s) => {
   q(s, '.del').classList.toggle('gone', p >= .2);
   const adds = all(s, '.add');
