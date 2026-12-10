@@ -43,3 +43,22 @@ After `node scripts/new-site.mjs <slug> ...` is committed and pushed to `main`:
 ## Search Console
 
 Add ryanwallworkshop.com as a **Domain** property in Google Search Console (DNS TXT record, added under **DNS** > **Records** in Cloudflare). A Domain property covers every subdomain, so new sample sites show up without extra verification. Submit `https://ryanwallworkshop.com/sitemap.xml`, and each site's own sitemap as it launches.
+
+## Web Analytics
+
+Cloudflare Web Analytics counts visits, top pages, referrers and page speed (Core Web Vitals) from real visitors. It sets no cookies and doesn't collect personal data, so there's no consent banner to add.
+
+It uses Cloudflare's automatic setup: Cloudflare adds the beacon script to each HTML page as it leaves the edge, so no page in this repo carries a script tag. One switch covers the root domain and every subdomain, including the real estate tools, which are synced from another repo and shouldn't be hand-edited.
+
+What the repo does: every `Content-Security-Policy` in `apps/*/public/_headers` allows `https://static.cloudflareinsights.com` in `script-src` (the beacon file) and `'self'` in `connect-src` (it reports to this site's own `/cdn-cgi/rum`). `test/analytics.test.js` fails if a policy drops either one, including a policy on a new site.
+
+Turn it on (once, after the CSP change is deployed, or browsers block the beacon):
+
+1. In the Cloudflare dashboard, open **Analytics & Logs** > **Web Analytics** (or search "Web Analytics" in the top bar).
+2. Click **Add a site**, pick **ryanwallworkshop.com** from the drop-down, click **Done**. Automatic setup is on by default.
+3. Check it: open https://ryanwallworkshop.com with DevTools on the **Network** tab and filter for `beacon`. You should see `beacon.min.js` load, and a `rum` request when you switch tabs or leave the page. The **Console** should show no Content-Security-Policy errors.
+4. Numbers show up in the Web Analytics dashboard after a few minutes. Filter by **Host** to see one subdomain.
+
+Things that switch it off without an error: a `Cache-Control: no-transform` header (Cloudflare can't add the script), and a page that isn't valid HTML. The free plan can't exclude hosts or paths, so it measures every subdomain.
+
+If automatic setup never adds the script on these Worker sites, the fallback is the manual snippet: **Manage site** > copy the JS snippet, add it before `</body>` on each page, and change `connect-src` to also allow `https://cloudflareinsights.com`, where the manual snippet reports.
