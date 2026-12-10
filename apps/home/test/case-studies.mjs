@@ -20,7 +20,7 @@ const cspFor = (path) => {
   const esc = path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
   return headers.match(new RegExp(`^${esc}\\r?\\n\\s+Content-Security-Policy: (.+)$`, 'm'))?.[1];
 };
-const pages = ['/case-studies/', '/case-studies/slow-database-query/', '/case-studies/homepage-speed/'];
+const pages = ['/case-studies/', '/case-studies/slow-database-query/', '/case-studies/homepage-speed/', '/case-studies/white-screen/'];
 for (const p of pages) assert.ok(cspFor(p), `_headers should set a CSP for ${p}`);
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -71,11 +71,12 @@ async function scrollThrough(page) {
 
 const real = (errors) => errors.filter((e) => !/404|request failed: .*\/styles\.css/.test(e));
 
-await check('hub loads with no errors and links both case studies', async () => {
+await check('hub loads with no errors and links every case study', async () => {
   const { page, context, errors } = await open('/case-studies/');
   const links = await page.$$eval('main a[href^="/case-studies/"]', (as) => as.map((a) => a.getAttribute('href')));
   assert.ok(links.includes('/case-studies/slow-database-query/'));
   assert.ok(links.includes('/case-studies/homepage-speed/'));
+  assert.ok(links.includes('/case-studies/white-screen/'));
   await page.screenshot({ path: join(shots, 'hub.png'), fullPage: true });
   assert.deepEqual(real(errors), []);
   await context.close();

@@ -27,6 +27,7 @@ export const PAGES = [
   ['home', '/case-studies/', 'Ryan Wall Workshop', 'Case studies', 'Real production fixes, start to finish, with the numbers before and after.'],
   ['home', '/case-studies/slow-database-query/', 'Case study', 'The 55,000-row problem', 'One Toolset query, a composite index, and errors from 98.7% to under 1%.'],
   ['home', '/case-studies/homepage-speed/', 'Case study', 'The 12-second homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
+  ['home', '/case-studies/white-screen/', 'Case study', 'The white screen that kept coming back', 'Truncated HTML, a crashing inline script, a cached broken page and Bootstrap twice.'],
 ];
 
 // The home page lives on the bare domain; every other site is a subdomain.

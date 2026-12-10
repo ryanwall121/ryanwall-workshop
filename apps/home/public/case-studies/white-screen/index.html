@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: The white screen that kept coming back</title>
+  <meta name="description" content="How I tracked an intermittent white screen on the Christian Counselors Network site through truncated HTML, a JavaScript crash, a cached broken page and Bootstrap loading twice.">
+  <link rel="canonical" href="https://ryanwallworkshop.com/case-studies/white-screen/">
+  <meta name="author" content="Ryan Wall">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="The white screen that kept coming back">
+  <meta property="og:description" content="How I tracked an intermittent white screen on the Christian Counselors Network site through truncated HTML, a JavaScript crash, a cached broken page and Bootstrap loading twice.">
+  <meta property="og:url" content="https://ryanwallworkshop.com/case-studies/white-screen/">
+  <meta property="og:image" content="https://ryanwallworkshop.com/case-studies/white-screen/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The white screen that kept coming back: a JavaScript and WordPress debugging case study.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/case-studies/case-study.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "The white screen that kept coming back",
+    "description": "How I tracked an intermittent white screen on the Christian Counselors Network site through truncated HTML, a JavaScript crash, a cached broken page and Bootstrap loading twice.",
+    "url": "https://ryanwallworkshop.com/case-studies/white-screen/",
+    "image": "https://ryanwallworkshop.com/case-studies/white-screen/og.png",
+    "author": {
+      "@type": "Person",
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    },
+    "isPartOf": {
+      "@id": "https://ryanwallworkshop.com/#website"
+    },
+    "inLanguage": "en-US"
+  }
+  </script>
+  <script src="/case-studies/white-screen/scenes.js" type="module"></script>
+</head>
+<body class="has-chap">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="Ryan Wall Workshop home">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <ul class="nav">
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/case-studies/">Case studies</a></li>
+          <li><a href="/#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+<main id="main">
+<section class="hero wrap" id="start">
+  <p class="breadcrumb"><a href="/case-studies/">Case studies</a></p>
+  <p class="eyebrow">Case study: Christian Counselors Network, summer 2026</p>
+  <h1>The white screen that kept coming back</h1>
+  <p class="lede">Christian Counselors Network is Focus on the Family's directory of Christian counselors. In July 2026 its home page and counselor search started loading as blank white pages, some of the time, for some people. Over a month I took it apart three times: truncated HTML, a JavaScript crash on a page the cache had saved broken, and Bootstrap loading twice. Since the last round the white screens have stopped.</p>
+  <p class="ai">Each scene ends with a plain-language version for non-technical readers. Code and console output are from the real site.</p>
+</section>
+
+<section class="scene" data-scene="blank" id="problem"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">The problem</p>
+    <h2>A page that was there, until it wasn't</h2>
+    <p>The white screen hit the home page and both search pages. It came and went. Waiting and refreshing sometimes fixed it, and clearing the cache could make it look fine for a while. I finally reproduced it after clearing the site cache at the host, Pantheon.</p>
+    <p class="plain"><b>In plain terms:</b> people looking for a counselor got a blank page, and the problem hid every time someone went looking for it.</p>
+  </div>
+  <div class="vis" aria-hidden="true">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span class="url">christiancounselorsnetwork.com</span><span data-k="try">Load 1</span></div><div class="load"></div>
+      <div class="pg"><b class="b16 w45"></b><b class="b60"></b><b class="ln w90"></b><b class="ln w70"></b><b class="b44 w60"></b><b class="ln w80"></b></div>
+      <span class="badge">a11y</span></div>
+    <p class="cap">Illustration: the same URL, loaded a few times</p>
+  </div>
+</div></section>
+
+<section class="scene" data-scene="source" data-dur="4000" id="source"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">Round one</p>
+    <h2>The HTML just stopped</h2>
+    <p>A blank page could mean the CSS failed or a script crashed, so I went to the page source first. The broken response came back as a normal 200, with the full WordPress head, Yoast tags, Elementor and Toolset styles, and then it ended in the middle of a JavaScript function. No closing script tag, no body, no <code>&lt;/html&gt;</code>.</p>
+    <p>A second broken copy stopped somewhere else: right after the Elementor header. Same failure, different cut point. That pointed at the server giving up partway through building the page, and away from anything in the browser.</p>
+    <p class="plain"><b>In plain terms:</b> the letter arrived, but it stopped mid-sentence and the envelope was still sealed.</p>
+  </div>
+  <div class="vis tall" aria-hidden="true"><div class="dev src">
+    <h3>view-source: broken response (abridged)</h3>
+    <ol class="lines">
+      <li>&lt;!DOCTYPE html&gt;</li>
+      <li>&lt;html lang="en-US"&gt;</li>
+      <li>&lt;head&gt;</li>
+      <li>&lt;!-- Yoast SEO Premium --&gt;</li>
+      <li>&lt;link rel='stylesheet' id='elementor-post-26-css' …&gt;</li>
+      <li>&lt;link rel='stylesheet' id='toolset-select2-css-css' …&gt;</li>
+      <li>&lt;link rel='stylesheet' id='toolset-maps-fixes-css' …&gt;</li>
+      <li>&lt;script&gt;</li>
+      <li>function remoteServicesCheckboxInit() {</li>
+      <li class="cut">  /* R<span class="caret"></span></li>
+    </ol>
+    <p class="eof">End of file. No &lt;/script&gt;, &lt;/head&gt;, &lt;body&gt; or &lt;/html&gt;.</p>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="diff" data-dur="4000" id="diff"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">The comparison</p>
+    <h2>Diff a broken page against a working one</h2>
+    <p>Once I had one page that loaded and one that didn't, I compared their sources about a hundred lines at a time. For about the first 90 lines they matched. Then the Elementor generator tag split them: the broken page used the internal CSS print method and dumped a huge block of generated CSS straight into the HTML. The working page linked external stylesheet files.</p>
+    <p>I switched Elementor's CSS print method to External File, cleared the Elementor cache and synced the library. That held for about two weeks.</p>
+    <p class="plain"><b>In plain terms:</b> lay two copies side by side and find the first line where they disagree.</p>
+  </div>
+  <div class="vis tall" aria-hidden="true"><div class="dev diffs">
+    <div class="col"><h3>Broken</h3><ul class="rows" data-side="a"></ul></div>
+    <div class="col"><h3>Working</h3><ul class="rows" data-side="b"></ul></div>
+    <div class="split">
+      <code class="minus">settings: css_print_method-internal</code>
+      <code class="plus">settings: css_print_method-external</code>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="console" data-dur="4200" id="error"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">Round two</p>
+    <h2>The console finally said something</h2>
+    <p>Late August, the keyword search page went white again. The accessibility badge still showed, every stylesheet in the Network tab returned 200, and the console showed this: <code>Uncaught TypeError: (intermediate value) is not iterable</code>, at line 166 of the page itself.</p>
+    <p>Line 166 was an inline script that builds the site's button colors. It reads the CSS custom properties out of WordPress's Additional CSS block, <code>#wp-custom-css</code>, and writes matching <code>.btn-</code>, <code>.text-</code> and <code>.link-</code> rules. I asked the console for that element and got <code>null</code>. View Source didn't have it either, so the server had sent the page without it.</p>
+    <p class="plain"><b>In plain terms:</b> the script went to a drawer for the paint colors, the drawer wasn't there, and it gave up on the whole room.</p>
+  </div>
+  <div class="vis tall" aria-hidden="true"><div class="dev cons">
+    <h3>Console</h3>
+    <div class="log-l err">Uncaught TypeError: (intermediate value) is not iterable<span>keyword-search/:166:55</span></div>
+    <h3>Line 166, custom-btn-colors</h3>
+<pre class="code"><span>var wpCustomCSS = document.getElementById('wp-custom-css');</span>
+<span class="hot">var colorVariables = [...wpCustomCSS?.innerHTML?.match(/:root {([^}]+)}/)?.[1].matchAll(/--([^:\s]+):/g)].map(el =&gt; el[1]);</span></pre>
+    <div class="log-l in">&gt; document.getElementById('wp-custom-css')</div>
+    <div class="log-l out">&lt; null</div>
+    <p class="why">The optional chain turns <code>null</code> into <code>undefined</code>, and spreading <code>undefined</code> throws.</p>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="headers" id="cache"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">The cache</p>
+    <h2>A broken page, saved for later</h2>
+    <p>The response headers on the broken load explained why refreshing didn't always help. Pantheon's edge cache had stored this page: a seven-day <code>max-age</code>, an <code>Age</code> of 2,448 seconds and a cache HIT. Whatever went wrong on the server, the broken copy had been handed out for about 40 minutes before I loaded it.</p>
+    <p class="plain"><b>In plain terms:</b> one bad photocopy went into the stack, and everyone who came by got a copy of the bad one.</p>
+  </div>
+  <div class="vis" aria-hidden="true"><div class="dev hdrs">
+    <h3>Response headers</h3>
+    <dl>
+      <div><dt>Status</dt><dd>200 OK</dd></div>
+      <div><dt>Cache-Control</dt><dd>public, max-age=604800</dd></div>
+      <div><dt>Age</dt><dd>2448</dd></div>
+      <div><dt>Via</dt><dd>1.1 varnish, 1.1 varnish, 1.1 varnish, 1.1 varnish</dd></div>
+      <div><dt>X-Cache</dt><dd>HIT, HIT, MISS, MISS</dd></div>
+    </dl>
+    <p class="clock"><b data-k="age">0</b> seconds in the cache</p>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="guard" id="guard"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">Reading the code</p>
+    <h2>Make the script survive a missing block</h2>
+    <p>The color script had one job, and it took the page down with it when the CSS block was missing. I rewrote the line so a missing block or a missing <code>:root</code> rule gives an empty string, which gives an empty list of colors, and the page carries on. When the block is there, it works exactly as before. I also loosened the regex to allow any spacing before the brace.</p>
+    <p class="plain"><b>In plain terms:</b> if the paint drawer is missing, skip painting and keep building the room.</p>
+  </div>
+  <div class="vis" aria-hidden="true"><div class="dev guardv">
+    <h3>custom-btn-colors</h3>
+<pre class="code"><span class="del">- var colorVariables = [...wpCustomCSS?.innerHTML?.match(/:root {([^}]+)}/)?.[1].matchAll(/--([^:\s]+):/g)].map(el =&gt; el[1]);</span>
+<span class="add">+ var rootCSS = wpCustomCSS?.innerHTML?.match(/:root\s*\{([^}]+)\}/)?.[1] || '';</span>
+<span class="add">+ var colorVariables = [...rootCSS.matchAll(/--([^:\s]+):/g)].map(el =&gt; el[1]);</span>
+<span class="ctx">  …</span>
+<span class="add">+ if (wpCustomCSS) {</span>
+<span class="add">+     wpCustomCSS.innerHTML += newStyle;</span>
+<span class="add">+ }</span></pre>
+    <div class="log-l ok" data-k="ok">No uncaught errors</div>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="bypass" data-dur="4000" id="scare"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">The scare</p>
+    <h2>Turning off the cache made it worse</h2>
+    <p>To keep broken copies out of the cache, I had the two search pages set to skip it. Pantheon does that with a <code>NO_CACHE</code> cookie rule. Every visit now hit WordPress directly, and both search pages started throwing intermittent 502 errors.</p>
+    <p>The PHP log named the cause. Perfmatters' Remove Unused CSS feature was trying to write files into <code>wp-content/cache</code>, and on Pantheon only the uploads folder is writable. With Perfmatters turned off, the 502s stopped. The cache had been hiding a server that struggled to build these pages.</p>
+    <p class="plain"><b>In plain terms:</b> taking away the safety net showed how often the acrobat was slipping.</p>
+  </div>
+  <div class="vis" aria-hidden="true"><div class="dev byp">
+    <div class="reqs"></div>
+    <h3>PHP log</h3>
+    <p class="logline">PHP Warning: file_put_contents(/code/wp-content/cache/perfmatters/…/css/front.used.css): Failed to open stream: No such file or directory in …/perfmatters/inc/classes/CSS.php on line 323</p>
+    <div class="toggle-d">Perfmatters <b data-k="pm">ON</b></div>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="boot" data-dur="4200" id="bootstrap"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">Round three</p>
+    <h2>Every click counted twice</h2>
+    <p>The next day the search filter dropdowns stopped responding. The console was clean, and <code>bootstrap</code>, <code>bootstrap.Dropdown</code> and <code>google.maps</code> were all defined, so nothing was missing. That left something being there twice.</p>
+    <p>The theme's Header Scripts and Footer Scripts fields both had the same Bootstrap 5.0.1 bundle pasted in. Two copies meant every dropdown had two sets of click handlers: one opened the menu and the other closed it. I deleted the header copy, kept the stylesheet in the header and the one script in the footer, and the buttons worked.</p>
+    <p class="plain"><b>In plain terms:</b> two people answering the same doorbell, one opening the door and one shutting it.</p>
+  </div>
+  <div class="vis tall" aria-hidden="true"><div class="dev bootv">
+    <h3>Header Scripts</h3>
+<pre class="code"><span>&lt;link href="…/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet"&gt;</span>
+<span>&lt;style id="colorRulesTemplate"&gt;…&lt;/style&gt;</span>
+<span>&lt;script id="custom-btn-colors"&gt;…&lt;/script&gt;</span>
+<span class="dupe" data-k="dupe">&lt;script src="…/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;</span></pre>
+    <h3>Footer Scripts</h3>
+<pre class="code"><span class="keep">&lt;script src="…/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;</span></pre>
+    <div class="dd"><span class="ddbtn">All Licenses ▾</span><span class="ddmenu"><i></i><i></i><i></i></span><span class="ddnote" data-k="dd">click: open, close</span></div>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="counts" data-dur="4000" id="solution"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">The solution</p>
+    <h2>The solution? Stop counting every counselor on every load.</h2>
+    <p>The home page and both search pages had one thing in common: a Toolset search form. Each one showed a live count beside every option in seven filter groups, and a total count of all counselors had recently been added under the results. Every count is a query the server runs while it builds the page, before the page is sent.</p>
+    <p>I removed the seven <code>%%COUNT%%</code> calls from both search Views and the overall count from the loop. The search, filters, map and pagination work the same, without the numbers. The total count went in shortly before the white screens started, so I think it's what pushed the pages over the edge. With an intermittent bug I can't prove that one line did it.</p>
+    <p class="plain"><b>In plain terms:</b> the page was taking attendance of every counselor before it would open the door.</p>
+  </div>
+  <div class="vis" aria-hidden="true"><div class="beat">The solution?</div><div class="dev cnts">
+    <h3>Toolset View, Search and Pagination</h3>
+<pre class="code"><span class="del">- format="%%NAME%% (%%COUNT%%)"</span>
+<span class="add">+ format="%%NAME%%"</span></pre>
+    <ul class="groups"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+    <p class="glabel"><b data-k="gc">7</b> filter groups with live counts</p>
+    <p class="total" data-k="total">Loop: total counselor count</p>
+  </div></div>
+</div></section>
+
+<section class="scene" data-scene="res" id="after"><div class="stage wrap">
+  <div class="copy">
+    <p class="eyebrow">The after</p>
+    <h2>One copy of Bootstrap, no white screens</h2>
+    <p>Since the last changes at the end of August, the white screen hasn't come back, the filter buttons work and both searches run normally. The site has been stable since.</p>
+    <p>There are no load-time numbers in this one. The win is that the page shows up.</p>
+    <p class="plain"><b>In plain terms:</b> people can find a counselor again, every time.</p>
+  </div>
+  <div class="vis" aria-hidden="true"><div class="log res-log">
+    <div><s>HTML cut off partway through</s><em>fixed</em></div>
+    <div><s>Inline color script crashes on a missing block</s><em>fixed</em></div>
+    <div><s>Search pages 502 without the cache</s><em>fixed</em></div>
+    <div><s>Bootstrap bundle loaded twice</s><em>fixed</em></div>
+    <div><s>Counts queried on every page load</s><em>fixed</em></div>
+  </div></div>
+</div></section>
+
+<section class="close wrap" id="takeaways">
+  <p class="eyebrow">What this shows</p>
+  <h2 class="close-h">How I work a problem</h2>
+  <ul class="take">
+    <li><b>Read what the server sent</b>View Source and the response headers showed a cut-off page and a cache HIT. The rendered page only showed white.</li>
+    <li><b>Compare broken with working</b>Two copies of the same page, side by side, found the split about 90 lines in, faster than any theory.</li>
+    <li><b>Fix the crash and the cause</b>The color script got a guard so one missing block can't take the page down, and the counts came out so the block stops going missing.</li>
+  </ul>
+</section>
+</main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>&copy; 2026 Ryan Wall</p>
+    </div>
+  </footer>
+
+<div class="chap"><i class="fill"></i><nav aria-label="Chapters">
+  <a href="#problem">Problem</a><a href="#source">Source</a><a href="#diff">Diff</a><a href="#error">Error</a><a href="#cache">Cache</a><a href="#guard">Guard</a><a href="#scare">Scare</a><a href="#bootstrap">Bootstrap</a><a href="#solution">Solution</a><a href="#after">After</a>
+</nav></div>
+</body>
+</html>
