@@ -138,3 +138,24 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Problem avoided:** Shrinking a sticky header makes it shorter, which pulls everything under it up by the same amount: a layout shift on scroll, and near the threshold it can flip back and forth. The compact style adds bottom margin equal to the height it loses, so the page under it never moves. The e2e test checks `<main>` stays put.
 - **Caught in phone screenshots:** With the logo added and three or four links, the header was wider than a 360 to 390px screen on the case studies and subdomain pages, so the page scrolled sideways. Phones now hide one main link (never the current page's) and, where there are extra links, the word "Workshop".
 - **Also:** On phones the scroll story's diagram sticks to the top; it now sits below the sticky header (`--sticky-h`) instead of under it. In-page links like `#about` land below the header (`scroll-padding-top`).
+
+### 2026-12-10: Tool pages start loading on hover or press
+- **Goal:** clicking a tool in the hero plays a 650 ms zoom, then navigates. The tool page should load during the zoom instead of after it.
+- **How it's measured:** `npm run bench:click` serves the home page, the real estate tools and SEO tools on their real https names locally, with each site's `_headers` and Cloudflare's default HTML caching (`max-age=0, must-revalidate` plus an ETag), brotli and HTTP/2. Chrome is throttled to two networks and clicks the Housing Market Map in the hero, cold cache, 7 runs per case. "Map ready" means the county map is drawn and the headline numbers are filled in.
+- **First try, dropped:** a script that added `<link rel="prefetch">` for the map page and its data files on hover and press. Two problems showed up in the bench:
+  1. The home page CSP (`default-src 'self'`) blocked every prefetch. Prefetch falls under `default-src`.
+  2. With the CSP opened up, Chrome downloaded everything, and then the map page downloaded the page and all four data files again. A prefetch made from ryanwallworkshop.com isn't reused by the realestate subdomain's own `fetch()` calls or by the navigation (only the font was reused). On the 4G profile that was about 690 KB fetched twice. It was a net loss, so the script, the CSP change and the file lists were removed.
+- **What shipped:** Speculation Rules (`speculation-rules.json`), served through a `Speculation-Rules` header so the script policy stays `'self'` only. Eagerness is `moderate`: Chrome and Edge fetch a tool's page after about 200 ms of hover, or on press. Only the page HTML is fetched (about 28 KB compressed for the map), not its data. Safari and Firefox ignore the rules and nothing changes for them.
+- **Result (median of 7, ms after the press, before and after):**
+  - Broadband (40 ms, 20 Mbps), hover then click: map ready 1322 to 1272, first paint 899 to 865.
+  - Broadband, quick tap: map ready 1336 to 1290, first paint 923 to 887.
+  - Phone 4G (150 ms, 9 Mbps), hover then click: map ready 1907 to 1739, first paint 991 to 859.
+  - Phone 4G, quick tap: map ready 1912 to 1760, first paint 1015 to 881.
+  - The map page came from the prefetch in 28 of 28 runs.
+- **Left as is:** the map's data still starts loading only after the page arrives, which is most of the remaining wait on 4G. Getting the data early needs either prerender or a change on the tool side, which belongs in wealthbuilders-tools.
+- **To check after deploy:** that Cloudflare serves `/speculation-rules.json` with `Content-Type: application/speculationrules+json` (the `_headers` override), and that DevTools > Application > Speculative loads shows the map prefetched after hovering it.
+
+### 2026-12-10: Shorter hero zoom
+- **Why:** with the page prefetched, the zoom was the biggest part of a click: about 790 ms of press plus animation before the browser even started navigating.
+- **Change:** `DURATION` in `js/showcase.js` went from 650 to 400 ms, and the easing starts faster (`cubic-bezier(.5, 0, .2, 1)` instead of `(.65, 0, .35, 1)`), so the screenshot is most of the way to full screen by 300 ms. Checked by pausing the animation and capturing it at 0, 100, 200, 300 and 400 ms.
+- **Result (median of 7, ms after the press, map ready, with the prefetch):** broadband 1272 to 1029 (hover) and 1290 to 1030 (tap); phone 4G 1739 to 1491 (hover) and 1760 to 1497 (tap). Navigation now starts about 535 ms after the press instead of about 790.

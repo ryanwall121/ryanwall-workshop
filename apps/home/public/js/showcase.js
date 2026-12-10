@@ -14,7 +14,9 @@ export function shouldZoom(event, { reducedMotion = false, href = '' } = {}) {
   return /^https?:\/\//.test(href);
 }
 
-const DURATION = 650;
+// 400 ms: long enough to read as "going into the screen", short enough not to feel like a wait.
+// It was 650 ms; the click timer (npm run bench:click) showed the zoom was most of the click.
+const DURATION = 400;
 const ISO = 'rotateX(58deg) rotateZ(-45deg)';
 
 export function startShowcase(doc = document) {
@@ -88,7 +90,7 @@ export function startShowcase(doc = document) {
     doc.body.append(z);
     let gone = false;
     const go = () => { if (!gone) { gone = true; location.assign(url); } };
-    z.animate([from, to], { duration: DURATION, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' }).finished.then(go, go);
+    z.animate([from, to], { duration: DURATION, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' }).finished.then(go, go);
     setTimeout(go, DURATION + 300); // a backgrounded tab can stall the animation; don't strand the click
   }
 }
