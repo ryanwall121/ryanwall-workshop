@@ -127,3 +127,8 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Fix 3 (found along the way):** On phones the hidden Ctrl+K button still took space, because `.kbd-btn[hidden]` outranked the phone rule that hides it. When the search started, the button vanished and the nav links slid over. That was the 0.002 CLS. The phone rule now names both selectors.
 - **After:** LCP about 2.6 s (best run 2.19 s), FCP 1.19 s, CLS 0, score 0.97. Without compression: LCP 2.85 s, score 0.95.
 - **Left alone:** the headline font preload (22.7 KB) and the stack screenshots. The font can't shift the layout (`font-display: optional`), and Lighthouse's estimate counts any image that finishes before the first paint, even though text doesn't wait on images in a real browser.
+
+### 2026-12-10: White screen case study card landed in the header nav
+- **Symptom:** The hub test failed: no link to `/case-studies/white-screen/` inside the case study list.
+- **Cause:** The script that added the card inserted it before the first `</ul>` on the page, which belongs to the header nav, not the `.cases` list.
+- **Fix:** Moved the card into `.cases`. The hub test now checks for all three case study links.
