@@ -1,11 +1,16 @@
 // Component Library. "name" must match the Worker name in Cloudflare.
-// Unlike the other sites, public/ here is Vite build output (npm run build:components), so the
-// Cloudflare build has to run that first. Settings are in docs/cloudflare-setup.md.
+// Unlike the other sites, public/ here is Vite build output (npm run build:components), so a
+// deploy has to build first. Settings are in docs/cloudflare-setup.md.
 {
   "name": "rww-components",
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
-  }
+  },
+  // The custom domain lives here, so a deploy sets up DNS and the certificate on its own.
+  "routes": [{ "pattern": "components.ryanwallworkshop.com", "custom_domain": true }],
+  // Only the real domain serves the site: no *.workers.dev copy and no preview URLs for search engines to find.
+  "workers_dev": false,
+  "preview_urls": false
 }

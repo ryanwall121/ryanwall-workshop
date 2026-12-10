@@ -44,12 +44,14 @@ After `node scripts/new-site.mjs <slug> ...` is committed and pushed to `main`:
 
 This one has a build step (Vite), so its settings differ from the other sample sites. Its `public/` folder isn't in git; Cloudflare builds it.
 
+The custom domain and the workers.dev and preview switches are in `apps/components/wrangler.jsonc`, so a deploy sets them. A first deploy can also go from a computer with wrangler logged in: `npm ci && npm run build:components && npx wrangler deploy --config apps/components/wrangler.jsonc`. Connecting the repo (below) is what makes later merges deploy on their own.
+
 1. **Workers & Pages** > **Create application** > **Import a repository** > **ryanwall-workshop** > **Next**.
 2. **Project name:** `rww-components`.
 3. **Build command:** `npm ci && npm run build:components`
 4. **Deploy command:** `npx wrangler deploy --config apps/components/wrangler.jsonc`
 5. **Root directory:** leave empty (the repo root), because the build uses the repo's `package.json`.
-6. **Create and deploy**, then the custom domain `components.ryanwallworkshop.com`, and turn off `workers.dev` and Preview URLs, as above.
+6. **Create and deploy**. The domain, workers.dev and preview settings come from the config. If the Worker already exists from a wrangler deploy, connect the repo under the Worker's **Settings > Build** instead of creating a new application.
 7. **Build watch paths:** include `apps/components/*` and `package.json`.
 
 ## Search Console
