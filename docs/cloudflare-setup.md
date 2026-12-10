@@ -40,6 +40,18 @@ After `node scripts/new-site.mjs <slug> ...` is committed and pushed to `main`:
 5. Turn off the `workers.dev` route and Preview URLs.
 6. **Settings** > **Build** > **Build watch paths** > include `apps/<slug>/*`.
 
+## Component Library (components.ryanwallworkshop.com)
+
+This one has a build step (Vite), so its settings differ from the other sample sites. Its `public/` folder isn't in git; Cloudflare builds it.
+
+1. **Workers & Pages** > **Create application** > **Import a repository** > **ryanwall-workshop** > **Next**.
+2. **Project name:** `rww-components`.
+3. **Build command:** `npm ci && npm run build:components`
+4. **Deploy command:** `npx wrangler deploy --config apps/components/wrangler.jsonc`
+5. **Root directory:** leave empty (the repo root), because the build uses the repo's `package.json`.
+6. **Create and deploy**, then the custom domain `components.ryanwallworkshop.com`, and turn off `workers.dev` and Preview URLs, as above.
+7. **Build watch paths:** include `apps/components/*` and `package.json`.
+
 ## Search Console
 
 Add ryanwallworkshop.com as a **Domain** property in Google Search Console (DNS TXT record, added under **DNS** > **Records** in Cloudflare). A Domain property covers every subdomain, so new sample sites show up without extra verification. Submit `https://ryanwallworkshop.com/sitemap.xml`, and each site's own sitemap as it launches.

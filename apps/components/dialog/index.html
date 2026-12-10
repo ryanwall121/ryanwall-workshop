@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible Modal Dialog | Ryan Wall Workshop</title>
+  <meta name="description" content="An accessible modal dialog built on the native dialog element: focus return, backdrop close, scroll lock and NVDA test notes.">
+  <link rel="canonical" href="https://components.ryanwallworkshop.com/dialog/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Dialog">
+  <meta property="og:description" content="An accessible modal dialog built on the native dialog element: focus return, backdrop close, scroll lock and NVDA test notes.">
+  <meta property="og:url" content="https://components.ryanwallworkshop.com/dialog/">
+  <meta property="og:image" content="https://components.ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Component Library on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Dialog",
+    "description": "An accessible modal dialog built on the native dialog element: focus return, backdrop close, scroll lock and NVDA test notes.",
+    "url": "https://components.ryanwallworkshop.com/dialog/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Component Library",
+      "url": "https://components.ryanwallworkshop.com/"
+    },
+    "author": {
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "@type": "Person",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    }
+  }
+  </script>
+  <script type="module" src="/src/docs/main.js"></script>
+</head>
+<body>
+  <!--#include header-->
+
+  <main id="main" class="wrap docs">
+    <p class="eyebrow">Component</p>
+    <h1>Dialog</h1>
+    <p class="lede">A modal dialog for short tasks like a quote request. Built on the browser's own <code>&lt;dialog&gt;</code> element, with the few extras it doesn't do on its own.</p>
+
+    <div class="demo-wrap">
+      <h2 class="demo-label">Live demo</h2>
+      <div class="demo">
+<!--demo:dialog-->
+        <rw-dialog>
+          <button type="button" class="btn" data-dialog-open>Request a free estimate</button>
+          <dialog>
+            <h2>Request a free estimate</h2>
+            <p>We'll call within one business day.</p>
+            <form method="dialog" class="demo-form">
+              <label>Name <input name="name" autocomplete="name" required></label>
+              <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
+              <label>Service
+                <select name="service">
+                  <option>Repair</option>
+                  <option>Replacement</option>
+                  <option>Inspection</option>
+                </select>
+              </label>
+              <div class="btn-row">
+                <button class="btn">Send request</button>
+                <button type="button" class="btn btn-ghost" data-dialog-close>Cancel</button>
+              </div>
+            </form>
+            <button type="button" class="rw-dialog__x" data-dialog-close aria-label="Close">&times;</button>
+          </dialog>
+        </rw-dialog>
+<!--/demo:dialog-->
+      </div>
+      <p class="muted">The demo form doesn't send anything. <code>method="dialog"</code> closes the dialog on submit instead of loading a page.</p>
+    </div>
+
+    <h2>Markup</h2>
+    <p>A trigger button with <code>data-dialog-open</code>, then a <code>&lt;dialog&gt;</code> that starts with a heading. Any button with <code>data-dialog-close</code> closes it.</p>
+<!--code:dialog-->
+
+    <h2>What the browser does, and what this adds</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Behavior</th><th scope="col">Who handles it</th></tr></thead>
+        <tbody>
+          <tr><td>Page behind can't be clicked, tabbed to or read by a screen reader</td><td>Browser (<code>showModal()</code> makes it inert)</td></tr>
+          <tr><td><kbd>Esc</kbd> closes</td><td>Browser</td></tr>
+          <tr><td>Sits above everything, whatever the page's z-index</td><td>Browser (top layer)</td></tr>
+          <tr><td>Announced as a dialog</td><td>Browser (<code>role="dialog"</code>, modal)</td></tr>
+          <tr><td>Dialog named after its heading</td><td>Component (<code>aria-labelledby</code>)</td></tr>
+          <tr><td>Open and close buttons wired up</td><td>Component</td></tr>
+          <tr><td>Clicking the backdrop closes</td><td>Component (mouse and touch only, not keyboard)</td></tr>
+          <tr><td>Focus goes back to the button that opened it</td><td>Component, as a backup for browsers that don't do it yet</td></tr>
+          <tr><td>Page behind stops scrolling</td><td>Component</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Keyboard</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Key</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger</td><td>Opens. Focus goes to the first field.</td></tr>
+          <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Moves through the dialog only.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Closes. Focus goes back to the trigger.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Screen reader</h2>
+    <p>What NVDA should say. Results from real runs are on the <a href="/testing/">Testing</a> page.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Expected</th></tr></thead>
+        <tbody>
+          <tr><td>Open the dialog</td><td>"Request a free estimate, dialog", then "Name, edit, required"</td></tr>
+          <tr><td>Browse mode arrows past the end</td><td>Stays inside the dialog</td></tr>
+          <tr><td>Press <kbd>Esc</kbd></td><td>"Request a free estimate, button" (back on the trigger)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Choices worth knowing</h2>
+    <ul>
+      <li><strong>No hand-written focus trap.</strong> Older dialog scripts trap focus by listening for Tab and looping it, and they all miss something: browser toolbars, screen reader browse mode, iframes. <code>showModal()</code> makes the rest of the page inert, which covers all of that.</li>
+      <li><strong>The close &times; is last in the markup.</strong> It's shown in the corner, but a screen reader meets the heading and content first instead of "Close, button".</li>
+      <li><strong>Backdrop clicks are pointer only.</strong> Pressing Enter on a button inside the dialog also fires a click event, and the component checks it came from a real pointer before closing.</li>
+    </ul>
+
+    <h2>WCAG 2.2 AA</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Criterion</th><th scope="col">How it's met</th></tr></thead>
+        <tbody>
+          <tr><td>2.1.2 No Keyboard Trap</td><td><kbd>Esc</kbd> and the close buttons always get you out.</td></tr>
+          <tr><td>2.4.3 Focus Order</td><td>Focus moves into the dialog on open and back to the trigger on close.</td></tr>
+          <tr><td>2.5.8 Target Size (Minimum)</td><td>The &times; button is 40px square.</td></tr>
+          <tr><td>4.1.2 Name, Role, Value</td><td>Native dialog role, named by its heading.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!--#include footer-->
+</body>
+</html>

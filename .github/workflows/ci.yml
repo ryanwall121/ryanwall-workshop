@@ -44,6 +44,8 @@ jobs:
       - run: npm run test:e2e:case-studies
       - run: npm run test:e2e:seotools
       - run: npm run test:realestate
+      - run: npm run build:components
+      - run: npm run test:e2e:components
       - name: Keep screenshots if something failed
         if: failure()
         uses: actions/upload-artifact@v4
@@ -59,6 +61,7 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run build:components   # the Component Library is built by Vite; scan what ships
       - run: npm run test:a11y
 
   lighthouse:
@@ -68,11 +71,14 @@ jobs:
     strategy:
       fail-fast: false   # one slow site shouldn't hide the results for the others
       matrix:
-        site: [home, seotools, realestate]
+        site: [home, seotools, realestate, components]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: '22' }
+        with: { node-version: '22', cache: npm }
+      - name: Build the Component Library
+        if: matrix.site == 'components'
+        run: npm ci && npm run build:components
       - name: Lighthouse, 3 runs per page
         env:
           SITE: ${{ matrix.site }}

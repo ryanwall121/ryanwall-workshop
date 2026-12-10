@@ -1,0 +1,35 @@
+/* <rw-dialog>. Needs base.css for the --rw-* tokens. */
+rw-dialog { display: contents; }
+rw-dialog > dialog {
+  width: min(100% - 2rem, 32rem);
+  max-height: min(100% - 2rem, 40rem);
+  padding: 1.5rem;
+  border: 1px solid var(--rw-line);
+  border-radius: var(--rw-radius);
+  background: var(--rw-surface);
+  color: var(--rw-text);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .3);
+}
+rw-dialog > dialog::backdrop { background: rgb(15 17 21 / .6); }
+rw-dialog > dialog[open] { animation: rw-dialog-in var(--rw-speed) ease-out; }
+@keyframes rw-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+rw-dialog > dialog > :is(h2, h3):first-child { margin-top: 0; padding-right: 2.5rem; }
+/* The close button sits in the corner but stays last in the markup, so it isn't the first thing read. */
+rw-dialog .rw-dialog__x {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rw-muted);
+  font: 400 1.6rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+rw-dialog .rw-dialog__x:hover { background: color-mix(in srgb, var(--rw-text) 8%, transparent); color: var(--rw-text); }
+.rw-dialog-open { overflow: hidden; } /* page behind stops scrolling */
