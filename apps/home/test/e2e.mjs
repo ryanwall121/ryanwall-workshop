@@ -18,7 +18,7 @@ const headers = await readFile(join(pub, '_headers'), 'utf8');
 const csp = headers.match(/^\/\r?\n\s+Content-Security-Policy: (.+)$/m)?.[1];
 assert.ok(csp, '_headers should set a CSP for /');
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 let delayMain = 0; // ms; simulates a slow machine where scripts run after the first paint
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
@@ -103,10 +103,10 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   await page.keyboard.press('Escape');
   assert.equal(await page.$eval('#palette', (d) => d.open), false);
 
-  // The real estate card is in the palette too.
+  // The featured map is in the palette too.
   await page.keyboard.press('Control+k');
-  await page.keyboard.type('real');
-  assert.equal(await first.locator('.cmd-label').textContent(), 'Real Estate Tools');
+  await page.keyboard.type('market map');
+  assert.equal(await first.locator('.cmd-label').textContent(), 'Housing Market Map');
   await page.keyboard.press('Escape');
 
   // Focus goes back where it was: the button if you clicked it, a link if you were on one.
@@ -166,7 +166,7 @@ await check('polish: below-the-fold blocks rise in, on-screen ones never hide, n
   assert.equal(hiddenAbove, 0);
   assert.ok(await page.$$eval('.rv:not(.in)', (els) => els.length) > 0, 'blocks further down wait to be revealed');
   // The intro paragraph is still plain text, one node, unchanged by the polish.
-  assert.match(await page.textContent('.hero .lede'), /^That's the Focus on the Family homepage, and I led the speed project\./);
+  assert.match(await page.textContent('.hero .lede'), /^Web developer, mostly site speed and technical SEO\./);
 
   await page.locator('#metrics').scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
@@ -201,18 +201,16 @@ await check('dots react to the pointer', async () => {
   const { page, context, errors } = await openPage();
   await page.waitForSelector('#field[data-state="running"]');
   assert.ok(await dotsReact(page));
-  assert.match(await page.textContent('.hero-hint'), /Move your pointer over the dots/);
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-await check('with reduced motion the dots still light up under the pointer, and the hint says so', async () => {
+await check('with reduced motion the dots still light up under the pointer', async () => {
   // Windows with "Animation effects" off reports reduced motion. Before this fix the dots ignored the pointer
   // there while the hint still invited people to move it.
   const { page, context, errors } = await openPage({ reducedMotion: 'reduce' });
   await page.waitForSelector('#field[data-state="still"]');
   assert.ok(await dotsReact(page));
-  assert.match(await page.textContent('.hero-hint'), /Less motion is on/);
   assert.match(await page.textContent('[data-fps]'), /reduced motion/);
   assert.deepEqual(errors, []);
   await context.close();
@@ -230,9 +228,9 @@ await check('dark mode and a phone-sized screen', async () => {
   const { page, context, errors } = await openPage({ colorScheme: 'dark', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await page.waitForSelector('#field[data-state="running"]', { timeout: 5000 });
   // Tapping a card must not leave it lifted (sticky :hover on touch screens).
-  await page.locator('#project-grid .card').scrollIntoViewIfNeeded();
+  await page.locator('#project-grid .card').first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(900); // let the scroll reveal finish, it moves the card too
-  await page.hover('#project-grid .card');
+  await page.locator('#project-grid .card').first().hover();
   await page.waitForTimeout(250);
   assert.equal(await page.$eval('#project-grid .card', (el) => getComputedStyle(el).transform), 'none', 'card stays put on a touch screen');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -278,7 +276,7 @@ await check('tag explainers: a tag opens its note, Esc closes it and focus retur
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.tip:popover-open').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'IndexedDB');
-  assert.equal(await page.locator('#re-grid .tags li', { hasText: 'Calculators' }).locator('button').count(), 0, 'tags without a note stay plain');
+  assert.equal(await page.locator('#project-grid .tags li', { hasText: 'Calculators' }).locator('button').count(), 0, 'tags without a note stay plain');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -330,7 +328,7 @@ await check('accessibility X-ray: this page passes, and a planted bug is caught'
   await page.waitForTimeout(100);
   const issues = await page.textContent('[data-issues]');
   assert.match(issues, /A button has no name/);
-  assert.match(issues, /Heading jumps from H1 to H4 \("SEO tools"\)/);
+  assert.match(issues, /Heading jumps from H3 to H5 \("Tools"\)/);
   await page.screenshot({ path: join(shots, 'xray-bug.png') });
   await page.click('.xr-panel >> text=Close');
   assert.equal(await page.locator('.xr-layer, .xr-panel').count(), 0);
@@ -361,26 +359,57 @@ await check('palette actions: switch theme by name, recent commands come first',
   await context.close();
 });
 
-await check('first screen: the proof strip fills in with this page\'s own numbers', async () => {
+await check('first screen: headline, the stack and the shelf, pointing lights a slab', async () => {
   const { page, context, errors } = await openPage();
-  await page.waitForFunction(() => /\d/.test(document.querySelector('[data-proof="LCP"]').textContent), null, { timeout: 5000 });
-  assert.equal(await page.textContent('[data-proof="CLS"]'), '0');
-  assert.match(await page.textContent('[data-proof="js"]'), /^\d+(\.\d)? KB$/);
-  // The proof strip is part of the first screen on a laptop.
-  const box = await page.locator('#proof').boundingBox();
-  assert.ok(box.y + box.height <= 900, `proof strip visible without scrolling (bottom at ${box.y + box.height})`);
+  // The stack and the shelf are both on the first screen on a laptop.
+  for (const sel of ['.stack .slab[data-piece="map"]', '.shelf a[data-piece="components"]']) {
+    const box = await page.locator(sel).boundingBox();
+    assert.ok(box.y + box.height <= 900, `${sel} visible without scrolling (bottom at ${box.y + box.height})`);
+  }
+  // Pointing at a shelf link lights its slab.
+  await page.hover('.shelf a[data-piece="inspector"]');
+  assert.ok(await page.$eval('.slab[data-piece="inspector"]', (el) => el.classList.contains('on')));
+  assert.equal(await page.$$eval('.slab.on', (els) => els.length), 1);
+  await page.waitForTimeout(900); // let the slabs finish landing
+  await page.screenshot({ path: join(shots, 'stack.png') });
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+// The tools live on other subdomains. Stand in for them so the test never leaves this machine.
+async function fakeTools(context) {
+  await context.route(/^https:\/\/(realestate|seotools)\.ryanwallworkshop\.com\//, (route) => route.fulfill({ contentType: 'text/html', body: '<title>tool</title>tool' }));
+}
+
+await check('clicking a slab zooms into its screen, then opens the tool', async () => {
+  const { page, context, errors } = await openPage();
+  await fakeTools(context);
+  await page.waitForTimeout(1200); // slabs have landed
+  const b = await page.locator('.slab[data-piece="map"]').boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); // the middle of the tilted slab
+  await page.waitForSelector('.zoom-shot', { timeout: 1000 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(shots, 'zoom.png') });
+  await page.waitForURL('https://realestate.ryanwallworkshop.com/housing-market-map/', { timeout: 3000 });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('reduced motion: shelf links and tool cards are plain links, no zoom', async () => {
+  const { page, context } = await openPage({ reducedMotion: 'reduce' });
+  await fakeTools(context);
+  await page.click('#project-grid .card-link[data-piece="toolkit"]');
+  await page.waitForURL('https://realestate.ryanwallworkshop.com/toolkit/', { timeout: 3000 });
   await context.close();
 });
 
 await check('works with JavaScript off', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
-  assert.equal(await page.textContent('h1'), 'From 12.2 seconds to 1.69.');
+  assert.equal(await page.textContent('h1'), 'I\'m Ryan. I\u00a0build things for the web.');
   assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
   assert.ok(await page.$eval('#palette-open', (b) => b.hidden), 'palette button stays hidden without JS');
   assert.ok(await page.$eval('#theme-toggle', (b) => b.hidden), 'theme button stays hidden without JS');
   assert.equal(await page.locator('[data-details]:visible, [data-xray-toggle]:visible').count(), 0, 'no buttons that would do nothing');
-  assert.equal(await page.$eval('[data-proof="LCP"]', (el) => getComputedStyle(el).visibility), 'hidden', 'no empty dashes in the proof strip');
   assert.equal(await page.$$eval('[data-step]', (els) => els.every((e) => getComputedStyle(e).opacity === '1')), true, 'every story step readable');
   await context.close();
 });
@@ -389,7 +418,7 @@ await check('JSON-LD parses and lists every tool card', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'));
   const list = data['@graph'].find((n) => n['@type'] === 'ItemList');
-  const cards = await page.$$eval('#project-grid .card-link, #re-grid .card-link', (as) => as.map((a) => a.href));
+  const cards = await page.$$eval('.tool-grid .card-link', (as) => as.map((a) => a.href));
   assert.deepEqual(list.itemListElement.map((i) => i.item.url), cards);
   await context.close();
 });

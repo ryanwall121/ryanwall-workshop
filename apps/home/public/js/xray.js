@@ -167,7 +167,8 @@ export function startXray({ toggles = [], onChange } = {}) {
     panel.querySelector('[data-now]').textContent = n ? `Now on: ${roleOf(t)}, "${n}"` : `Now on: ${roleOf(t)} with no name. A screen reader user can't tell what it does.`;
   }
 
-  /** Two deliberate mistakes: the theme button loses its name, and the "Tools" heading becomes an H4. */
+  /** Two deliberate mistakes: the theme button loses its name, and the "Tools" heading becomes an H5.
+   *  H5, not H4: the heading just before it is the featured card's H3, and H3 to H4 is a legal step. */
   function togglePlant() {
     if (bugs) {
       bugs.btn?.setAttribute('aria-label', bugs.label);
@@ -179,7 +180,7 @@ export function startXray({ toggles = [], onChange } = {}) {
       bugs = { btn, label: btn?.getAttribute('aria-label'), h2 };
       btn?.removeAttribute('aria-label');
       if (h2) {
-        const h4 = document.createElement('h4');
+        const h4 = document.createElement('h5');
         h4.id = h2.id;
         h4.className = 'xr-planted';
         h4.append(...[...h2.childNodes].map((n) => n.cloneNode(true)));

@@ -102,3 +102,19 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Symptom:** The unit test "a run of letters beats the same letters scattered" failed: "tool" scored the same in "Tools" as in "The ordinary orange lamp".
 - **Cause:** Every letter in the second text starts a word, and the word-start bonus (8) plus the capped gap penalty (-3) came to exactly the consecutive bonus (5).
 - **Fix:** Consecutive bonus is now 6, and a comment in `fuzzy.js` states the rule: it must beat word start plus the worst gap penalty. Initials still win when the letters aren't a run ("pi" still finds **P**age **I**nspector).
+
+### 2026-12-10: The X-ray's planted bug stopped being a bug
+- **Symptom:** After the workshop redesign, "Plant a bug" no longer reported a skipped heading level.
+- **Found by:** e2e test, which expects the X-ray to catch the planted heading jump.
+- **Cause:** The planted bug turns the "Tools" H2 into an H4. The new featured card puts an H3 just before it, and H3 to H4 is a legal step, so there was nothing to catch.
+- **Fix:** The planted heading is now an H5 (H3 to H5 skips a level). A comment in `xray.js` says why.
+
+### 2026-12-10: The test couldn't click a tilted slab
+- **Symptom:** The zoom-in test timed out: "hero-grid intercepts pointer events".
+- **Cause:** Playwright clicked near the corner of the slab's bounding box. The slab is rotated into a diamond, so that corner is empty space.
+- **Fix:** The test clicks the middle of the box, which is always on the slab.
+
+### 2026-12-10: Tool names were under the 24px target size on CI
+- **Symptom:** The X-ray test passed on my machine and failed in CI: "Page Inspector" is smaller than 24 by 24 pixels, and the same for the other two tool cards.
+- **Cause:** The new tool cards use 1.2rem names. With CI's fonts the link box came out a pixel or two under 24px tall.
+- **Fix:** `.card h3 .card-link` is now an inline block with a 24px minimum height, so the size no longer depends on which font the machine has.
