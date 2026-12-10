@@ -1,4 +1,4 @@
-// Scenes for "The 55,000-row problem". Each function draws one scene at progress p (0 to 1).
+// Scenes for "Fixing a slow WordPress database query". Each function draws one scene at progress p (0 to 1).
 // The engine that feeds p from the scroll position is in ../case-study.js.
 import { reduce, clamp, segN, seg, ease, lerp, fmt, col, scenes, q, run } from '../case-study.js';
 

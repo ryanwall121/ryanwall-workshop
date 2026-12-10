@@ -58,11 +58,15 @@ export function rewriteLinks(text) {
 
 const BAR_START = '<!-- workshop-bar -->';
 const BAR_END = '<!-- /workshop-bar -->';
-// A thin strip above each tool's own header, so visitors can get back to the hub and the main site.
+// A thin strip above each tool's own header: a breadcrumb back to the hub and the main site on the
+// left, and the workshop's main links on the right. It is added here, not in wealthbuilders-tools,
+// so the WealthBuilders copies of the tools never show it.
+// It stays one line at every width (narrow screens drop links instead of wrapping), so it never
+// takes more height from the map than it did as a breadcrumb alone.
 // Styles are inline in the block so it works with any tool's stylesheet; class names are prefixed to avoid collisions.
 const BAR = `${BAR_START}
-<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;max-width:1240px}.rww-bar li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar a:hover{text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media print{.rww-bar{display:none}}</style>
-<nav class="rww-bar" aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav>
+<style>.rww-bar{background:#14181f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:8px max(4vw,16px)}.rww-bar-in{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;margin:0 auto;max-width:1240px}.rww-bar ol,.rww-bar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px}.rww-bar ul{flex-wrap:nowrap;gap:18px;white-space:nowrap}.rww-bar ol li+li::before{content:"/";color:#8b93a3;margin-right:8px}.rww-bar a{color:#e8e4dc;text-decoration:none}.rww-bar ul a{color:#b9bfca}.rww-bar a:hover{color:#fff;text-decoration:underline}.rww-bar a:focus-visible{outline:2px solid #f0875f;outline-offset:2px;border-radius:3px}@media (max-width:40rem){.rww-wide{display:none}}@media (max-width:23rem){.rww-links{display:none}}@media print{.rww-bar{display:none}}</style>
+<div class="rww-bar"><div class="rww-bar-in"><nav aria-label="Breadcrumb"><ol><li><a href="https://ryanwallworkshop.com/">Ryan Wall Workshop</a></li><li><a href="/">Real Estate Tools</a></li></ol></nav><nav class="rww-links" aria-label="Ryan Wall Workshop"><ul><li><a href="https://ryanwallworkshop.com/#tools">All tools</a></li><li class="rww-wide"><a href="https://ryanwallworkshop.com/case-studies/">Case studies</a></li><li class="rww-wide"><a href="https://ryanwallworkshop.com/#about">About</a></li></ul></nav></div></div>
 ${BAR_END}`;
 
 /** Put the workshop breadcrumb bar at the top of <body>. Safe to run twice. */

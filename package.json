@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "new-site": "node scripts/new-site.mjs",
+    "headers": "node scripts/site-header.mjs",
     "icons": "node scripts/make-icons.mjs",
     "share-images": "node scripts/make-share-images.mjs",
     "dev:home": "npx wrangler dev --config apps/home/wrangler.jsonc",

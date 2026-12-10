@@ -2,6 +2,17 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: The case study pages weren't in the accessibility scan, and failed it
+- **Found by:** Adding the three `/case-studies/` pages to `npm run test:a11y`. The scan now scrolls each page and waits for animations to end, so it scores the finished scene instead of a half-faded frame.
+- **Problems:** Same pattern as the scroll story: pending steps and days dimmed with `opacity: .45`. Plus three final-state colors: green numbers on a green tint (4.3:1), pink on a dark pink tint in dark mode (4.29:1), and the tag list in the speed study inheriting gray text on its dark panel (2.5:1).
+- **Fix:** Pending items use the muted text color and a dashed border; done items switch to ink. Green numbers use ink text, dark-mode pink is lighter (`#f48fb1`), and the tag list sets its own light text. Lighthouse and CI's browser job now cover the case studies too.
+
+### 2026-12-09: The axe scan in CI failed the home page twice
+- **Symptom:** The Accessibility scan check (axe-core, added with the release process) went red on main after the home page features landed, and turned every open PR red with it.
+- **Finding 1, contrast (WCAG 1.4.3):** The scroll story dimmed the steps you weren't on with `opacity: .4`. Faded grey on cream is well under 4.5:1. **Fix:** no fading. Every step keeps readable muted text; the current one turns full-strength and its number fills with the accent color.
+- **Finding 2, label in name (WCAG 2.5.3):** To shorten what screen readers announce for each tool card, the card link got `aria-labelledby` pointing at the tool name. But the link still wrapped the kicker and the description, so its visible text was much longer than its accessible name, and voice-control users saying what they see could miss it. **Fix:** the link now wraps only the name (`<h3><a class="card-link">Page Inspector</a></h3>`), and the existing `::after` overlay stretches it over the whole card, so the whole card is still clickable. No ARIA needed. Focus ring moved to the card with `:has()`.
+- **Lesson:** The X-ray checks for missing names, not mismatched ones, and a fix that only adds ARIA deserves a second look. Running `npm run test:a11y` before pushing would have caught both.
+
 ### 2026-12-09: Case study pages, moved from preview to the site
 - **CSP blocked the inline styles.** The previews set bar widths and colors with `style="..."` attributes. The site's policy is `style-src 'self'`, so those would have been dropped silently and the bars would have rendered empty. Fix: utility classes in `case-study.css` (`w40` to `w92`, `bg-good`, `bg-bad` and so on) for fixed values, and JavaScript CSSOM (`el.style.width = ...`), which the policy allows, for values that animate.
 - **Each new path needed its own CSP line.** `_headers` sets the policy per path, so `/case-studies/...` had none at first. Added explicit entries, and the new e2e test reads the policy for each path from `_headers` so a missing one fails the test.
@@ -91,3 +102,39 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Symptom:** The unit test "a run of letters beats the same letters scattered" failed: "tool" scored the same in "Tools" as in "The ordinary orange lamp".
 - **Cause:** Every letter in the second text starts a word, and the word-start bonus (8) plus the capped gap penalty (-3) came to exactly the consecutive bonus (5).
 - **Fix:** Consecutive bonus is now 6, and a comment in `fuzzy.js` states the rule: it must beat word start plus the worst gap penalty. Initials still win when the letters aren't a run ("pi" still finds **P**age **I**nspector).
+
+### 2026-12-10: The X-ray's planted bug stopped being a bug
+- **Symptom:** After the workshop redesign, "Plant a bug" no longer reported a skipped heading level.
+- **Found by:** e2e test, which expects the X-ray to catch the planted heading jump.
+- **Cause:** The planted bug turns the "Tools" H2 into an H4. The new featured card puts an H3 just before it, and H3 to H4 is a legal step, so there was nothing to catch.
+- **Fix:** The planted heading is now an H5 (H3 to H5 skips a level). A comment in `xray.js` says why.
+
+### 2026-12-10: The test couldn't click a tilted slab
+- **Symptom:** The zoom-in test timed out: "hero-grid intercepts pointer events".
+- **Cause:** Playwright clicked near the corner of the slab's bounding box. The slab is rotated into a diamond, so that corner is empty space.
+- **Fix:** The test clicks the middle of the box, which is always on the slab.
+
+### 2026-12-10: Tool names were under the 24px target size on CI
+- **Symptom:** The X-ray test passed on my machine and failed in CI: "Page Inspector" is smaller than 24 by 24 pixels, and the same for the other two tool cards.
+- **Cause:** The new tool cards use 1.2rem names. With CI's fonts the link box came out a pixel or two under 24px tall.
+- **Fix:** `.card h3 .card-link` is now an inline block with a 24px minimum height, so the size no longer depends on which font the machine has.
+
+### 2026-12-10: Home page speed pass (stylesheets, script order, a header shift)
+- **Measured first:** Lighthouse mobile, 3 runs each, served locally with brotli like Cloudflare does. Before: LCP about 2.7 s, FCP 1.26 s, CLS 0.002, score 0.96. Without compression the same page read LCP 3.3 s.
+- **What held LCP back:** the largest element is the intro paragraph, which is plain text. It waited on six render-blocking files (theme-init.js and five stylesheets), and Lighthouse's model also counted every script and the dot field's worker, because they all finished before the first paint.
+- **Fix 1:** The four home-only stylesheets are now one `home.css`, in the same order, so the cascade didn't change. `styles.css` stays separate because the sample sites load it too.
+- **Fix 2:** `main.js` now starts only the hero's stack right away. The search, theme switch, vitals panel and the rest load after the first paint, and the dot field and its worker wait until the page has loaded and the browser is idle. The `field.js` preload is gone.
+- **Fix 3 (found along the way):** On phones the hidden Ctrl+K button still took space, because `.kbd-btn[hidden]` outranked the phone rule that hides it. When the search started, the button vanished and the nav links slid over. That was the 0.002 CLS. The phone rule now names both selectors.
+- **After:** LCP about 2.6 s (best run 2.19 s), FCP 1.19 s, CLS 0, score 0.97. Without compression: LCP 2.85 s, score 0.95.
+- **Left alone:** the headline font preload (22.7 KB) and the stack screenshots. The font can't shift the layout (`font-display: optional`), and Lighthouse's estimate counts any image that finishes before the first paint, even though text doesn't wait on images in a real browser.
+
+### 2026-12-10: White screen case study card landed in the header nav
+- **Symptom:** The hub test failed: no link to `/case-studies/white-screen/` inside the case study list.
+- **Cause:** The script that added the card inserted it before the first `</ul>` on the page, which belongs to the header nav, not the `.cases` list.
+- **Fix:** Moved the card into `.cases`. The hub test now checks for all three case study links.
+
+### 2026-12-10: One shared header, sticky on the root domain
+- **Change:** Every page's header now comes from `scripts/site-header.mjs` (`npm run headers` rewrites it, `test/site-header.test.js` fails if a page drifts). The home page and case studies stick to the top and shrink once the first screen scrolls away (`js/header.js`). Subdomain sites get the same look, with full links home, and scroll normally.
+- **Problem avoided:** Shrinking a sticky header makes it shorter, which pulls everything under it up by the same amount: a layout shift on scroll, and near the threshold it can flip back and forth. The compact style adds bottom margin equal to the height it loses, so the page under it never moves. The e2e test checks `<main>` stays put.
+- **Caught in phone screenshots:** With the logo added and three or four links, the header was wider than a 360 to 390px screen on the case studies and subdomain pages, so the page scrolled sideways. Phones now hide one main link (never the current page's) and, where there are extra links, the word "Workshop".
+- **Also:** On phones the scroll story's diagram sticks to the top; it now sits below the sticky header (`--sticky-h`) instead of under it. In-page links like `#about` land below the header (`scroll-padding-top`).
