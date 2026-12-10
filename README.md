@@ -13,8 +13,8 @@ apps/
     public/             everything that gets served
       index.html
       styles.css        shared base styles (sample sites load this too; keep class names generic-safe)
-      home.css          home page only
-      main.js           starts each feature on its own
+      home.css          home page only (one file on purpose: fewer render-blocking requests)
+      main.js           starts each feature on its own: the hero now, the rest after first paint, the dots once the page is idle
       js/               field (Web Worker dot field), metrics (live Core Web Vitals), palette (Ctrl+K search)
     test/               unit tests for the pure modules, e2e.mjs for the browser
     FIXLOG.md           what broke and how it was fixed

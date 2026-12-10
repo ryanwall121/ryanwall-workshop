@@ -1,7 +1,7 @@
 // Scroll story in "Under the hood": as each step scrolls past the middle of the screen, its
 // part of the diagram lights up. An IntersectionObserver with a thin band at mid-screen picks
 // the step, so there is no scroll listener at all. The progress bar is a CSS scroll-driven
-// animation (view-timeline in features.css) and needs no script. With JavaScript off, every
+// animation (view-timeline in home.css) and needs no script. With JavaScript off, every
 // step shows at full strength and the diagram is fully drawn.
 
 /** Which diagram parts light up for each step. Exported so the test can check every id exists. */

@@ -1,6 +1,6 @@
 // Small finishing touches on the home page. Each one checks its class on <html> (up-reveal,
 // up-glow, up-intro, up-cards, up-count) before it acts, so removing a class in index.html
-// turns that piece off. Styles live in polish.css. Nothing here moves layout: only opacity,
+// turns that piece off. Styles live in home.css (polish section). Nothing here moves layout: only opacity,
 // transform and CSS variables change, so none of it can cause a layout shift.
 
 const on = (name) => document.documentElement.classList.contains('up-' + name);

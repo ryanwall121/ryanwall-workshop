@@ -118,3 +118,12 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Symptom:** The X-ray test passed on my machine and failed in CI: "Page Inspector" is smaller than 24 by 24 pixels, and the same for the other two tool cards.
 - **Cause:** The new tool cards use 1.2rem names. With CI's fonts the link box came out a pixel or two under 24px tall.
 - **Fix:** `.card h3 .card-link` is now an inline block with a 24px minimum height, so the size no longer depends on which font the machine has.
+
+### 2026-12-10: Home page speed pass (stylesheets, script order, a header shift)
+- **Measured first:** Lighthouse mobile, 3 runs each, served locally with brotli like Cloudflare does. Before: LCP about 2.7 s, FCP 1.26 s, CLS 0.002, score 0.96. Without compression the same page read LCP 3.3 s.
+- **What held LCP back:** the largest element is the intro paragraph, which is plain text. It waited on six render-blocking files (theme-init.js and five stylesheets), and Lighthouse's model also counted every script and the dot field's worker, because they all finished before the first paint.
+- **Fix 1:** The four home-only stylesheets are now one `home.css`, in the same order, so the cascade didn't change. `styles.css` stays separate because the sample sites load it too.
+- **Fix 2:** `main.js` now starts only the hero's stack right away. The search, theme switch, vitals panel and the rest load after the first paint, and the dot field and its worker wait until the page has loaded and the browser is idle. The `field.js` preload is gone.
+- **Fix 3 (found along the way):** On phones the hidden Ctrl+K button still took space, because `.kbd-btn[hidden]` outranked the phone rule that hides it. When the search started, the button vanished and the nav links slid over. That was the 0.002 CLS. The phone rule now names both selectors.
+- **After:** LCP about 2.6 s (best run 2.19 s), FCP 1.19 s, CLS 0, score 0.97. Without compression: LCP 2.85 s, score 0.95.
+- **Left alone:** the headline font preload (22.7 KB) and the stack screenshots. The font can't shift the layout (`font-display: optional`), and Lighthouse's estimate counts any image that finishes before the first paint, even though text doesn't wait on images in a real browser.
