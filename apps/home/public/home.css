@@ -1,3 +1,8 @@
+/* Home page styles, in one file so the page waits on two stylesheets (styles.css + this) instead of five.
+   Shared base styles stay in styles.css, which the sample sites also load. The sections below were
+   separate files until Dec 2026 and keep their original order, so the cascade is unchanged. */
+
+/* ==================== Base home layout, vitals panel, palette, About (was home.css) ==================== */
 /* Home page only. Shared base styles live in styles.css, which the sample sites also load,
    so nothing here may reuse a generic class name from there (see FIXLOG: ".skip"). */
 
@@ -17,7 +22,9 @@ code { font: .92em var(--mono); }
 /* Hidden until JS starts the palette, but it keeps its space: if it popped in, the nav links
    would slide left after first paint, which is a layout shift (see FIXLOG). */
 .kbd-btn[hidden] { display: inline-flex; visibility: hidden; }
-@media (max-width: 34rem) { .kbd-btn { display: none; } .header-nav .nav li:nth-child(2) { display: none; } }
+/* Both selectors: .kbd-btn[hidden] above outranks a bare .kbd-btn, so on a phone the hidden button
+   still took space, then vanished when the palette started and the nav links slid over (CLS 0.002). */
+@media (max-width: 34rem) { .kbd-btn, .kbd-btn[hidden] { display: none; } .header-nav .nav li:nth-child(2) { display: none; } }
 
 /* Hero with the dot field behind it */
 .hero { position: relative; isolation: isolate; overflow: hidden; }
@@ -104,3 +111,347 @@ section[tabindex="-1"]:focus { outline: none; }
 .before li { margin: .55rem 0; }
 #about .tags { margin-top: 1.25rem; }
 
+/* ==================== Polish layer (classes on <html>) (was polish.css) ==================== */
+/* Polish layer for the home page. Each piece is scoped to a class on <html>
+   (up-reveal, up-glow, up-intro, up-cards, up-count, up-grain, up-links):
+   delete a class from index.html to switch that piece off. */
+
+/* 1. Reveal on scroll: blocks rise in softly as they enter the screen. */
+.up-reveal .rv { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); }
+.up-reveal .rv.in { opacity: 1; transform: none; }
+
+/* 2. Pointer glow: a soft warm light in the hero that follows the pointer. */
+.hero-glow { position: absolute; z-index: -2; left: 0; top: 0; width: 640px; height: 640px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  transform: translate3d(calc(var(--gx, 70vw) - 50%), calc(var(--gy, 200px) - 50%), 0); opacity: 0; transition: opacity .6s; }
+.up-glow .hero-glow { opacity: 1; }
+
+/* 3. Intro: a light sweeps across the name once. The name is visible the whole time,
+   so this can't delay Largest Contentful Paint (see FIXLOG). */
+.up-intro .hero h1 { background: linear-gradient(100deg, var(--text) 0%, var(--text) 40%, var(--accent) 50%, var(--text) 60%, var(--text) 100%);
+  background-size: 250% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sheen 1.6s cubic-bezier(.2,.7,.2,1) .25s both; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* 4. Cards: the edge lights up toward the pointer, with a faint inner glow. */
+.up-cards .card::before, .up-cards .panel::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: radial-gradient(260px circle at var(--cx, 50%) var(--cy, 50%), var(--accent), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: var(--lit, 0); transition: opacity .35s; }
+.up-cards .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(360px circle at var(--cx, 50%) var(--cy, 50%), color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%);
+  opacity: var(--lit, 0); transition: opacity .35s; }
+.up-cards .panel { position: relative; }
+@media (hover: hover) { .up-cards .card:hover { border-color: var(--line); transform: translateY(-3px); box-shadow: 0 18px 40px -24px #0006; } }
+.up-cards .card { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .2s; }
+
+/* 6. Grain: a barely-there paper texture over the whole page. */
+.up-grain body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root.up-grain:not([data-theme="light"]) body::after { mix-blend-mode: screen; opacity: .035; } }
+:root.up-grain[data-theme="dark"] body::after { mix-blend-mode: screen; opacity: .035; }
+
+/* 7. Links: nav links get an underline that slides in; arrows nudge. */
+.up-links .nav a { position: relative; }
+.up-links .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: right; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+.up-links .nav a:hover::after, .up-links .nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.up-links .card h3::after { content: " →"; display: inline-block; opacity: 0; transform: translateX(-6px); transition: opacity .25s, transform .25s; color: var(--accent); }
+@media (hover: hover) { .up-links .card:hover h3::after { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .up-reveal .rv { opacity: 1; transform: none; transition: none; }
+  .up-intro .hero h1 { animation: none; background-position: 50% 0; }
+  .up-cards .card { transition: none; }
+}
+
+/* ==================== Features: theme switch, tag notes, details sheet, story, X-ray, buttons (was features.css) ==================== */
+/* Home page features added after the polish layer: theme switch, tag explainers, "How it's
+   built" sheets, the scroll story and the accessibility X-ray. Scripts are in js/theme.js,
+   tips.js, details.js, story.js and xray.js. Everything works or degrades cleanly without them. */
+
+/* ---------- Theme switch ---------- */
+.icon-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+/* Keeps its space while hidden, so it can't shift the nav when the script shows it. */
+.icon-btn[hidden] { display: inline-grid; visibility: hidden; }
+.icon-btn .i-sun, .icon-btn[data-next="light"] .i-moon { display: none; }
+.icon-btn[data-next="light"] .i-sun { display: block; }
+/* The circle wipe: no cross-fade, the new snapshot is clipped open by theme.js. */
+.theme-wipe::view-transition-old(root), .theme-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- Tag explainers ---------- */
+.tags .has-tip { padding: 0; border: 0; position: relative; z-index: 1; }
+.tag-btn { font: 500 .75rem/1 var(--mono); min-height: 1.75rem; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.tag-btn:hover, .tag-btn:focus-visible { border-color: var(--accent); color: var(--text); }
+.tag-btn::after { content: "?"; display: inline-block; margin-left: .35rem; opacity: .55; }
+.tip { inset: auto; margin: 0 0 .5rem; width: min(20rem, calc(100vw - 1rem)); padding: .8rem .95rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: .9rem; line-height: 1.5; box-shadow: 0 18px 40px -18px #0008;
+  position-area: top span-right; position-try-fallbacks: flip-block, flip-inline; }
+.tip { font-family: var(--font); }
+.tip strong { display: block; margin-bottom: .15rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .tip:popover-open { animation: tip-in .18s cubic-bezier(.2,.7,.2,1); }
+  @keyframes tip-in { from { opacity: 0; transform: translateY(4px); } }
+}
+
+/* ---------- "How it's built" ---------- */
+.details-btn { font: 600 .9rem var(--font); min-height: 2.25rem; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer; }
+.details-btn:hover { border-color: var(--accent); color: var(--accent); }
+.details-btn[hidden] { display: none; }
+.tool-sheet { width: min(100% - 2rem, 44rem); max-height: min(100% - 2rem, 46rem); margin: auto; padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible; }
+.tool-sheet::backdrop { background: #0007; backdrop-filter: blur(3px); }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.25rem, 4vw, 2.25rem); max-height: inherit; overflow-y: auto; box-shadow: 0 30px 80px -30px #000a; }
+.sheet h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); outline: none; }
+.sheet-body > p { color: var(--muted); }
+.sheet-body h3 { font-size: 1.05rem; margin-top: 1.5rem; }
+.sheet-body ul { padding-left: 1.1rem; margin: .5rem 0 0; }
+.sheet-body li { margin-bottom: .6rem; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.sheet-open, .sheet-close { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 10px; font: 600 1rem var(--font); text-decoration: none; cursor: pointer; }
+.sheet-open { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+.sheet-close { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.sheet-close:hover { border-color: var(--accent); }
+::view-transition-group(tool-card) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+
+/* ---------- Scroll story ---------- */
+.story { margin-top: 2.5rem; }
+.story-title { font-size: 1.25rem; }
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; view-timeline: --story block; }
+.story-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.story-steps li { counter-increment: step; color: var(--muted); padding: 1rem 0 1rem 2.75rem; position: relative; max-width: 30rem; }
+.story-steps li::before { content: counter(step); position: absolute; left: 0; top: 1rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font: 600 .85rem var(--mono); }
+.story-steps strong { display: block; color: var(--text); font-size: 1.1rem; }
+.story-fig { margin: 0; position: relative; align-self: start; }
+.story-fig svg { width: 100%; max-width: 22rem; height: auto; display: block; margin-inline: auto; }
+.st-node rect { fill: var(--surface); stroke: var(--line); stroke-width: 2; transition: stroke .3s, fill .3s; }
+.st-node text { fill: var(--text); font: 600 14px var(--font); text-anchor: middle; }
+.st-node .st-sub { fill: var(--muted); font-weight: 400; font-size: 12px; }
+.st-wire { stroke: var(--line); stroke-width: 2; fill: none; transition: stroke .3s; }
+.st-packet { fill: var(--accent); opacity: 0; }
+.story-prog { display: none; }
+/* With the script running, steps take turns and the diagram follows. */
+.story-live .story-steps li { min-height: 32vh; padding-top: 1rem; }
+/* The step being told is marked by color, not by fading the others: faded text failed contrast
+   (WCAG 1.4.3, caught by the axe scan in CI). Muted text still passes 4.5:1 in both themes. */
+.story-live .story-steps li:not(.on) strong { color: var(--muted); transition: color .35s; }
+.story-live .story-steps li.on, .story-live .story-steps li.on strong { color: var(--text); }
+.story-live .story-steps li.on::before { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.story-live .story-fig { position: sticky; top: calc(50vh - 10rem); }
+.st-node.lit rect { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.st-wire.lit { stroke: var(--accent); }
+/* Progress bar driven by scroll position in CSS alone, where supported. */
+@supports (animation-timeline: view()) {
+  .story-live .story-prog { display: block; height: 3px; margin: 0 auto 1rem; max-width: 22rem; border-radius: 2px; background: var(--accent); transform-origin: left;
+    animation: story-grow linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }
+  @keyframes story-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+@media (max-width: 48rem) {
+  .story-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .story-fig { order: -1; }
+  .story-live .story-fig { top: 0; z-index: 2; background: var(--bg); padding-block: .5rem; border-bottom: 1px solid var(--line); }
+  .story-fig svg { max-width: 15rem; }
+  .story-live .story-steps li { min-height: 34vh; }
+}
+@media (prefers-reduced-motion: reduce) { .story-steps li, .st-node rect, .st-wire { transition: none !important; } }
+
+/* ---------- Accessibility X-ray ---------- */
+.xr-toggle { display: inline-flex; align-items: center; margin-top: .6rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--accent); border-radius: 8px; background: transparent; color: var(--accent); font: 600 .95rem var(--font); cursor: pointer; }
+.xr-toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.xr-toggle[hidden] { display: none; }
+/* While the X-ray is on, finish every reveal so boxes are measured where things really sit. */
+.xray-on .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
+.xr-layer { position: absolute; z-index: 40; pointer-events: none; overflow: hidden; --xr: #2a6fdb; --bad: var(--status-poor); }
+.xr-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xr-layer polyline { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .4; }
+.xr-land { position: absolute; border: 2px dashed var(--accent); border-radius: 8px; }
+.xr-land span, .xr-h, .xr-stop { position: absolute; font: 600 11px/1 var(--mono); white-space: nowrap; }
+.xr-land span { top: -2px; right: -2px; padding: 3px 6px; background: var(--accent); color: var(--accent-ink); border-radius: 0 7px 0 6px; }
+.xr-h { padding: 3px 5px; border-radius: 4px; background: var(--xr); color: #fff; transform: translateX(calc(-100% - 4px)); }
+.xr-stop { min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 999px; background: var(--text); color: var(--bg); transform: translate(-50%, -50%); }
+.xr-layer .xr-bad, .xr-panel .xr-bad { background: var(--bad); color: #fff; }
+.xr-panel li.xr-bad { background: none; color: var(--bad); font-weight: 600; }
+.xr-panel { position: fixed; z-index: 45; right: 1rem; bottom: 1rem; width: min(23rem, calc(100vw - 2rem)); max-height: min(70vh, 34rem); overflow-y: auto;
+  padding: 1rem 1.1rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 60px -24px #000a; font-size: .9rem; }
+.xr-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.xr-panel h2 { font-size: 1.05rem; margin: 0; }
+.xr-panel h3 { font-size: .9rem; margin: 1rem 0 .4rem; }
+.xr-count { color: var(--muted); margin: .25rem 0 .6rem; }
+.xr-issues { padding: .6rem .75rem; border-radius: 8px; border: 1px solid var(--line); margin-bottom: .6rem; }
+.xr-issues p { margin: 0 0 .25rem; } .xr-issues p:last-child { margin: 0; }
+.xr-ok { color: #1d7a43; color: light-dark(#1d7a43, #5fd08f); }
+.xr-err { color: var(--bad, var(--status-poor)); border-color: currentColor; }
+.xr-btn { min-height: 2.25rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: 600 .85rem var(--font); cursor: pointer; }
+.xr-btn:hover, .xr-btn[aria-pressed="true"] { border-color: var(--status-poor); }
+.xr-now { margin: .6rem 0 0; color: var(--muted); }
+.xr-panel ol { margin: 0; padding-left: 1.6rem; }
+
+/* ---------- Toast (palette actions) ---------- */
+.toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 60; margin: 0; padding: .6rem 1rem; border-radius: 10px; background: var(--text); color: var(--bg); font-weight: 600;
+  transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* Phones: the theme button needs the room, so the brand drops "Workshop" (the logo still says RW). */
+@media (max-width: 26rem) { .brand em { display: none; } }
+
+/* Nav links were 20px tall, under the 24px WCAG 2.2 target minimum. The X-ray caught it. */
+.nav a { display: inline-block; padding-block: .3rem; }
+
+/* ---------- Buttons (the hero layout itself is in the workshop section below) ---------- */
+.cta { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0 1.25rem; border-radius: 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text); font-weight: 600; text-decoration: none; backdrop-filter: blur(6px); transition: border-color .2s, transform .2s; }
+.cta:hover { border-color: var(--accent); }
+.cta-main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cta-main:hover { filter: brightness(1.08); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .cta:hover { transform: translateY(-2px); } }
+
+/* The vitals marker is a full-width layer slid along with transform, so its right edge pokes past
+   the track. On a phone that made the whole page scroll sideways by a few pixels once the numbers
+   came in. Clip sideways only, so the dot can still stick out above and below the track. */
+.m-track { overflow-x: clip; overflow-clip-margin: 7px; }
+
+/* ---------- Case studies card ---------- */
+.cs-stats { display: grid; gap: 1rem; margin: 0 0 .75rem; align-self: start; }
+.cs-stats dt { font-size: .8rem; color: var(--muted); }
+.cs-stats dd { margin: .15rem 0 0; font: 700 clamp(1.3rem, 2.4vw, 1.75rem)/1.15 var(--mono); letter-spacing: -.02em; }
+/* Four nav links don't fit a phone header; Case studies has its own section and palette entry there. */
+@media (max-width: 34rem) { .header-nav .nav li:nth-child(3) { display: none; } }
+
+/* The card's link is only its name now, so show the focus ring around the whole card instead. */
+.card:has(.card-link:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.card-link:focus-visible { outline: none; }
+
+/* ==================== Workshop layout: hero stack, featured, tools, On the bench (was showcase.css) ==================== */
+/* Home page: the workshop layout (Dec 2026). Hero with the stack of tools, the featured piece,
+   the tools grid with screenshots, and the "On the bench" shelf. Comes after the features section,
+   so it wins where they overlap. */
+
+/* One display face, self-hosted (the CSP only allows this origin). font-display: optional plus the
+   preload in <head> means the headline never swaps fonts after it paints, so it can't shift the layout:
+   on a slow first visit it stays in the system font, and the next visit has the file cached. */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 800;
+  font-display: optional;
+  src: url(/fonts/inter-tight-800-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+:root { --display: "Inter Tight", var(--font); --lit: #e8643a; }
+.hero h1, .section h2, .card-showcase h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem); }
+.field { mask-image: radial-gradient(ellipse 55% 80% at 75% 50%, #000 25%, transparent 85%); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.hero h1 { font-size: clamp(2.6rem, 5.2vw, 4.4rem); line-height: 1.02; margin-bottom: 1.25rem; text-wrap: balance; }
+.hero .lede { font-size: clamp(1.06rem, 1.5vw, 1.2rem); max-width: 33rem; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin: .25rem 0 1.75rem; }
+
+/* The shelf: the real list of links that the stack pictures. */
+.shelf { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.shelf li { border-bottom: 1px solid var(--line); }
+.shelf a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: baseline; min-height: 2.75rem; padding: .6rem .25rem; color: var(--text); text-decoration: none; }
+.shelf b { font-weight: 600; }
+.shelf span { color: var(--muted); font-size: .9rem; text-align: right; }
+.shelf a.on b, .shelf a:hover b { color: var(--accent); }
+
+/* The stack: screenshots as isometric slabs. Each slab is tilted with rotateX + rotateZ (no
+   perspective, so it reads like a technical drawing), and the slab's edge is a stack of 1px shadows.
+   Everything moves with transform and opacity only, so none of it causes layout work. */
+.stack { position: relative; height: clamp(26rem, 42vw, 36rem); }
+.slab { position: absolute; left: 44%; width: min(66%, 25rem); aspect-ratio: 16 / 10; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-45deg); cursor: pointer; transition: translate .35s cubic-bezier(.2, .8, .2, 1); }
+.slab:nth-child(1) { top: 18%; z-index: 5; }
+.slab:nth-child(2) { top: 34%; z-index: 4; }
+.slab:nth-child(3) { top: 50%; z-index: 3; }
+.slab:nth-child(4) { top: 66%; z-index: 2; }
+.slab:nth-child(5) { top: 82%; z-index: 1; }
+.slab img { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: 10px; background: #fff; border: 1px solid #3c414b; outline: 3px solid transparent; outline-offset: -1px; transition: outline-color .3s;
+  box-shadow: 1px 1px 0 #23262d, 2px 2px 0 #23262d, 3px 3px 0 #23262d, 4px 4px 0 #23262d, 5px 5px 0 #23262d, 6px 6px 0 #23262d, 7px 7px 0 #23262d, 8px 8px 0 #23262d, 9px 9px 0 #23262d, 10px 10px 0 #23262d, 32px 32px 40px #0003; }
+.slab::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: #15171b; opacity: .28; transition: opacity .3s; pointer-events: none; }
+.slab.on { translate: 0 -1.25rem; }
+.slab.on::after { opacity: 0; }
+.slab.on img { outline-color: var(--lit); }
+.slab-wip img { filter: grayscale(1) contrast(.9); border: 2px dashed var(--lit); }
+.slab-tag { position: absolute; right: 0; transform: translateY(-50%); z-index: 6; padding: .15rem .45rem; border-radius: 6px; background: var(--bg); font: 600 .8rem/1.2 var(--mono); color: var(--muted); white-space: nowrap; pointer-events: none; transition: color .3s; }
+.slab-tag::before { content: ""; display: inline-block; width: 1.1rem; height: 1px; margin-right: .5rem; vertical-align: middle; background: currentColor; }
+.slab-tag i { font-style: normal; color: var(--accent); margin-left: .35rem; }
+.slab-tag.on { color: var(--accent); }
+.slab-tag:nth-of-type(1) { top: 14%; }
+.slab-tag:nth-of-type(2) { top: 30%; }
+.slab-tag:nth-of-type(3) { top: 46%; }
+.slab-tag:nth-of-type(4) { top: 62%; }
+.slab-tag:nth-of-type(5) { top: 78%; }
+
+/* On load the slabs drop into place, top one last. Only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .stack .slab { animation: slab-land .7s cubic-bezier(.2, .9, .25, 1.15) both; }
+  .stack .slab-tag { animation: slab-fade .4s both; }
+  .slab:nth-child(5), .slab-tag:nth-of-type(5) { animation-delay: .15s; }
+  .slab:nth-child(4), .slab-tag:nth-of-type(4) { animation-delay: .27s; }
+  .slab:nth-child(3), .slab-tag:nth-of-type(3) { animation-delay: .39s; }
+  .slab:nth-child(2), .slab-tag:nth-of-type(2) { animation-delay: .51s; }
+  .slab:nth-child(1), .slab-tag:nth-of-type(1) { animation-delay: .63s; }
+  @keyframes slab-land { from { opacity: 0; translate: 0 -5rem; } }
+  @keyframes slab-fade { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .slab, .slab img, .slab::after { transition: none; } }
+
+/* Zoom into the screen: showcase.js grows a copy of the picked screenshot to fill the window, then
+   the browser goes to that page. */
+.zoom-shot { position: fixed; z-index: 60; margin: 0; overflow: hidden; border-radius: 10px; background: #fff; pointer-events: none; box-shadow: 0 30px 80px #0006; }
+.zoom-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+
+/* ---------- Featured ---------- */
+.kicker-head.kicker-head { font: 600 .8rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+.featured { background: color-mix(in srgb, var(--surface) 55%, var(--bg)); }
+.card-showcase { grid-column: 1 / -1; padding: 0; overflow: hidden; }
+.card-showcase .card-main { padding: 1.5rem 1.5rem .5rem; display: flex; flex-direction: column; }
+.card-showcase .card-meta { padding-bottom: 1rem; }
+.card-showcase h3 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+@media (min-width: 52rem) {
+  .card-showcase { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; }
+  .card-showcase .card-shot { height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
+  .card-showcase .card-main { padding: 2rem 2rem 1.25rem; justify-content: center; }
+}
+
+/* ---------- Tool cards with a screenshot ---------- */
+.card-shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; background: #fff; border-bottom: 1px solid var(--line); }
+#project-grid .card { padding: 0; overflow: hidden; }
+#project-grid .card-main { padding: 1.1rem 1.25rem 0; }
+#project-grid .tags, #project-grid .card-meta { margin-inline: 1.25rem; }
+#project-grid .card-meta { margin-bottom: 1rem; }
+#project-grid .tags:last-child { margin-bottom: 1.25rem; }
+
+/* ---------- On the bench ---------- */
+.bench { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.bench-item { display: flex; flex-direction: column; gap: .35rem; padding: 1.25rem; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+.bench-item h3 { font-size: 1.2rem; margin: 0; }
+.bench-item p { margin: 0; color: var(--muted); }
+.bench-item .bench-status { font: 600 .75rem/1 var(--mono); color: var(--accent); }
+.bench-shot { margin-top: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; border-radius: 8px; border: 2px dashed var(--lit); filter: grayscale(1); opacity: .85; }
+.bench-sketch { margin-top: auto; padding-top: .75rem; width: 100%; height: auto; color: var(--muted); }
+
+/* ---------- Case studies link ---------- */
+.cs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.cs-row h2 { margin-bottom: .25rem; }
+.cs-row p { margin: 0; }
+
+/* ---------- Narrow screens: headline, stack, then the shelf ---------- */
+@media (max-width: 60rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { display: contents; }
+  .hero-copy > * { order: 0; }
+  .stack { order: 1; height: 22rem; }
+  .shelf { order: 2; }
+}
+@media (max-width: 34rem) {
+  .slab-tag { display: none; }
+  .slab { left: 50%; width: 78%; }
+  .stack { height: 19rem; }
+}
+
+/* Tool names in the smaller cards are 1.2rem, which can render under 24px tall (WCAG 2.2 target
+   size) with some system fonts. The whole card is clickable anyway; this keeps the link itself big enough. */
+.card h3 .card-link { display: inline-block; min-height: 24px; }
