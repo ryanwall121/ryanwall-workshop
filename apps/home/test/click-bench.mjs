@@ -138,7 +138,7 @@ async function oneRun(browser, net, style, log) {
   const afterClick = log.filter((r) => r.host.startsWith('realestate'));
   await context.close();
   return {
-    navStart: nav.start - t0, // the zoom plays first, so this is about 650 ms by design
+    navStart: nav.start - t0, // the press, then the zoom (js/showcase.js DURATION) plays first, by design
     docReady: nav.start + nav.responseEnd - t0,
     fcp: nav.start + nav.fcp - t0,
     ready: ready - t0,

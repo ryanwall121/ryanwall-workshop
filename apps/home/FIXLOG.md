@@ -154,3 +154,8 @@ What broke while building the home page, how it was found, and how it was fixed.
   - The map page came from the prefetch in 28 of 28 runs.
 - **Left as is:** the map's data still starts loading only after the page arrives, which is most of the remaining wait on 4G. Getting the data early needs either prerender or a change on the tool side, which belongs in wealthbuilders-tools.
 - **To check after deploy:** that Cloudflare serves `/speculation-rules.json` with `Content-Type: application/speculationrules+json` (the `_headers` override), and that DevTools > Application > Speculative loads shows the map prefetched after hovering it.
+
+### 2026-12-10: Shorter hero zoom
+- **Why:** with the page prefetched, the zoom was the biggest part of a click: about 790 ms of press plus animation before the browser even started navigating.
+- **Change:** `DURATION` in `js/showcase.js` went from 650 to 400 ms, and the easing starts faster (`cubic-bezier(.5, 0, .2, 1)` instead of `(.65, 0, .35, 1)`), so the screenshot is most of the way to full screen by 300 ms. Checked by pausing the animation and capturing it at 0, 100, 200, 300 and 400 ms.
+- **Result (median of 7, ms after the press, map ready, with the prefetch):** broadband 1272 to 1029 (hover) and 1290 to 1030 (tap); phone 4G 1739 to 1491 (hover) and 1760 to 1497 (tap). Navigation now starts about 535 ms after the press instead of about 790.
