@@ -31,7 +31,7 @@ export function startField(canvas, host, { onFps, onState } = {}) {
   worker.postMessage({
     type: 'init', canvas: offscreen, width: box.width, height: box.height,
     dpr: Math.min(2, devicePixelRatio || 1), colors: readColors(), still: motion.matches,
-    intro: document.documentElement.classList.contains('up-stage'), // the opening ripple
+    intro: true, // the opening ripple
   }, [offscreen]);
 
   const setState = (state) => { canvas.setAttribute('data-state', state); onState?.(state); };

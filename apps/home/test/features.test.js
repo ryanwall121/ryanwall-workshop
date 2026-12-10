@@ -1,5 +1,5 @@
 // Pure parts of the features added on top of the polish layer: theme, X-ray checks, palette
-// recents, the opening ripple, the proof strip, and HTML that the scripts depend on.
+// recents, the opening ripple, the zoom-in click rules, and HTML that the scripts depend on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -7,7 +7,7 @@ import { parseChoice, resolveTheme } from '../public/js/theme.js';
 import { headingIssues, isSmallTarget } from '../public/js/xray.js';
 import { withRecent } from '../public/js/palette.js';
 import { addRipple, waveAt } from '../public/js/field-math.js';
-import { scriptBytes } from '../public/js/proof.js';
+import { shouldZoom } from '../public/js/showcase.js';
 import { PARTS } from '../public/js/story.js';
 import { NOTES } from '../public/js/tips.js';
 
@@ -59,18 +59,32 @@ test('ripple: lifts dots on the ring, leaves the rest alone, and ends', () => {
   assert.ok(waveAt(500, 800, 400, 600, 200).amp < waveAt(100, 800, 400, 600, 200).amp, 'fades as it grows');
 });
 
-test('proof strip: counts scripts only, uncompressed', () => {
-  assert.equal(scriptBytes([
-    { name: 'https://x/main.js', decodedBodySize: 1000 },
-    { name: 'https://x/js/field.js?v=2', decodedBodySize: 500 },
-    { name: 'https://x/styles.css', decodedBodySize: 9999 },
-  ]), 1500);
+test('zoom into the screen: only plain left clicks on links to a tool', () => {
+  const click = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, defaultPrevented: false };
+  const tool = 'https://realestate.ryanwallworkshop.com/housing-market-map/';
+  assert.equal(shouldZoom(click, { href: tool }), true);
+  assert.equal(shouldZoom(click, { href: tool, reducedMotion: true }), false, 'reduced motion: just navigate');
+  assert.equal(shouldZoom({ ...click, ctrlKey: true }, { href: tool }), false, 'Ctrl+click opens a new tab as usual');
+  assert.equal(shouldZoom({ ...click, metaKey: true }, { href: tool }), false);
+  assert.equal(shouldZoom({ ...click, shiftKey: true }, { href: tool }), false);
+  assert.equal(shouldZoom({ ...click, button: 1 }, { href: tool }), false, 'middle click');
+  assert.equal(shouldZoom({ ...click, defaultPrevented: true }, { href: tool }), false);
+  assert.equal(shouldZoom(click, { href: '#bench' }), false, 'links within the page scroll instead');
+});
+
+test('every piece on the shelf has a slab in the stack, and the other way round', () => {
+  const shelf = html.slice(html.indexOf('class="shelf"'), html.indexOf('class="stack"'));
+  const stack = html.slice(html.indexOf('class="stack"'), html.indexOf('id="featured"'));
+  const onShelf = [...shelf.matchAll(/data-piece="([a-z]+)"/g)].map((m) => m[1]).sort();
+  const slabs = [...stack.matchAll(/class="slab(?: slab-wip)?" data-piece="([a-z]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(onShelf, slabs);
+  assert.equal(onShelf.length, 5);
 });
 
 test('HTML has everything the scripts look for', () => {
   for (const id of Object.values(PARTS).flat()) assert.match(html, new RegExp(`id="${id}"`), `story diagram part ${id}`);
   for (const tag of Object.keys(NOTES)) assert.match(html, new RegExp(`<li>${tag}</li>`), `a card has the tag "${tag}"`);
-  for (const id of ['theme-toggle', 'tool-sheet', 'sheet-title', 'story', 'proof', 'hood-title']) assert.match(html, new RegExp(`id="${id}"`));
+  for (const id of ['theme-toggle', 'tool-sheet', 'sheet-title', 'story', 'hero-title', 'hood-title']) assert.match(html, new RegExp(`id="${id}"`));
   assert.equal((html.match(/data-details/g) || []).length, (html.match(/class="card-notes"/g) || []).length, 'every "How it\'s built" button has notes');
   // theme-init.js must block (no defer, no module) and come before the stylesheets, or the page flashes.
   assert.ok(html.indexOf('<script src="/theme-init.js"></script>') < html.indexOf('rel="stylesheet"'));

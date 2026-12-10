@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="up-reveal up-glow up-intro up-cards up-count up-grain up-links up-stage">
+<html lang="en" class="up-reveal up-glow up-intro up-cards up-count up-grain up-links">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,6 +31,8 @@
   <link rel="stylesheet" href="/home.css">
   <link rel="stylesheet" href="/polish.css">
   <link rel="stylesheet" href="/features.css">
+  <link rel="stylesheet" href="/showcase.css">
+  <link rel="preload" href="/fonts/inter-tight-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="/js/field.js">
 
   <script type="application/ld+json">
@@ -63,9 +65,9 @@
             "position": 1,
             "item": {
               "@type": "WebApplication",
-              "name": "Page Inspector",
-              "url": "https://seotools.ryanwallworkshop.com/page-inspector/",
-              "applicationCategory": "UtilitiesApplication",
+              "name": "Housing Market Map",
+              "url": "https://realestate.ryanwallworkshop.com/housing-market-map/",
+              "applicationCategory": "ReferenceApplication",
               "operatingSystem": "Any",
               "isAccessibleForFree": true,
               "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
@@ -76,8 +78,34 @@
             "position": 2,
             "item": {
               "@type": "WebApplication",
-              "name": "Real Estate Tools",
-              "url": "https://realestate.ryanwallworkshop.com/",
+              "name": "Page Inspector",
+              "url": "https://seotools.ryanwallworkshop.com/page-inspector/",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "@type": "WebApplication",
+              "name": "Stewardship Toolkit",
+              "url": "https://realestate.ryanwallworkshop.com/toolkit/",
+              "applicationCategory": "FinanceApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "@type": "WebApplication",
+              "name": "Triple X Factor planner",
+              "url": "https://realestate.ryanwallworkshop.com/triple-x/",
               "applicationCategory": "FinanceApplication",
               "operatingSystem": "Any",
               "isAccessibleForFree": true,
@@ -102,7 +130,7 @@
       </a>
       <nav aria-label="Main" class="header-nav">
         <ul class="nav">
-          <li><a href="#tools" data-palette-section="Tools" data-keywords="projects sites apps">Tools</a></li>
+          <li><a href="#tools" data-palette-section="Tools" data-keywords="projects sites apps map">Tools</a></li>
           <li><a href="#under-the-hood" data-palette-section="Under the hood" data-keywords="metrics core web vitals performance lcp inp cls speed">Under the hood</a></li>
           <li><a href="/case-studies/" data-palette-section="Case studies" data-keywords="results speed errors performance database">Case studies</a></li>
           <li><a href="#about" data-palette-section="About" data-keywords="bio contact who">About</a></li>
@@ -123,53 +151,86 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <canvas id="field" class="field" aria-hidden="true"></canvas>
-      <div class="wrap hero-inner">
-        <p class="eyebrow">Ryan Wall, web developer</p>
-        <h1 id="hero-title">From 12.2 seconds to 1.69.</h1>
-        <p class="lede">That's the Focus on the Family homepage, and I led the speed project. I've built and fixed websites since 2015, from the front end down to the database.</p>
-        <p class="hero-cta">
-          <a class="cta cta-main" href="/case-studies/homepage-speed/">How I did it</a>
-          <a class="cta" href="#tools">See the tools</a>
-        </p>
-        <p class="hero-hint muted">Move your pointer over the dots. They have opinions about personal space.</p>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">I'm Ryan. I&nbsp;build things for the web.</h1>
+          <p class="lede">Web developer, mostly site speed and technical SEO. This is my workshop, where I keep the tools I've built and the ones I'm still working on.</p>
+          <p class="hero-cta">
+            <a class="cta cta-main" href="#tools">See the tools</a>
+            <a class="cta" href="#about">About me</a>
+          </p>
+          <!-- The shelf and the stack beside it show the same pieces. The shelf is the real list of
+               links; the stack is a picture of it (aria-hidden), so keyboard and screen reader users
+               get one clean list. showcase.js lights the matching slab and zooms into it on click. -->
+          <ul class="shelf" aria-label="From the workshop">
+            <li><a href="https://realestate.ryanwallworkshop.com/housing-market-map/" data-piece="map"><b>Housing Market Map</b><span>Interactive map</span></a></li>
+            <li><a href="https://seotools.ryanwallworkshop.com/page-inspector/" data-piece="inspector"><b>Page Inspector</b><span>Technical SEO</span></a></li>
+            <li><a href="https://realestate.ryanwallworkshop.com/toolkit/" data-piece="toolkit"><b>Stewardship Toolkit</b><span>Deal calculators</span></a></li>
+            <li><a href="https://realestate.ryanwallworkshop.com/triple-x/" data-piece="triplex"><b>Triple X Factor planner</b><span>Planning chart</span></a></li>
+            <li><a href="#bench" data-piece="components"><b>Component Library</b><span>On the bench</span></a></li>
+          </ul>
+        </div>
+        <div class="stack" aria-hidden="true">
+          <div class="slab" data-piece="map"><img src="/shots/map.webp" alt="" width="960" height="600" fetchpriority="high"></div>
+          <div class="slab" data-piece="inspector"><img src="/shots/inspector.webp" alt="" width="960" height="600"></div>
+          <div class="slab" data-piece="toolkit"><img src="/shots/toolkit.webp" alt="" width="960" height="600"></div>
+          <div class="slab" data-piece="triplex"><img src="/shots/triplex.webp" alt="" width="960" height="600"></div>
+          <div class="slab slab-wip" data-piece="components"><img src="/shots/components.webp" alt="" width="960" height="600"></div>
+          <span class="slab-tag" data-piece="map">Housing Market Map</span>
+          <span class="slab-tag" data-piece="inspector">Page Inspector</span>
+          <span class="slab-tag" data-piece="toolkit">Stewardship Toolkit</span>
+          <span class="slab-tag" data-piece="triplex">Triple X Factor planner</span>
+          <span class="slab-tag" data-piece="components">Component Library <i>on the bench</i></span>
+        </div>
       </div>
+    </section>
+
+    <section id="featured" class="section featured" aria-labelledby="featured-title" tabindex="-1">
       <div class="wrap">
-        <dl class="proof" id="proof" aria-label="This page, measured live in your browser">
-          <div><dt>Main content showed up in</dt><dd data-proof="LCP">–</dd></div>
-          <div><dt>Layout shift</dt><dd data-proof="CLS">–</dd></div>
-          <div><dt>JavaScript on this page</dt><dd data-proof="js">–</dd></div>
-          <div><dt>Trackers</dt><dd>0</dd></div>
-        </dl>
+        <h2 id="featured-title" class="kicker-head">Featured</h2>
+        <ul class="grid tool-grid">
+          <li class="card card-showcase">
+            <img class="card-shot" src="/shots/map.webp" alt="The Housing Market Map: US counties colored by price to income, with a ranked list of top counties beside it" width="960" height="600" loading="lazy">
+            <div class="card-main">
+              <p class="card-kicker">Real estate</p>
+              <h3><a class="card-link" href="https://realestate.ryanwallworkshop.com/housing-market-map/" data-piece="map">Housing Market Map</a></h3>
+              <p>Every US metro, county, city and zip, colored by the numbers buy-and-hold investors care about. Pick the tests that count, then click any area for its numbers.</p>
+              <ul class="tags" aria-label="Built with">
+                <li>SVG map</li><li>Open data</li><li>Plain JavaScript</li>
+              </ul>
+              <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+            </div>
+            <template class="card-notes">
+              <h3>How it's built</h3>
+              <ul>
+                <li><strong>It loads what you look at.</strong> The zip code data is split into 64 files, and a metro's zips download only when you open that metro.</li>
+                <li><strong>Real sales only.</strong> Prices come from Redfin single-family sales, next to Census, BLS and HUD numbers, with every source listed on the map page.</li>
+                <li><strong>No framework.</strong> The map, its panels and its search are plain JavaScript.</li>
+              </ul>
+            </template>
+          </li>
+        </ul>
       </div>
     </section>
 
     <section id="tools" class="wrap section" aria-labelledby="tools-title" tabindex="-1">
       <div class="section-head">
-        <h2 id="tools-title">SEO tools</h2>
-        <p class="muted">Free, no sign-up.</p>
+        <h2 id="tools-title">Tools</h2>
+        <p class="muted">Free to use. No sign-up.</p>
       </div>
 
       <!--
-        Add one <li> per tool. Copy this block, and add it to the ItemList in the JSON-LD above.
-        The link wraps only the name, so a screen reader announces just the name (WCAG 2.5.3);
-        .card-link::after stretches it over the whole card, so the whole card is still clickable:
-
-        <li class="card">
-          <div class="card-main">
-            <h3><a class="card-link" href="https://SLUG.ryanwallworkshop.com/">Tool name</a></h3>
-            <p>One sentence on what it does and who it is for.</p>
-          </div>
-          <ul class="tags" aria-label="Built with">
-            <li>JavaScript</li><li>Canvas</li>
-          </ul>
-        </li>
+        Add one <li> per tool, and add it to the ItemList in the JSON-LD above. Put a 960x600
+        screenshot in /shots/. The link wraps only the name, so a screen reader announces just the
+        name (WCAG 2.5.3); .card-link::after stretches it over the whole card.
       -->
-      <ul class="grid" id="project-grid">
-        <li class="card card-feature">
+      <ul class="grid tool-grid" id="project-grid">
+        <li class="card">
+          <img class="card-shot" src="/shots/inspector.webp" alt="" width="960" height="600" loading="lazy">
           <div class="card-main">
             <p class="card-kicker">Technical SEO</p>
-            <h3><a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/">Page Inspector</a></h3>
-            <p>Paste a URL and see the page the way a search engine reads it: the redirect chain, your search snippet measured in pixels, the heading outline, structured data and local SEO checks. Run it again later and it shows what changed.</p>
+            <h3><a class="card-link" href="https://seotools.ryanwallworkshop.com/page-inspector/" data-piece="inspector">Page Inspector</a></h3>
+            <p>Paste a URL and see the page the way a search engine reads it: redirects, your snippet measured in pixels, headings and structured data.</p>
           </div>
           <ul class="tags" aria-label="Built with">
             <li>Cloudflare Worker</li><li>DOMParser</li><li>IndexedDB</li><li>Canvas text metrics</li>
@@ -185,57 +246,61 @@
             </ul>
           </template>
         </li>
+        <li class="card">
+          <img class="card-shot" src="/shots/toolkit.webp" alt="" width="960" height="600" loading="lazy">
+          <div class="card-main">
+            <p class="card-kicker">Real estate</p>
+            <h3><a class="card-link" href="https://realestate.ryanwallworkshop.com/toolkit/" data-piece="toolkit">Stewardship Toolkit</a></h3>
+            <p>Calculators for rental investors: debt snowball, rental deals, BRRRR deals and a wealth projection.</p>
+          </div>
+          <ul class="tags" aria-label="Built with">
+            <li>Calculators</li><li>Plain JavaScript</li>
+          </ul>
+        </li>
+        <li class="card">
+          <img class="card-shot" src="/shots/triplex.webp" alt="" width="960" height="600" loading="lazy">
+          <div class="card-main">
+            <p class="card-kicker">Real estate</p>
+            <h3><a class="card-link" href="https://realestate.ryanwallworkshop.com/triple-x/" data-piece="triplex">Triple X Factor planner</a></h3>
+            <p>A month-by-month plan chart based on Billy Epperhart's Triple X Factor teaching.</p>
+          </div>
+          <ul class="tags" aria-label="Built with">
+            <li>SVG chart</li><li>Plain JavaScript</li>
+          </ul>
+        </li>
       </ul>
       <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
     </section>
 
-    <section id="real-estate" class="wrap section" aria-labelledby="re-title" tabindex="-1">
+    <section id="bench" class="wrap section" aria-labelledby="bench-title" tabindex="-1">
       <div class="section-head">
-        <h2 id="re-title">Real estate tools</h2>
-        <p class="muted">Market maps and deal calculators for buy-and-hold investors.</p>
+        <h2 id="bench-title">On the bench</h2>
+        <p class="muted">Work in progress.</p>
       </div>
-      <ul class="grid" id="re-grid">
-        <li class="card card-feature">
-          <div class="card-main">
-            <p class="card-kicker">Buy and hold</p>
-            <h3><a class="card-link" href="https://realestate.ryanwallworkshop.com/">Real Estate Tools</a></h3>
-            <p>The Housing Market Map colors every US metro, county, city and zip by the numbers landlords care about. Then run a deal through the analyzer and map out your plan with the Triple X Factor planner.</p>
-          </div>
-          <ul class="tags" aria-label="Built with">
-            <li>SVG map</li><li>Open data</li><li>Calculators</li>
-          </ul>
-          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
-          <template class="card-notes">
-            <h3>How it's built</h3>
-            <ul>
-              <li><strong>Three tools on one site.</strong> The Housing Market Map, the Stewardship Toolkit of calculators and the Triple X Factor planner.</li>
-              <li><strong>It loads what you look at.</strong> The map's zip code data is split into 64 files, and a metro's zips download only when you open that metro.</li>
-              <li><strong>Public data, credited.</strong> Census, BLS, HUD and Redfin numbers, with every source listed on the map page.</li>
-              <li><strong>No framework.</strong> The map, its panels and its search are plain JavaScript.</li>
-            </ul>
-          </template>
+      <ul class="bench">
+        <li class="bench-item">
+          <p class="bench-status">In progress</p>
+          <h3>Component Library</h3>
+          <p>Accessible UI components for content sites, with a WordPress block.</p>
+          <img class="bench-shot" src="/shots/components.webp" alt="" width="960" height="600" loading="lazy">
+        </li>
+        <li class="bench-item bench-idea">
+          <p class="bench-status">Idea</p>
+          <h3>Real user monitoring</h3>
+          <p>Speed and error tracking from real visits.</p>
+          <svg class="bench-sketch" viewBox="0 0 320 120" aria-hidden="true"><path d="M10 100 L60 70 L110 82 L160 40 L210 55 L260 25 L310 35" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="10" width="90" height="18" rx="4"/><rect x="110" y="10" width="60" height="18" rx="4"/></g></svg>
         </li>
       </ul>
-          </section>
+    </section>
 
     <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
-      <div class="section-head">
-        <h2 id="cs-title">Case studies</h2>
-        <p class="muted">Production problems I tracked down and fixed at Focus on the Family, with the numbers.</p>
+      <div class="cs-row">
+        <div>
+          <h2 id="cs-title">Case studies</h2>
+          <p class="muted">Write-ups of real projects.</p>
+        </div>
+        <a class="cta" href="/case-studies/">Read the case studies</a>
       </div>
-      <ul class="grid">
-        <li class="card card-feature cs-card">
-          <div class="card-main">
-            <p class="card-kicker">Performance</p>
-            <h3><a class="card-link" href="/case-studies/">Read the case studies</a></h3>
-            <p>A slow database query behind a wave of errors, and a home page that took twelve seconds to load. What was wrong, how I found it, and what changed.</p>
-          </div>
-          <dl class="cs-stats">
-            <div><dt>Errors</dt><dd>98.7% <span aria-hidden="true">→</span><span class="visually-hidden">to</span> under 1%</dd></div>
-            <div><dt>Load time</dt><dd>12.2 s <span aria-hidden="true">→</span><span class="visually-hidden">to</span> 1.69 s</dd></div>
-          </dl>
-        </li>
-      </ul>
     </section>
 
     <section id="under-the-hood" class="wrap section" aria-labelledby="hood-title" tabindex="-1">

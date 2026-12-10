@@ -27,9 +27,6 @@ code { font: .92em var(--mono); }
   mask-image: radial-gradient(ellipse 70% 90% at 75% 50%, #000 30%, transparent 85%);
 }
 @media (max-width: 40rem) { .field { mask-image: linear-gradient(#0000, #0003 40%, #0006); } }
-.hero-hint { font-size: .9rem; margin: 0; max-width: 40rem; }
-@media (hover: none) { .hero-hint { display: none; } }
-.hero-inner h1 { max-width: 12ch; }
 
 /* Tools */
 .card-kicker { font: 600 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--accent) !important; margin-bottom: .6rem; }
@@ -107,5 +104,3 @@ section[tabindex="-1"]:focus { outline: none; }
 .before li { margin: .55rem 0; }
 #about .tags { margin-top: 1.25rem; }
 
-/* The headline is a sentence, not a two-word name, so it runs a size smaller to keep the proof strip on the first screen. */
-.up-stage .hero h1#hero-title { font-size: clamp(2.75rem, 7.5vw, 6rem); }

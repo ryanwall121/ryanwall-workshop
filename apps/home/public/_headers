@@ -19,6 +19,11 @@
   Cache-Control: public, max-age=86400
 /*.png
   Cache-Control: public, max-age=86400
+/shots/*
+  Cache-Control: public, max-age=86400
+# The font file never changes under the same name, so it can be cached for a year.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # Scripts, workers and styles from this origin only. The JSON-LD block isn't executed, so CSP doesn't need to allow it.
 /

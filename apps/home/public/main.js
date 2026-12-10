@@ -10,7 +10,7 @@ import { startTips } from './js/tips.js';
 import { startDetails } from './js/details.js';
 import { startStory } from './js/story.js';
 import { startXray } from './js/xray.js';
-import { startProof } from './js/proof.js';
+import { startShowcase } from './js/showcase.js';
 
 // Keep the copyright year current.
 const year = document.getElementById('year');
@@ -25,17 +25,11 @@ for (const note of document.querySelectorAll('[data-empty-for]')) {
 // Each feature starts on its own, so one failing (an old browser, say) can't take the others down.
 const fps = document.querySelector('[data-fps]');
 const features = {
-  proof: () => startProof(document.getElementById('proof')), // before metrics, so it hears the first readings
+  showcase: () => startShowcase(),
   field: () => startField(document.getElementById('field'), document.querySelector('.hero'), {
     onFps: (n) => { if (fps) fps.textContent = `${n} fps, drawn in a Web Worker`; },
     onState: (state) => {
       // Say what the dots actually do on this device, instead of promising something they won't do.
-      const hint = document.querySelector('.hero-hint');
-      if (hint) {
-        // Same length, one line, and visibility instead of display: swapping the text mustn't shift the layout.
-        hint.style.visibility = state === 'unsupported' || state === 'error' ? 'hidden' : '';
-        if (state === 'still') hint.textContent = 'Less motion is on, so the dots just light up under your pointer.';
-      }
       if (fps && state === 'still') fps.textContent = 'The dot field is drawn in a Web Worker, holding still because your system asks for reduced motion.';
     },
   }),

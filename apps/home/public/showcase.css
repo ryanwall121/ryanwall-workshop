@@ -1,0 +1,128 @@
+/* Home page: the workshop layout (Dec 2026). Hero with the stack of tools, the featured piece,
+   the tools grid with screenshots, and the "On the bench" shelf. Loaded after features.css,
+   so it wins where they overlap. */
+
+/* One display face, self-hosted (the CSP only allows this origin). font-display: optional plus the
+   preload in <head> means the headline never swaps fonts after it paints, so it can't shift the layout:
+   on a slow first visit it stays in the system font, and the next visit has the file cached. */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 800;
+  font-display: optional;
+  src: url(/fonts/inter-tight-800-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+:root { --display: "Inter Tight", var(--font); --lit: #e8643a; }
+.hero h1, .section h2, .card-showcase h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem); }
+.field { mask-image: radial-gradient(ellipse 55% 80% at 75% 50%, #000 25%, transparent 85%); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.hero h1 { font-size: clamp(2.6rem, 5.2vw, 4.4rem); line-height: 1.02; margin-bottom: 1.25rem; text-wrap: balance; }
+.hero .lede { font-size: clamp(1.06rem, 1.5vw, 1.2rem); max-width: 33rem; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin: .25rem 0 1.75rem; }
+
+/* The shelf: the real list of links that the stack pictures. */
+.shelf { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.shelf li { border-bottom: 1px solid var(--line); }
+.shelf a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: baseline; min-height: 2.75rem; padding: .6rem .25rem; color: var(--text); text-decoration: none; }
+.shelf b { font-weight: 600; }
+.shelf span { color: var(--muted); font-size: .9rem; text-align: right; }
+.shelf a.on b, .shelf a:hover b { color: var(--accent); }
+
+/* The stack: screenshots as isometric slabs. Each slab is tilted with rotateX + rotateZ (no
+   perspective, so it reads like a technical drawing), and the slab's edge is a stack of 1px shadows.
+   Everything moves with transform and opacity only, so none of it causes layout work. */
+.stack { position: relative; height: clamp(26rem, 42vw, 36rem); }
+.slab { position: absolute; left: 44%; width: min(66%, 25rem); aspect-ratio: 16 / 10; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-45deg); cursor: pointer; transition: translate .35s cubic-bezier(.2, .8, .2, 1); }
+.slab:nth-child(1) { top: 18%; z-index: 5; }
+.slab:nth-child(2) { top: 34%; z-index: 4; }
+.slab:nth-child(3) { top: 50%; z-index: 3; }
+.slab:nth-child(4) { top: 66%; z-index: 2; }
+.slab:nth-child(5) { top: 82%; z-index: 1; }
+.slab img { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: 10px; background: #fff; border: 1px solid #3c414b; outline: 3px solid transparent; outline-offset: -1px; transition: outline-color .3s;
+  box-shadow: 1px 1px 0 #23262d, 2px 2px 0 #23262d, 3px 3px 0 #23262d, 4px 4px 0 #23262d, 5px 5px 0 #23262d, 6px 6px 0 #23262d, 7px 7px 0 #23262d, 8px 8px 0 #23262d, 9px 9px 0 #23262d, 10px 10px 0 #23262d, 32px 32px 40px #0003; }
+.slab::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: #15171b; opacity: .28; transition: opacity .3s; pointer-events: none; }
+.slab.on { translate: 0 -1.25rem; }
+.slab.on::after { opacity: 0; }
+.slab.on img { outline-color: var(--lit); }
+.slab-wip img { filter: grayscale(1) contrast(.9); border: 2px dashed var(--lit); }
+.slab-tag { position: absolute; right: 0; transform: translateY(-50%); z-index: 6; padding: .15rem .45rem; border-radius: 6px; background: var(--bg); font: 600 .8rem/1.2 var(--mono); color: var(--muted); white-space: nowrap; pointer-events: none; transition: color .3s; }
+.slab-tag::before { content: ""; display: inline-block; width: 1.1rem; height: 1px; margin-right: .5rem; vertical-align: middle; background: currentColor; }
+.slab-tag i { font-style: normal; color: var(--accent); margin-left: .35rem; }
+.slab-tag.on { color: var(--accent); }
+.slab-tag:nth-of-type(1) { top: 14%; }
+.slab-tag:nth-of-type(2) { top: 30%; }
+.slab-tag:nth-of-type(3) { top: 46%; }
+.slab-tag:nth-of-type(4) { top: 62%; }
+.slab-tag:nth-of-type(5) { top: 78%; }
+
+/* On load the slabs drop into place, top one last. Only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .stack .slab { animation: slab-land .7s cubic-bezier(.2, .9, .25, 1.15) both; }
+  .stack .slab-tag { animation: slab-fade .4s both; }
+  .slab:nth-child(5), .slab-tag:nth-of-type(5) { animation-delay: .15s; }
+  .slab:nth-child(4), .slab-tag:nth-of-type(4) { animation-delay: .27s; }
+  .slab:nth-child(3), .slab-tag:nth-of-type(3) { animation-delay: .39s; }
+  .slab:nth-child(2), .slab-tag:nth-of-type(2) { animation-delay: .51s; }
+  .slab:nth-child(1), .slab-tag:nth-of-type(1) { animation-delay: .63s; }
+  @keyframes slab-land { from { opacity: 0; translate: 0 -5rem; } }
+  @keyframes slab-fade { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .slab, .slab img, .slab::after { transition: none; } }
+
+/* Zoom into the screen: showcase.js grows a copy of the picked screenshot to fill the window, then
+   the browser goes to that page. */
+.zoom-shot { position: fixed; z-index: 60; margin: 0; overflow: hidden; border-radius: 10px; background: #fff; pointer-events: none; box-shadow: 0 30px 80px #0006; }
+.zoom-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+
+/* ---------- Featured ---------- */
+.kicker-head.kicker-head { font: 600 .8rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+.featured { background: color-mix(in srgb, var(--surface) 55%, var(--bg)); }
+.card-showcase { grid-column: 1 / -1; padding: 0; overflow: hidden; }
+.card-showcase .card-main { padding: 1.5rem 1.5rem .5rem; display: flex; flex-direction: column; }
+.card-showcase .card-meta { padding-bottom: 1rem; }
+.card-showcase h3 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+@media (min-width: 52rem) {
+  .card-showcase { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; }
+  .card-showcase .card-shot { height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
+  .card-showcase .card-main { padding: 2rem 2rem 1.25rem; justify-content: center; }
+}
+
+/* ---------- Tool cards with a screenshot ---------- */
+.card-shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; background: #fff; border-bottom: 1px solid var(--line); }
+#project-grid .card { padding: 0; overflow: hidden; }
+#project-grid .card-main { padding: 1.1rem 1.25rem 0; }
+#project-grid .tags, #project-grid .card-meta { margin-inline: 1.25rem; }
+#project-grid .card-meta { margin-bottom: 1rem; }
+#project-grid .tags:last-child { margin-bottom: 1.25rem; }
+
+/* ---------- On the bench ---------- */
+.bench { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.bench-item { display: flex; flex-direction: column; gap: .35rem; padding: 1.25rem; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+.bench-item h3 { font-size: 1.2rem; margin: 0; }
+.bench-item p { margin: 0; color: var(--muted); }
+.bench-item .bench-status { font: 600 .75rem/1 var(--mono); color: var(--accent); }
+.bench-shot { margin-top: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; border-radius: 8px; border: 2px dashed var(--lit); filter: grayscale(1); opacity: .85; }
+.bench-sketch { margin-top: auto; padding-top: .75rem; width: 100%; height: auto; color: var(--muted); }
+
+/* ---------- Case studies link ---------- */
+.cs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.cs-row h2 { margin-bottom: .25rem; }
+.cs-row p { margin: 0; }
+
+/* ---------- Narrow screens: headline, stack, then the shelf ---------- */
+@media (max-width: 60rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { display: contents; }
+  .hero-copy > * { order: 0; }
+  .stack { order: 1; height: 22rem; }
+  .shelf { order: 2; }
+}
+@media (max-width: 34rem) {
+  .slab-tag { display: none; }
+  .slab { left: 50%; width: 78%; }
+  .stack { height: 19rem; }
+}
