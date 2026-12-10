@@ -99,7 +99,7 @@
     <p class="eyebrow">Round one</p>
     <h2>The HTML cut off halfway</h2>
     <p>A blank page usually means the CSS didn't load or a script crashed, so I started with the page source. The server sent back a normal 200 response with the full WordPress head (Yoast tags, Elementor and Toolset styles) and then stopped in the middle of a JavaScript function. No closing script tag, no body, no closing <code>&lt;/html&gt;</code>.</p>
-    <p>Another broken copy stopped in a different spot, right after the Elementor header. So the browser wasn't the problem. The server was quitting partway through building the page.</p>
+    <p>Another broken copy stopped in a different spot, right after the Elementor header. So the browser wasn't the problem. The server was quitting partway through building the page. So then I needed to find out what made it quit.</p>
     <p class="plain"><b>In plain terms:</b> the page showed up unfinished, and the browser can't show what it never got.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><div class="dev src">
@@ -124,8 +124,8 @@
   <div class="copy">
     <p class="eyebrow">The comparison</p>
     <h2>Comparing a broken page to a working one</h2>
-    <p>Once I had one copy that loaded and one that didn't, I compared their source about 100 lines at a time. They matched for roughly the first 90 lines, then split at Elementor's settings. The broken page used the internal CSS print method, which pastes a big block of generated CSS right into the HTML. The working page linked to external CSS files instead.</p>
-    <p>I switched Elementor to External File, cleared the Elementor cache and synced the library. That bought us about two weeks.</p>
+    <p>Pantheon's server logs meant a trip through SFTP, and I wanted something quicker. I had a broken copy and a working one, so I compared their source about 100 lines at a time. They matched for roughly the first 90 lines, then split at Elementor's settings. The broken page used the internal CSS print method, which pastes a big block of generated CSS right into the HTML. The working page linked to external CSS files instead.</p>
+    <p>I switched Elementor to External File, cleared the Elementor cache and synced the library. That worked for about two weeks.</p>
     <p class="plain"><b>In plain terms:</b> put the two copies side by side and look for the first line that's different.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><div class="dev diffs">
@@ -142,7 +142,7 @@
   <div class="copy">
     <p class="eyebrow">Round two</p>
     <h2>A JavaScript error on line 166</h2>
-    <p>In late August the keyword search page went white again. The accessibility badge still loaded, every stylesheet in the Network tab came back 200, and the console showed <code>Uncaught TypeError: (intermediate value) is not iterable</code> at line 166 of the page.</p>
+    <p>But then, in late August, the keyword search page went white again. The accessibility badge still loaded, every stylesheet in the Network tab came back 200, and the console showed <code>Uncaught TypeError: (intermediate value) is not iterable</code> at line 166 of the page.</p>
     <p>Line 166 was an inline script that builds the site's button colors. It reads the CSS variables out of WordPress's Additional CSS block (<code>#wp-custom-css</code>) and writes matching <code>.btn-</code>, <code>.text-</code> and <code>.link-</code> classes. I checked for that element in the console and got <code>null</code>. It wasn't in View Source either, so the server had sent the page without it.</p>
     <p class="plain"><b>In plain terms:</b> a small script that sets button colors expected a block of CSS to be on the page. When the block was missing, the script crashed instead of skipping it.</p>
   </div>
@@ -162,7 +162,7 @@
   <div class="copy">
     <p class="eyebrow">The cache</p>
     <h2>The cache saved the broken page</h2>
-    <p>The response headers explained why refreshing didn't always help. This copy came from Pantheon's edge cache: a cache HIT, a <code>max-age</code> of seven days and an <code>Age</code> of 2,448 seconds. The broken page had been sitting in the cache and getting served to visitors for about 40 minutes before I loaded it.</p>
+    <p>So then I checked the response headers, to see why refreshing didn't always help. This copy came from Pantheon's edge cache: a cache HIT, a <code>max-age</code> of seven days and an <code>Age</code> of 2,448 seconds. The broken page had been sitting in the cache and getting served to visitors for about 40 minutes before I loaded it.</p>
     <p class="plain"><b>In plain terms:</b> once a broken copy got into the cache, everyone got that copy until the cache cleared.</p>
   </div>
   <div class="vis" aria-hidden="true"><div class="dev hdrs">
@@ -182,7 +182,7 @@
   <div class="copy">
     <p class="eyebrow">Reading the code</p>
     <h2>Making the script handle a missing block</h2>
-    <p>A script that sets button colors shouldn't be able to take down the whole page. I rewrote the line so a missing block, or a missing <code>:root</code> rule, gives an empty string instead of <code>undefined</code>. No colors get added and the rest of the page keeps going. When the block is there, it works the same as before. I also loosened the regex so the spacing before the brace doesn't matter.</p>
+    <p>That gave me two things to fix: the script that crashed, and the cache that kept handing out the broken page. I started with the script, since one missing CSS block shouldn't take down the whole page. I rewrote the line so a missing block, or a missing <code>:root</code> rule, gives an empty string instead of <code>undefined</code>. No colors get added and the rest of the page keeps going. When the block is there, it works the same as before. I also loosened the regex so the spacing before the brace doesn't matter.</p>
     <p class="plain"><b>In plain terms:</b> if the colors aren't there, skip them and move on.</p>
   </div>
   <div class="vis" aria-hidden="true"><div class="dev guardv">
@@ -202,7 +202,7 @@
   <div class="copy">
     <p class="eyebrow">The scare</p>
     <h2>Turning off the cache made it worse</h2>
-    <p>To keep broken copies out of the cache, I had the two search pages skip it. On Pantheon that's done with a <code>NO_CACHE</code> cookie rule. Now every visit hit WordPress directly, and both search pages started throwing 502 errors every so often.</p>
+    <p>Then the cache. To keep broken copies out of it, I had the two search pages skip it. On Pantheon that's done with a <code>NO_CACHE</code> cookie rule. That stopped the cached white screens, but then every visit hit WordPress directly, and both search pages started throwing 502 errors every so often.</p>
     <p>The PHP log showed why. Perfmatters' Remove Unused CSS feature was trying to write files into <code>wp-content/cache</code>, and Pantheon only lets you write to the uploads folder. I turned Perfmatters off and the 502s stopped. The cache had been covering for a server that was already struggling with these pages.</p>
     <p class="plain"><b>In plain terms:</b> with the cache off, the server had to build the page from scratch for every visitor, and it didn't always manage it.</p>
   </div>
@@ -218,8 +218,8 @@
   <div class="copy">
     <p class="eyebrow">Round three</p>
     <h2>Bootstrap was loaded twice</h2>
-    <p>The next day the filter dropdowns on the search stopped working. The console had no errors, and <code>bootstrap</code>, <code>bootstrap.Dropdown</code> and <code>google.maps</code> were all defined. Nothing was missing. Then I noticed Bootstrap was loading twice.</p>
-    <p>The same 5.0.1 bundle was pasted into both the theme's Header Scripts and Footer Scripts. Two copies meant two click handlers on every dropdown: one opened it and the other closed it right away. I deleted the header copy, left the CSS in the header and the one script in the footer, and the buttons worked again.</p>
+    <p>The 502s were gone. But then, the next day, the filter dropdowns on the search stopped working. I had deleted and re-added a section in Elementor the day before, so I restored the old revision first. That didn't fix it. The console had no errors, and <code>bootstrap</code>, <code>bootstrap.Dropdown</code> and <code>google.maps</code> were all defined. Nothing was missing. Then I noticed Bootstrap was loading twice.</p>
+    <p>The same 5.0.1 bundle was pasted into both the theme's Header Scripts and Footer Scripts. Two copies meant two click handlers on every dropdown: one opened it and the other closed it right away. I deleted the header copy, left the CSS in the header and the one script in the footer, and the buttons worked again. So that left the white screen.</p>
     <p class="plain"><b>In plain terms:</b> every click got handled twice, so each dropdown opened and closed on the same click.</p>
   </div>
   <div class="vis tall" aria-hidden="true"><div class="dev bootv">
@@ -238,8 +238,9 @@
   <div class="copy">
     <p class="eyebrow">The solution</p>
     <h2>The solution? Stop counting counselors on every page load.</h2>
-    <p>The home page and both search pages all had a Toolset search form. Each form showed a live count next to every option in seven filter groups, and a total count of all counselors had been added under the results not long before. Every one of those counts is a database query that runs while the server builds the page.</p>
-    <p>I took out the seven <code>%%COUNT%%</code> calls in both search Views and the total count in the loop. Search, filters, the map and pagination all work the same, minus the numbers. The total count went in shortly before the white screens started, so my best guess is that it pushed the pages over the limit. With a bug that only shows up sometimes, I can't prove that one change did it.</p>
+    <p>A couple of ideas didn't pan out first. Removing a conditional wrapper around the keyword search form didn't help, and lazy-loading the search would have meant an iframe or a custom AJAX load just to run a test.</p>
+    <p>So then I looked at what the three broken pages had in common: a Toolset search form. Each one showed a live count next to every option in seven filter groups, and a total count of all counselors had been added under the results not long before. Every one of those counts is a database query that runs while the server builds the page.</p>
+    <p>I took out the seven <code>%%COUNT%%</code> calls in both search Views and the total count in the loop. My first round of edits turned out not to have saved, which explained why the first test changed nothing. Once they saved, the white screens stopped. Search, filters, the map and pagination all work the same, minus the numbers. The total count went in shortly before the white screens started, so my best guess is that it pushed the pages over the limit. With a bug that only shows up sometimes, I can't prove that one change did it.</p>
     <p class="plain"><b>In plain terms:</b> the page was counting every counselor in the directory before it would load. Now it doesn't.</p>
   </div>
   <div class="vis" aria-hidden="true"><div class="beat">The solution?</div><div class="dev cnts">
