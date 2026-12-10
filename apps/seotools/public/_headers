@@ -23,4 +23,4 @@
 # Pages never load anything from the sites they inspect: scripts and data come from this
 # origin only, and the shared stylesheet from the home page. Applies to the hub and every tool.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://ryanwallworkshop.com 'unsafe-inline'; img-src 'self' https://ryanwallworkshop.com data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://ryanwallworkshop.com 'unsafe-inline'; img-src 'self' https://ryanwallworkshop.com data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
