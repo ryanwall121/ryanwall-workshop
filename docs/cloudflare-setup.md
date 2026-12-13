@@ -64,7 +64,7 @@ Cloudflare Web Analytics counts visits, top pages, referrers and page speed (Cor
 
 It uses Cloudflare's automatic setup: Cloudflare adds the beacon script to each HTML page as it leaves the edge, so no page in this repo carries a script tag. One switch covers the root domain and every subdomain, including the real estate tools, which are synced from another repo and shouldn't be hand-edited.
 
-What the repo does: every `Content-Security-Policy` in `apps/*/public/_headers` allows `https://static.cloudflareinsights.com` in `script-src` (the beacon file) and `'self'` in `connect-src` (it reports to this site's own `/cdn-cgi/rum`). `test/analytics.test.js` fails if a policy drops either one, including a policy on a new site.
+What the repo does: every `Content-Security-Policy` in `apps/*/public/_headers` (the Component Library's is `apps/components/static/_headers`) allows `https://static.cloudflareinsights.com` in `script-src` (the beacon file) and `'self'` in `connect-src` (it reports to this site's own `/cdn-cgi/rum`). `test/analytics.test.js` fails if a policy drops either one, including a policy on a new site.
 
 Turn it on (once, after the CSP change is deployed, or browsers block the beacon):
 

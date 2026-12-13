@@ -44,16 +44,18 @@ test('policies() and sources() read a _headers file', () => {
 test('every site policy lets the Cloudflare Web Analytics beacon load and report', async () => {
   let checked = 0;
   for (const site of await readdir(apps)) {
-    const file = join(apps, site, 'public', '_headers');
+    // The Component Library keeps its _headers in static/ (Vite copies it into public/ on build).
+    let file = join(apps, site, 'static', '_headers');
+    if (!(await exists(file))) file = join(apps, site, 'public', '_headers');
     if (!(await exists(file))) continue;
     for (const { rule, csp } of policies(await readFile(file, 'utf8'))) {
-      const where = `apps/${site}/public/_headers (${rule})`;
+      const where = `${file.slice(root.length + 1)} (${rule})`;
       assert.ok(sources(csp, 'script-src').includes(BEACON_HOST), `${where}: script-src needs ${BEACON_HOST}`);
       assert.ok(sources(csp, 'connect-src').includes("'self'"), `${where}: connect-src needs 'self' for /cdn-cgi/rum`);
       checked++;
     }
   }
-  assert.ok(checked >= 7, `expected the home, case study, SEO tools and real estate policies, found ${checked}`);
+  assert.ok(checked >= 8, `expected the home, case study, SEO tools, real estate and Component Library policies, found ${checked}`);
 });
 
 test('no page says there is no analytics', async () => {
