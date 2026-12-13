@@ -25,7 +25,7 @@ test('speculation rules: the selector picks the hero and card links to the tools
   const shelf = [...html.matchAll(/<li><a href="(https:[^"]+)" data-piece=/g)].map((m) => m[1]);
   const cards = [...html.matchAll(/class="card-link" href="(https:[^"]+)"/g)].map((m) => m[1]);
   assert.ok(shelf.length >= 4 && cards.length >= 4, 'expected the shelf and the tool cards');
-  for (const url of [...shelf, ...cards]) assert.match(url, /^https:\/\/(realestate|seotools)\.ryanwallworkshop\.com\//);
+  for (const url of [...shelf, ...cards]) assert.match(url, /^https:\/\/(realestate|seotools|components)\.ryanwallworkshop\.com\//);
 });
 
 test('_headers: the home page points at the rules, with the type browsers require', () => {
