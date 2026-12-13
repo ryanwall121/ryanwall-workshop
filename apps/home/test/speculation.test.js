@@ -31,6 +31,8 @@ test('speculation rules: the selector picks the hero and card links to the tools
 test('_headers: the home page points at the rules, with the type browsers require', () => {
   assert.match(headers, /^\/\n(?: {2}.*\n)*? {2}Speculation-Rules: "\/speculation-rules\.json"$/m);
   assert.match(headers, /^\/speculation-rules\.json\n {2}Content-Type: application\/speculationrules\+json$/m);
-  // The point of using the header: the page's script policy stays 'self' only, no inline exceptions.
-  assert.match(headers, /^\/\n(?: {2}.*\n)*? {2}Content-Security-Policy: default-src 'self'; script-src 'self';/m);
+  // The point of using the header: the page's script policy needs no inline exception.
+  const csp = headers.match(/^\/\n {2}Content-Security-Policy: (.+)$/m)?.[1] ?? '';
+  assert.match(csp, /script-src 'self'/);
+  assert.doesNotMatch(csp, /unsafe-inline|inline-speculation-rules/);
 });

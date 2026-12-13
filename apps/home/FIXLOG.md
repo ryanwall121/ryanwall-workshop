@@ -139,6 +139,12 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Caught in phone screenshots:** With the logo added and three or four links, the header was wider than a 360 to 390px screen on the case studies and subdomain pages, so the page scrolled sideways. Phones now hide one main link (never the current page's) and, where there are extra links, the word "Workshop".
 - **Also:** On phones the scroll story's diagram sticks to the top; it now sits below the sticky header (`--sticky-h`) instead of under it. In-page links like `#about` land below the header (`scroll-padding-top`).
 
+### 2026-12-10: Cloudflare Web Analytics, measured before turning it on
+- **Change:** Every site's Content-Security-Policy now allows the Web Analytics beacon (`https://static.cloudflareinsights.com`). Cloudflare adds the script at the edge, so no page carries a tag. `test/analytics.test.js` keeps each policy allowing it. Setup: docs/cloudflare-setup.md, "Web Analytics".
+- **Wording:** The vitals panel used to say there was no analytics script. It now says what Cloudflare measures.
+- **Measured:** Lighthouse mobile, 8 runs each, alternating, served locally with brotli. The test machine can't reach Cloudflare's beacon host, so the "after" runs used a stand-in script of similar size (13 KB, 5.3 KB compressed) from a second origin, deferred before `</body>`, the way Cloudflare inserts it.
+- **Result:** Medians before / after: score 0.97 / 0.97, FCP 1.20 s / 1.20 s, LCP 2.61 s / 2.66 s, TBT 0 / 0, CLS 0 / 0, page weight +5.6 KB. The LCP gap is inside run-to-run noise (before ranged 2.26 to 2.67 s, after 2.19 to 2.73 s). Recheck with PageSpeed Insights on the live site once it's on.
+
 ### 2026-12-10: Tool pages start loading on hover or press
 - **Goal:** clicking a tool in the hero plays a 650 ms zoom, then navigates. The tool page should load during the zoom instead of after it.
 - **How it's measured:** `npm run bench:click` serves the home page, the real estate tools and SEO tools on their real https names locally, with each site's `_headers` and Cloudflare's default HTML caching (`max-age=0, must-revalidate` plus an ETag), brotli and HTTP/2. Chrome is throttled to two networks and clicks the Housing Market Map in the hero, cold cache, 7 runs per case. "Map ready" means the county map is drawn and the headline numbers are filled in.
