@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible Accordion WordPress Block | Ryan Wall Workshop</title>
+  <meta name="description" content="The accessible accordion packaged as a WordPress block: same JavaScript and CSS, a simple editor UI, and a plugin zip to install.">
+  <link rel="canonical" href="https://components.ryanwallworkshop.com/wordpress/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="WordPress block">
+  <meta property="og:description" content="The accessible accordion packaged as a WordPress block: same JavaScript and CSS, a simple editor UI, and a plugin zip to install.">
+  <meta property="og:url" content="https://components.ryanwallworkshop.com/wordpress/">
+  <meta property="og:image" content="https://components.ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Component Library on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "WordPress block",
+    "description": "The accessible accordion packaged as a WordPress block: same JavaScript and CSS, a simple editor UI, and a plugin zip to install.",
+    "url": "https://components.ryanwallworkshop.com/wordpress/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Component Library",
+      "url": "https://components.ryanwallworkshop.com/"
+    },
+    "author": {
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "@type": "Person",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    }
+  }
+  </script>
+  <script type="module" src="/src/docs/main.js"></script>
+</head>
+<body>
+  <!--#include header-->
+
+  <main id="main" class="wrap docs">
+    <p class="eyebrow">WordPress</p>
+    <h1>The accordion as a WordPress block</h1>
+    <p class="lede">The accordion, packaged as a block for the WordPress editor. Authors type questions and answers into the editor. Visitors get the same JavaScript and CSS as the <a href="/accordion/">accordion on this site</a>.</p>
+
+    <p><a class="btn" href="/downloads/rww-accordion.zip" download>Download the plugin (.zip)</a></p>
+    <p class="muted">Needs WordPress 6.5 or newer. Install it under Plugins, Add New, Upload Plugin, then add the "Accessible Accordion" block to any post or page.</p>
+
+    <h2>What authors get</h2>
+    <ul>
+      <li>A question and answer field for each section, with buttons to add and remove sections.</li>
+      <li>A heading level setting (H2 to H6) in the sidebar, so the accordion fits the page's outline. The look doesn't change.</li>
+      <li>An "Open one section at a time" switch.</li>
+      <li>Every answer shown open in the editor, so nothing is hidden while editing.</li>
+    </ul>
+
+    <h2>How it's put together</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">File</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>rww-accordion.php</code></td><td>Plugin header and one <code>register_block_type()</code> call. That's all the PHP.</td></tr>
+          <tr><td><code>block.json</code></td><td>The block's name, settings, and which files load in the editor and on the front end.</td></tr>
+          <tr><td><code>editor.js</code></td><td>The editor UI, written with <code>wp.element.createElement</code> so it needs no build step.</td></tr>
+          <tr><td><code>build/view.js</code></td><td>The library's <code>accordion.js</code>, copied in by the build. Loaded as a script module, only on pages that use the block.</td></tr>
+          <tr><td><code>build/style.css</code></td><td>The library's base and accordion styles.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The block saves the same markup the accordion page documents. One fix to <code>accordion.js</code> ships to this site, the library files and the plugin on the next build.</p>
+
+    <h2>Questions</h2>
+<!--demo:wp-faq-->
+    <rw-accordion>
+      <h3><button type="button" aria-expanded="false">Does it work with any theme?</button></h3>
+      <div hidden>
+        <p>Yes. It uses no shadow DOM, so theme fonts apply, and its colors come from <code>--rw-*</code> custom properties. Set <code>--rw-accent</code> in the theme's CSS to match the brand.</p>
+      </div>
+      <h3><button type="button" aria-expanded="false">Why no JSX or React build step?</button></h3>
+      <div hidden>
+        <p>The editor UI is small. <code>wp.element.createElement</code> is what JSX compiles to anyway, and skipping the build means the plugin folder is exactly what runs. A bigger block would get <code>@wordpress/scripts</code>.</p>
+      </div>
+      <h3><button type="button" aria-expanded="false">Why a script module and not a regular script?</button></h3>
+      <div hidden>
+        <p>Script modules (WordPress 6.5+) load deferred and only once, however many accordions are on the page, and they don't block rendering. The library is already an ES module, so it drops in as-is.</p>
+      </div>
+      <h3><button type="button" aria-expanded="false">What happens if the block's markup changes later?</button></h3>
+      <div hidden>
+        <p>WordPress compares saved posts against what <code>save()</code> would output now and flags blocks that don't match. A markup change would ship with a <code>deprecated</code> entry that holds the old <code>save()</code>, so existing posts upgrade cleanly instead of showing an error.</p>
+      </div>
+    </rw-accordion>
+<!--/demo:wp-faq-->
+  </main>
+
+  <!--#include footer-->
+</body>
+</html>

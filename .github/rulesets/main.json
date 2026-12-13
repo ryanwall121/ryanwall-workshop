@@ -28,7 +28,8 @@
           { "context": "Accessibility scan" },
           { "context": "Lighthouse (home)" },
           { "context": "Lighthouse (seotools)" },
-          { "context": "Lighthouse (realestate)" }
+          { "context": "Lighthouse (realestate)" },
+          { "context": "Lighthouse (components)" }
         ]
       }
     }

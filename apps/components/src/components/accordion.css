@@ -1,0 +1,48 @@
+/* <rw-accordion>. Needs base.css for the --rw-* tokens. */
+rw-accordion {
+  display: block;
+  border: 1px solid var(--rw-line);
+  border-radius: var(--rw-radius);
+  background: var(--rw-surface);
+}
+rw-accordion > :is(h2, h3, h4, h5, h6) { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+rw-accordion > :is(h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6),
+rw-accordion > :is(h2, h3, h4, h5, h6) + * + :is(h2, h3, h4, h5, h6) { border-top: 1px solid var(--rw-line); }
+rw-accordion > :is(h2, h3, h4, h5, h6) > button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3rem; /* well over the 24px minimum target size (WCAG 2.5.8) */
+  padding: .85rem 1.1rem;
+  font: inherit;
+  font-weight: 650;
+  color: var(--rw-text);
+  cursor: pointer;
+}
+rw-accordion > :first-child > button { border-radius: var(--rw-radius) var(--rw-radius) 0 0; }
+rw-accordion > :is(h2, h3, h4, h5, h6) > button:hover { color: var(--rw-accent); }
+rw-accordion > :is(h2, h3, h4, h5, h6) > button:focus-visible { outline: var(--rw-focus); outline-offset: -3px; border-radius: 8px; }
+/* The chevron is drawn with borders, so it follows the text color in every theme and in forced colors. */
+rw-accordion > :is(h2, h3, h4, h5, h6) > button::after {
+  content: "";
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform var(--rw-speed) ease;
+}
+rw-accordion > :is(h2, h3, h4, h5, h6) > button[aria-expanded="true"]::after { transform: translateY(25%) rotate(225deg); }
+/* Panels are styled by position (the element after each heading), not by a class the script adds,
+   so they look right on first paint, before the script has run. No layout shift when it does. */
+rw-accordion > :is(h2, h3, h4, h5, h6) + * { padding: 0 1.1rem 1rem; color: var(--rw-text); }
+rw-accordion > :is(h2, h3, h4, h5, h6) + * > :last-child { margin-bottom: 0; }
+/* hidden="until-found" hides with content-visibility instead of display: none, so the box (and
+   its padding) would still take up room. Drop the padding while it's closed. */
+rw-accordion > :is(h2, h3, h4, h5, h6) + [hidden] { padding: 0; }

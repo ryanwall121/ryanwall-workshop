@@ -7,3 +7,6 @@ Thumbs.db
 apps/*/test/*.png
 test-results/
 .lighthouseci/
+# The Component Library's public/ is Vite build output (npm run build:components), not source.
+apps/components/public/
+apps/components/wp-block/rww-accordion/build/

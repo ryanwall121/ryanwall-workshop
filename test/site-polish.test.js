@@ -96,7 +96,7 @@ for (const site of sites) {
 
     // Ryan, 2026-12-07: the code is shared on request, not linked from the public sites.
     // Home and realestate are switched over in their own threads; add them here once they are.
-    if (['seotools'].includes(site)) {
+    if (['seotools', 'components'].includes(site)) {
       test(`${site}/${rel}: no links to the GitHub repo`, () => {
         assert.doesNotMatch(html, /href="https:\/\/github\.com\//);
       });
