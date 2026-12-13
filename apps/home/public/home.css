@@ -169,13 +169,7 @@ section[tabindex="-1"]:focus { outline: none; }
    built" sheets, the scroll story and the accessibility X-ray. Scripts are in js/theme.js,
    tips.js, details.js, story.js and xray.js. Everything works or degrades cleanly without them. */
 
-/* ---------- Theme switch ---------- */
-.icon-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
-.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-/* Keeps its space while hidden, so it can't shift the nav when the script shows it. */
-.icon-btn[hidden] { display: inline-grid; visibility: hidden; }
-.icon-btn .i-sun, .icon-btn[data-next="light"] .i-moon { display: none; }
-.icon-btn[data-next="light"] .i-sun { display: block; }
+/* ---------- Theme switch (button styles are in styles.css, shared with every site) ---------- */
 /* The circle wipe: no cross-fade, the new snapshot is clipped open by theme.js. */
 .theme-wipe::view-transition-old(root), .theme-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 

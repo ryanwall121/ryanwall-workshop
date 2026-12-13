@@ -29,6 +29,13 @@ export const NAV = [
   ['About', '/#about'],
 ];
 
+/** Icons for the header buttons. The theme button shows the moon or the sun (styles.css). */
+export const ICONS = {
+  moon: '<svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  sun: '<svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  menu: '<svg class="i-menu" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
@@ -54,6 +61,7 @@ export function renderHeader({ root = false, path = '/', local = [], compactAfte
     const cls = !own && label === wide ? ' class="nav-wide"' : '';
     return `          <li${cls}><a href="${esc(full)}"${isHere(l, own) ? ' aria-current="page"' : ''}>${esc(text)}</a></li>`;
   };
+  const menuLink = (l, own) => link(l, own).replace(' class="nav-wide"', '').replace(/^ {10}/, '        ');
   const attrs = root ? ` data-sticky${compactAfter ? ` data-compact-after="${esc(compactAfter)}"` : ''}` : '';
   return [
     `  <header class="site-header"${attrs}>`,
@@ -68,8 +76,17 @@ export function renderHeader({ root = false, path = '/', local = [], compactAfte
     ...local.map((l) => link(l, true)),
     ...NAV.map((l) => link(l, false)),
     '        </ul>',
+    `        <button type="button" class="icon-btn" data-theme-toggle hidden aria-label="Switch theme">${ICONS.moon}${ICONS.sun}</button>`,
+    `        <button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu">${ICONS.menu}</button>`,
     '      </nav>',
     '    </div>',
+    // Every link again, for the phone menu. Hidden until the menu button opens it.
+    '    <nav class="site-menu" id="site-menu" popover aria-label="Menu">',
+    '      <ul>',
+    ...local.map((l) => menuLink(l, true)),
+    ...NAV.map((l) => menuLink(l, false)),
+    '      </ul>',
+    '    </nav>',
     '  </header>',
   ].join('\n');
 }
@@ -137,8 +154,25 @@ export function stampFooter(html, { root, path }) {
   return `${html.slice(0, start)}${F_OPEN}\n${renderFooter({ root, path })}\n  ${html.slice(end)}`;
 }
 
-/** Header and footer together: what every page build and the --check run use. */
-export const stampShared = (html, page) => stampFooter(stampHeader(html, page), page);
+const THEME_TAG = '<script src="/site-theme.js"></script>';
+
+/**
+ * A page with the shared header needs site-theme.js in its <head>, before the stylesheets: it sets
+ * the saved theme before the first paint and wires the header's theme button. Adds it if missing.
+ */
+export function ensureThemeScript(html) {
+  if (!OPEN.test(html) || html.includes(THEME_TAG)) return html;
+  let at = html.search(/^[ \t]*<link rel="stylesheet"/m);
+  if (at === -1) at = html.search(/^[ \t]*<\/head>/m);
+  if (at === -1) return html; // a fragment, not a whole page (tests)
+  return `${html.slice(0, at)}  ${THEME_TAG}\n${html.slice(at)}`;
+}
+
+/** Header, footer and theme script together: what every page build and the --check run use. */
+export const stampShared = (html, page) => ensureThemeScript(stampFooter(stampHeader(html, page), page));
+
+/** site-theme.js is written in apps/home/public and copied to every other site (subdomains can't share files). */
+export const THEME_COPIES = ['seotools/public', 'realestate/public', '_template/public', 'components/static'];
 
 /** Every public HTML page in apps/*, with whether it's on the root domain and its URL path. */
 export async function listPages(appsDir) {
@@ -171,6 +205,14 @@ if (isMain) {
     if (out === html) continue;
     stale.push(relative(apps, page.file));
     if (!check) await writeFile(page.file, out);
+  }
+  const themeSrc = await readFile(join(apps, 'home', 'public', 'site-theme.js'), 'utf8');
+  for (const dir of THEME_COPIES) {
+    const file = join(apps, dir, 'site-theme.js');
+    const now = await readFile(file, 'utf8').catch(() => null);
+    if (now === themeSrc) continue;
+    stale.push(relative(apps, file));
+    if (!check) await writeFile(file, themeSrc);
   }
   if (check && stale.length) { console.error(`Header or footer out of date (run npm run headers):\n  ${stale.join('\n  ')}`); process.exit(1); }
   console.log(check ? 'All headers and footers up to date.' : `Updated ${stale.length} page(s).`);

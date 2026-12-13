@@ -40,6 +40,23 @@ export function startHeader(header = document.querySelector('.site-header[data-s
   return () => { io.disconnect(); marker?.remove(); delete header.dataset.headerStarted; header.classList.remove('is-compact'); };
 }
 
+/**
+ * The phone menu is a native popover, so it opens and closes without this file. Two touches here:
+ * it opens just under the header (whose height changes when it shrinks), and it closes after a
+ * link to a spot on this same page, which would otherwise scroll the page behind an open menu.
+ */
+export function startMenu(menu = document.getElementById('site-menu'), header = menu?.closest('.site-header')) {
+  if (!menu?.showPopover || !header) return;
+  menu.addEventListener('beforetoggle', (e) => {
+    if (e.newState === 'open') menu.style.setProperty('--menu-top', `${Math.max(8, header.getBoundingClientRect().bottom + 6)}px`);
+  });
+  menu.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (a && a.hash && a.pathname === location.pathname) menu.hidePopover();
+  });
+}
+
 // Pages load this file with a plain <script type="module">, so start on load.
 // The home page imports it from main.js instead; the guard above keeps it to one start.
 startHeader();
+startMenu();

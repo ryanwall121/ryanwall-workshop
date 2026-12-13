@@ -41,7 +41,8 @@ test('root domain pages are sticky with relative links; subdomains are not stick
 
 test('local links come first and are marked current on their own page', () => {
   const html = renderHeader({ path: '/', local: [['SEO Tools', '/']] });
-  const labels = [...html.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
+  const inline = html.slice(html.indexOf('<ul class="nav">'), html.indexOf('</ul>'));
+  const labels = [...inline.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
   assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
   assert.match(html, /<a href="\/" aria-current="page">SEO Tools<\/a>/);
   assert.match(html, /class="brand brand-short"/);
@@ -90,4 +91,27 @@ test('footer links every workshop site; relative on the root domain, full links 
   for (const [label] of SITES) assert.ok(sub.includes(`>${label}</a>`), label);
   assert.ok(sub.includes(`href="${HOME}/#tools"`));
   assert.doesNotMatch(sub, /github\.com/i);
+});
+
+test('phone menu: a popover with every link, opened by a button, no hidden ones', () => {
+  const html = renderHeader({ path: '/', local: [['SEO Tools', '/']] });
+  assert.match(html, /<button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu">/);
+  const menu = html.slice(html.indexOf('<nav class="site-menu" id="site-menu" popover aria-label="Menu">'));
+  const labels = [...menu.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
+  assert.doesNotMatch(menu, /nav-wide/);
+});
+
+test('pages with the shared header load site-theme.js before their stylesheets, and every copy matches', async () => {
+  const { readFile: rf } = await import('node:fs/promises');
+  const src = await rf(join(apps, 'home', 'public', 'site-theme.js'), 'utf8');
+  for (const dir of ['seotools/public', 'realestate/public', '_template/public', 'components/static']) {
+    assert.equal(await rf(join(apps, dir, 'site-theme.js'), 'utf8'), src, `${dir}/site-theme.js is out of date (run npm run headers)`);
+  }
+  for (const page of await listPages(apps)) {
+    const html = await readFile(page.file, 'utf8');
+    if (!/<!-- site-header/.test(html) && !(page.app === 'home' && page.path === '/')) continue;
+    const tag = html.indexOf('<script src="/site-theme.js"></script>');
+    assert.ok(tag > -1 && tag < html.indexOf('rel="stylesheet"'), page.file);
+  }
 });

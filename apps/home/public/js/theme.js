@@ -1,5 +1,7 @@
-// Light / dark theme switch. theme-init.js applies a saved choice before first paint;
+// Light / dark theme switch. site-theme.js applies a saved choice before first paint;
 // this module adds the header button, the palette commands and the circle wipe.
+// The choice is saved in a cookie on ryanwallworkshop.com so the subdomains use it too
+// (same cookie as site-theme.js; see there for why a cookie).
 // The wipe uses the View Transitions API: the browser snapshots the page, we swap the
 // theme, then clip the new snapshot to a circle growing from the button.
 
@@ -19,7 +21,23 @@ export function resolveTheme(choice, isSystemDark) {
   return choice === 'system' ? (isSystemDark ? 'dark' : 'light') : choice;
 }
 
+/** The theme saved in a cookie string, or null. */
+export function cookieChoice(cookie) {
+  return /(?:^|;\s*)theme=(light|dark)(?:;|$)/.exec(cookie)?.[1] ?? null;
+}
+
+/** The Set-Cookie text for a choice. Shared across subdomains on the real site, host-only elsewhere. */
+export function themeCookie(choice, { hostname, protocol }) {
+  const domain = hostname === 'ryanwallworkshop.com' || hostname.endsWith('.ryanwallworkshop.com') ? '; domain=ryanwallworkshop.com' : '';
+  const secure = protocol === 'https:' ? '; secure' : '';
+  return choice === 'system'
+    ? `${KEY}=; path=/; max-age=0; samesite=lax${domain}${secure}`
+    : `${KEY}=${choice}; path=/; max-age=31536000; samesite=lax${domain}${secure}`;
+}
+
 function readChoice() {
+  const c = cookieChoice(document.cookie);
+  if (c) return c;
   try { return parseChoice(localStorage.getItem(KEY)); } catch { return 'system'; }
 }
 
@@ -28,7 +46,8 @@ export const currentTheme = () => resolveTheme(readChoice(), systemDark.matches)
 function apply(choice) {
   if (choice === 'system') delete root().dataset.theme;
   else root().dataset.theme = choice;
-  try { choice === 'system' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, choice); } catch { /* not saved, still applied */ }
+  document.cookie = themeCookie(choice, location);
+  try { choice === 'system' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, choice); } catch { /* the cookie is enough */ }
   // Browser chrome color: with an explicit choice both <meta> tags show that theme.
   const shown = resolveTheme(choice, systemDark.matches);
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
