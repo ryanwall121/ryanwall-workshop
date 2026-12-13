@@ -1,0 +1,44 @@
+/* CTA card (.rw-cta). No JavaScript. Needs base.css for the --rw-* tokens.
+   The one link in the card is stretched over the whole card with ::after, so the card is
+   clickable but a screen reader hears one link with a short, honest name. */
+.rw-cta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: 1.4rem;
+  border: 1px solid var(--rw-line);
+  border-radius: var(--rw-radius);
+  background: var(--rw-surface);
+  color: var(--rw-text);
+  transition: border-color var(--rw-speed), transform var(--rw-speed), box-shadow var(--rw-speed);
+}
+.rw-cta:hover { border-color: var(--rw-accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgb(0 0 0 / .08); }
+.rw-cta > :not(.rw-cta__action) { margin: 0; }
+.rw-cta__kicker { font: 600 .75rem/1 var(--mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: .12em; color: var(--rw-accent); }
+.rw-cta__title { font-size: 1.3rem; line-height: 1.2; }
+.rw-cta__text { color: var(--rw-muted); margin-bottom: .4rem; }
+.rw-cta__action {
+  align-self: flex-start;
+  margin-top: auto; /* cards in a row line their buttons up along the bottom */
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--rw-accent);
+  color: var(--rw-accent-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.rw-cta__action::after { content: ""; position: absolute; inset: 0; border-radius: var(--rw-radius); }
+/* The ring goes around the whole card, since the whole card is the click target. */
+.rw-cta__action:focus-visible { outline: none; }
+.rw-cta:has(.rw-cta__action:focus-visible) { outline: var(--rw-focus); outline-offset: 3px; }
+
+/* Windows High Contrast / forced colors: the button background disappears, so give it a border. */
+@media (forced-colors: active) {
+  .rw-cta__action { border: 2px solid ButtonText; }
+  .rw-cta:has(.rw-cta__action:focus-visible) { outline-color: Highlight; }
+}

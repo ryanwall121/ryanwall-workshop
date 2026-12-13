@@ -97,7 +97,7 @@ The static sites have no database, so a code rollback is a full rollback. For a 
 
 These live in GitHub's settings, not in files, so they have to be turned on by hand:
 
-1. **Settings > Rules > Rulesets > New ruleset > Import a ruleset**, and pick `.github/rulesets/main.json`. It protects `main`: no direct pushes, no force pushes, no deleting it, PRs need all six checks green and up to date with `main`, review comments have to be resolved, squash merge only.
+1. **Settings > Rules > Rulesets > New ruleset > Import a ruleset**, and pick `.github/rulesets/main.json`. It protects `main`: no direct pushes, no force pushes, no deleting it, PRs need all seven checks green and up to date with `main`, review comments have to be resolved, squash merge only.
 2. **Settings > General > Pull Requests:** turn off "Allow merge commits" and "Allow rebase merging," leave squash on, and turn on "Automatically delete head branches."
 3. **Settings > Actions > General:** "Allow GitHub Actions to create and approve pull requests" on (the weekly sync needs it).
 
@@ -109,8 +109,9 @@ The check names in the ruleset have to match the job names in `ci.yml` exactly. 
 npm ci
 npm test
 npm run test:e2e:home && npm run test:e2e:seotools && npm run test:realestate
+npm run build:components && npm run test:e2e:components
 npm run test:a11y
-SITE=home npm run test:lighthouse     # or seotools, realestate
+SITE=home npm run test:lighthouse     # or seotools, realestate, components (build it first)
 ```
 
 On Windows PowerShell, set the site first: `$env:SITE="home"; npm run test:lighthouse`.

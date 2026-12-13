@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible Accordion | Ryan Wall Workshop</title>
+  <meta name="description" content="An accessible accordion web component: markup, keyboard support, what NVDA says, and the WCAG 2.2 criteria it meets.">
+  <link rel="canonical" href="https://components.ryanwallworkshop.com/accordion/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Accordion">
+  <meta property="og:description" content="An accessible accordion web component: markup, keyboard support, what NVDA says, and the WCAG 2.2 criteria it meets.">
+  <meta property="og:url" content="https://components.ryanwallworkshop.com/accordion/">
+  <meta property="og:image" content="https://components.ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Component Library on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Accordion",
+    "description": "An accessible accordion web component: markup, keyboard support, what NVDA says, and the WCAG 2.2 criteria it meets.",
+    "url": "https://components.ryanwallworkshop.com/accordion/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Component Library",
+      "url": "https://components.ryanwallworkshop.com/"
+    },
+    "author": {
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "@type": "Person",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    }
+  }
+  </script>
+  <script type="module" src="/src/docs/main.js"></script>
+</head>
+<body>
+  <!--#include header-->
+
+  <main id="main" class="wrap docs">
+    <p class="eyebrow">Component</p>
+    <h1>Accordion</h1>
+    <p class="lede">Headings that open and close a section each. Good for FAQs and long service pages where most visitors want one answer.</p>
+
+    <div class="demo-wrap">
+      <h2 class="demo-label">Live demo</h2>
+      <div class="demo">
+<!--demo:accordion-->
+        <rw-accordion>
+          <h3><button type="button" aria-expanded="true">How long does a roof inspection take?</button></h3>
+          <div>
+            <p>About an hour for most homes. You get photos and a written report the same day.</p>
+          </div>
+          <h3><button type="button" aria-expanded="false">Do you work with insurance companies?</button></h3>
+          <div hidden>
+            <p>Yes. We meet the adjuster on site and send them our photos and measurements.</p>
+          </div>
+          <h3><button type="button" aria-expanded="false">What areas do you serve?</button></h3>
+          <div hidden>
+            <p>Colorado Springs, Monument, Fountain and Woodland Park.</p>
+          </div>
+        </rw-accordion>
+<!--/demo:accordion-->
+      </div>
+      <ol class="event-log" data-event-log="rw-toggle" aria-label="Events fired by the demo"></ol>
+    </div>
+
+    <h2>Markup</h2>
+    <p>A heading with a button in it, then the panel. Repeat for each section. No ids needed: the component adds <code>aria-controls</code>, <code>role="region"</code> and <code>aria-labelledby</code>. Set <code>aria-expanded="true"</code> on any section that should start open.</p>
+<!--code:accordion-->
+
+    <h2>Options and events</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>single</code></td><td>Attribute</td><td>Opening a section closes the others.</td></tr>
+          <tr><td><code>rw-toggle</code></td><td>Event</td><td>Fires when a section opens or closes. <code>event.detail</code> has <code>button</code> and <code>open</code>. Handy for analytics or updating the URL.</td></tr>
+          <tr><td><code>--rw-accent</code>, <code>--rw-line</code>, <code>--rw-radius</code></td><td>CSS</td><td>Hover color and focus ring, borders, corner radius.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Keyboard</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Key</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Moves through the headings and any links or buttons inside open panels, in page order.</td></tr>
+          <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Opens or closes the focused section.</td></tr>
+          <tr><td><kbd>&darr;</kbd> / <kbd>&uarr;</kbd></td><td>Next or previous heading, wrapping at the ends.</td></tr>
+          <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First or last heading.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Screen reader</h2>
+    <p>What NVDA should say. The exact wording changes a little between NVDA versions and browsers. Results from real runs are on the <a href="/testing/">Testing</a> page.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Expected</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd> to a closed heading</td><td>"Do you work with insurance companies?, button, collapsed", plus "heading level 3"</td></tr>
+          <tr><td>Press <kbd>Enter</kbd></td><td>"expanded"</td></tr>
+          <tr><td><kbd>H</kbd> in browse mode</td><td>Jumps heading to heading, including the accordion's</td></tr>
+          <tr><td><kbd>D</kbd> in browse mode</td><td>Lands on each open panel as a region named after its heading</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Choices worth knowing</h2>
+    <ul>
+      <li><strong>Closed panels start hidden in the HTML.</strong> The other option is to send every panel open and close them with JavaScript, which means the page jumps when the script runs. That shift counts against Cumulative Layout Shift. The trade: if the script never loads, closed panels stay closed. The content is still in the HTML for search engines either way.</li>
+      <li><strong>Ctrl+F still finds closed content.</strong> Closed panels get <code>hidden="until-found"</code>. In browsers that support it, find-in-page searches them and the component opens the one with the match. Browsers that don't support it treat it as plain <code>hidden</code>.</li>
+      <li><strong>Regions only up to six sections.</strong> Each open panel is a landmark region, so screen reader users can jump to it. Past six, the landmark list turns into noise, so the component skips <code>role="region"</code> on bigger accordions.</li>
+      <li><strong>The heading level is yours.</strong> Use whatever level fits the page outline (<code>h2</code> to <code>h6</code>). The accordion looks the same at every level.</li>
+    </ul>
+
+    <h2>WCAG 2.2 AA</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Criterion</th><th scope="col">How it's met</th></tr></thead>
+        <tbody>
+          <tr><td>1.3.1 Info and Relationships</td><td>Real headings, and each panel is labelled by its button.</td></tr>
+          <tr><td>2.1.1 Keyboard</td><td>Native buttons, plus arrow keys between headings.</td></tr>
+          <tr><td>2.4.7 Focus Visible</td><td>3px focus ring in the accent color, inside the button so it isn't clipped.</td></tr>
+          <tr><td>2.5.8 Target Size (Minimum)</td><td>Each heading button is at least 48px tall and full width.</td></tr>
+          <tr><td>4.1.2 Name, Role, Value</td><td><code>aria-expanded</code> on the button says open or closed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!--#include footer-->
+</body>
+</html>

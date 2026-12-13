@@ -7,6 +7,7 @@
 // Text uses Inter when it's installed and the system font otherwise, so regenerate on a
 // machine with Inter (https://rsms.me/inter/) to match the committed images exactly.
 import { writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -28,6 +29,7 @@ export const PAGES = [
   ['home', '/case-studies/slow-database-query/', 'Case study', 'Fixing a slow WordPress database query', 'One Toolset query, a composite index, and errors from 98.7% to under 1%.'],
   ['home', '/case-studies/homepage-speed/', 'Case study', 'Speeding up a 12-second WordPress homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
   ['home', '/case-studies/white-screen/', 'Case study', 'Fixing intermittent white screens on a WordPress site', 'Truncated HTML, a crashing inline script, a cached broken page and Bootstrap twice.'],
+  ['components', '/', 'Ryan Wall Workshop', 'Component Library', 'Accessible accordion, tabs, dialog and CTA card, with keyboard and screen reader notes.'],
 ];
 
 // The home page lives on the bare domain; every other site is a subdomain.
@@ -56,7 +58,8 @@ export function shareHtml({ site, path, eyebrow, title, description }) {
 /** Where a page's image is saved, and the URL that goes in og:image. */
 export function shareImage(site, path) {
   return {
-    file: join(root, 'apps', site, 'public', ...path.split('/').filter(Boolean), 'og.png'),
+    // The Component Library is built by Vite: its public/ is build output, and static/ is what gets copied in.
+    file: join(root, 'apps', site, existsSync(join(root, 'apps', site, 'static')) ? 'static' : 'public', ...path.split('/').filter(Boolean), 'og.png'),
     url: `https://${hostOf(site)}${path}og.png`,
   };
 }

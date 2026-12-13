@@ -1,0 +1,7 @@
+/* Every component's styles in one file. Vite inlines these imports at build time.
+   Each file can also be used on its own after base.css (the WordPress block does that). */
+@import './base.css';
+@import './accordion.css';
+@import './tabs.css';
+@import './dialog.css';
+@import './cta-card.css';

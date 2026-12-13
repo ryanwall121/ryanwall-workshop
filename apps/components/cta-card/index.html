@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible CTA Card | Ryan Wall Workshop</title>
+  <meta name="description" content="A CTA card where the whole card is clickable, with no JavaScript, and screen readers hear one short link instead of the whole card.">
+  <link rel="canonical" href="https://components.ryanwallworkshop.com/cta-card/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="CTA card">
+  <meta property="og:description" content="A CTA card where the whole card is clickable, with no JavaScript, and screen readers hear one short link instead of the whole card.">
+  <meta property="og:url" content="https://components.ryanwallworkshop.com/cta-card/">
+  <meta property="og:image" content="https://components.ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Component Library on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "CTA card",
+    "description": "A CTA card where the whole card is clickable, with no JavaScript, and screen readers hear one short link instead of the whole card.",
+    "url": "https://components.ryanwallworkshop.com/cta-card/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Component Library",
+      "url": "https://components.ryanwallworkshop.com/"
+    },
+    "author": {
+      "@id": "https://ryanwallworkshop.com/#ryan",
+      "@type": "Person",
+      "name": "Ryan Wall",
+      "url": "https://ryanwallworkshop.com/"
+    }
+  }
+  </script>
+  <script type="module" src="/src/docs/main.js"></script>
+</head>
+<body>
+  <!--#include header-->
+
+  <main id="main" class="wrap docs">
+    <p class="eyebrow">Component</p>
+    <h1>CTA card</h1>
+    <p class="lede">A card for a call to action, like booking an inspection. The whole card is clickable, it needs no JavaScript, and a screen reader hears one link with a short name.</p>
+
+    <div class="demo-wrap">
+      <h2 class="demo-label">Live demo</h2>
+      <div class="demo">
+        <ul class="card-grid">
+          <li>
+<!--demo:cta-->
+            <article class="rw-cta">
+              <p class="rw-cta__kicker">Free after a hail storm</p>
+              <h3 class="rw-cta__title">Roof inspection</h3>
+              <p class="rw-cta__text">A one-hour visit with photos and a written report the same day.</p>
+              <a class="rw-cta__action" href="#book">Book an inspection</a>
+            </article>
+<!--/demo:cta-->
+          </li>
+          <li>
+            <article class="rw-cta">
+              <p class="rw-cta__kicker">Same-week service</p>
+              <h3 class="rw-cta__title">Leak repair</h3>
+              <p class="rw-cta__text">Most leaks are found and fixed in a single visit.</p>
+              <a class="rw-cta__action" href="#book">Schedule a repair</a>
+            </article>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Markup</h2>
+    <p>One link per card, with the class <code>rw-cta__action</code>. CSS stretches its click area over the whole card.</p>
+<!--code:cta-->
+
+    <h2>Why it's built this way</h2>
+    <ul>
+      <li><strong>Not one big link around the card.</strong> Wrapping the whole card in <code>&lt;a&gt;</code> works for a mouse, but a screen reader reads everything inside as the link's name: kicker, title, text and button, every time. In a list of links that's a lot of noise.</li>
+      <li><strong>The link's name is the button text.</strong> Voice control users say what they see: "click Book an inspection". The link's accessible name matches the visible text, so that works (WCAG 2.5.3 Label in Name).</li>
+      <li><strong>The click area comes from CSS.</strong> The link's <code>::after</code> covers the card with <code>position: absolute; inset: 0</code>. Text inside the card can't be selected with a mouse drag, which is the usual price of this pattern.</li>
+      <li><strong>The focus ring goes around the whole card</strong> using <code>:has(:focus-visible)</code>, because the whole card is what gets clicked.</li>
+      <li><strong>A second link</strong> in the same card needs <code>position: relative; z-index: 1</code> so it sits above the stretched one.</li>
+    </ul>
+
+    <h2>Keyboard and screen reader</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Expected</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd> to the card</td><td>Focus ring around the card. NVDA: "Book an inspection, link"</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Follows the link</td></tr>
+          <tr><td><kbd>H</kbd> in browse mode</td><td>Lands on "Roof inspection, heading level 3"</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>WCAG 2.2 AA</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Criterion</th><th scope="col">How it's met</th></tr></thead>
+        <tbody>
+          <tr><td>1.4.3 Contrast (Minimum)</td><td>Button text on the accent color passes 4.5:1 in light and dark mode (checked by axe).</td></tr>
+          <tr><td>2.4.4 Link Purpose</td><td>The link text says what happens, and the heading gives context.</td></tr>
+          <tr><td>2.4.7 Focus Visible</td><td>Ring around the full card.</td></tr>
+          <tr><td>2.5.3 Label in Name</td><td>The link is named by its visible text.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!--#include footer-->
+</body>
+</html>

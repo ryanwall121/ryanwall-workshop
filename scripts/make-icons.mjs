@@ -19,6 +19,15 @@ import { buildIco } from './icons/ico.mjs';
 import { ICON_STYLE } from './icons/style.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Where a site's icons belong. Most sites serve public/ straight from git. A site with a build
+ * step (the Component Library) keeps them in static/, which the build copies into public/.
+ */
+async function sourceDir(apps, site) {
+  try { await stat(join(apps, site, 'static')); return join(apps, site, 'static'); }
+  catch { return join(apps, site, 'public'); }
+}
 const apps = join(root, 'apps');
 
 async function sitesToBuild() {
@@ -27,7 +36,7 @@ async function sitesToBuild() {
   const out = [];
   for (const e of await readdir(apps, { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
-    try { await stat(join(apps, e.name, 'public')); out.push(e.name); } catch { /* not a site */ }
+    try { await stat(join(apps, e.name, 'public')); out.push(e.name); } catch { /* not a site, or not built yet */ }
   }
   return out;
 }
@@ -38,7 +47,7 @@ async function siteNames(site) {
   const html = await readFile(join(apps, site, 'public', 'index.html'), 'utf8');
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1].trim() ?? 'Ryan Wall Workshop';
   // Home screens cut labels off around 12 characters.
-  const SHORT = { home: 'Workshop', realestate: 'Real Estate' };
+  const SHORT = { home: 'Workshop', realestate: 'Real Estate', components: 'Components' };
   const short = SHORT[site] ?? title.split('|')[0].trim();
   const name = site === 'home' ? 'Ryan Wall Workshop' : title;
   return { name: name.replace(/&amp;/g, '&'), short: short.replace(/&amp;/g, '&') };
@@ -75,7 +84,7 @@ try {
   for (const site of await sitesToBuild()) {
     // The template gets the main site's icon; new-site.mjs tells you to regenerate for the new slug.
     const look = site === '_template' ? 'home' : site;
-    const pub = join(apps, site, 'public');
+    const pub = await sourceDir(apps, site);
     const rounded = rasterSvg(ICON_STYLE, look);
     const full = rasterSvg(ICON_STYLE, look, { shape: 'full' });
     const maskable = rasterSvg(ICON_STYLE, look, { shape: 'maskable' });
@@ -91,7 +100,7 @@ try {
     await writeFile(join(pub, 'icon-512.png'), await png(rounded, 512));
     await writeFile(join(pub, 'icon-maskable-512.png'), await png(maskable, 512));
     await writeFile(join(pub, 'site.webmanifest'), manifest(await siteNames(site)));
-    console.log(`icons: apps/${site}/public (${ICON_STYLE}, ${look})`);
+    console.log(`icons: ${pub.slice(root.length + 1)} (${ICON_STYLE}, ${look})`);
   }
 } finally {
   await browser.close();

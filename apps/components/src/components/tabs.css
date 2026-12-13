@@ -1,0 +1,40 @@
+/* <rw-tabs>. Needs base.css for the --rw-* tokens. */
+rw-tabs { display: block; }
+/* Styled by the data-tabs-* attributes in the markup, not the roles the script adds, so the tabs
+   look right on first paint. Until the script runs, only the first panel shows, so the page
+   doesn't jump when it does (a layout shift Lighthouse caught: 0.028 CLS). */
+rw-tabs:not(:defined) > [data-tabs-panel] ~ [data-tabs-panel] { display: none; }
+rw-tabs:not(:defined) > [data-tabs-list] > button:first-child { color: var(--rw-text); border-bottom-color: var(--rw-accent); }
+rw-tabs > [data-tabs-list] {
+  display: flex;
+  gap: .25rem;
+  overflow-x: auto; /* many tabs on a phone scroll sideways instead of wrapping into a mess */
+  border-bottom: 1px solid var(--rw-line);
+  scrollbar-width: thin;
+}
+rw-tabs > [data-tabs-list] > button {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  min-height: 2.75rem;
+  padding: .6rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--rw-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--rw-speed), border-color var(--rw-speed);
+}
+rw-tabs > [data-tabs-list] > button:hover { color: var(--rw-text); }
+/* Selected is shown two ways (color and a thick underline), never by color alone (WCAG 1.4.1). */
+rw-tabs [role="tab"][aria-selected="true"] { color: var(--rw-text); border-bottom-color: var(--rw-accent); }
+rw-tabs > [data-tabs-list] > button:focus-visible { outline-offset: -3px; border-radius: 6px 6px 0 0; }
+rw-tabs > [data-tabs-panel] { padding: 1.1rem .1rem .25rem; }
+rw-tabs > [data-tabs-panel]:focus-visible { outline-offset: 4px; border-radius: 6px; }
+rw-tabs > [data-tabs-panel] > :last-child { margin-bottom: 0; }
+
+/* Windows High Contrast / forced colors: the browser swaps every color, so point at system colors. */
+@media (forced-colors: active) {
+  rw-tabs [role="tab"][aria-selected="true"] { border-bottom-color: Highlight; }
+}
