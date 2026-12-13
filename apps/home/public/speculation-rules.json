@@ -1,0 +1,8 @@
+{
+  "prefetch": [
+    {
+      "where": { "selector_matches": ".shelf a[href^='https://'], .card-link[href^='https://']" },
+      "eagerness": "moderate"
+    }
+  ]
+}
