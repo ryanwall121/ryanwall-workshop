@@ -206,7 +206,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:.8rem 1rem;
 .browser .pg b.ln{height:10px}.browser .pg b.b16{height:16px}.browser .pg b.b44{height:44px}.browser .pg b.b60{height:60px}
 
 /* Hub page */
-.cases { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.cases { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .cases .card h2 { font-size: 1.4rem; margin-bottom: .4rem; }
 .cases .card a { text-decoration: none; color: var(--text); }
 .cases .card a::after { content: ""; position: absolute; inset: 0; }

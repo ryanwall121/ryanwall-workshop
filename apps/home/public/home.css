@@ -230,7 +230,9 @@ section[tabindex="-1"]:focus { outline: none; }
 .st-packet { fill: var(--accent); opacity: 0; }
 .story-prog { display: none; }
 /* With the script running, steps take turns and the diagram follows. */
-.story-live .story-steps li { min-height: 32vh; padding-top: 1rem; }
+/* Tall enough that each step has its turn under the mid-screen band (story.js), short enough that
+   the steps don't float in empty space on a desktop screen. */
+.story-live .story-steps li { min-height: 20vh; padding-top: 1rem; }
 /* The step being told is marked by color, not by fading the others: faded text failed contrast
    (WCAG 1.4.3, caught by the axe scan in CI). Muted text still passes 4.5:1 in both themes. */
 .story-live .story-steps li:not(.on) strong { color: var(--muted); transition: color .35s; }
@@ -321,9 +323,9 @@ section[tabindex="-1"]:focus { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 .card-link:focus-visible { outline: none; }
 
-/* ==================== Workshop layout: hero stack, featured, tools, On the bench (was showcase.css) ==================== */
+/* ==================== Workshop layout: hero stack, featured, tools (was showcase.css) ==================== */
 /* Home page: the workshop layout (Dec 2026). Hero with the stack of tools, the featured piece,
-   the tools grid with screenshots, and the "On the bench" shelf. Comes after the features section,
+   the tools grid with screenshots. Comes after the features section,
    so it wins where they overlap. */
 
 /* One display face, self-hosted (the CSP only allows this origin). font-display: optional plus the
@@ -422,20 +424,18 @@ section[tabindex="-1"]:focus { outline: none; }
 #project-grid .tags, #project-grid .card-meta { margin-inline: 1.25rem; }
 #project-grid .card-meta { margin-bottom: 1rem; }
 #project-grid .tags:last-child { margin-bottom: 1.25rem; }
+/* Two across from tablet width up: four tools fill two even rows instead of three and an orphan. */
+@media (min-width: 48rem) { #project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ---------- On the bench ---------- */
-.bench { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
-.bench-item { display: flex; flex-direction: column; gap: .35rem; padding: 1.25rem; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
-.bench-item h3 { font-size: 1.2rem; margin: 0; }
-.bench-item p { margin: 0; color: var(--muted); }
-.bench-item .bench-status { font: 600 .75rem/1 var(--mono); color: var(--accent); }
-.bench-shot { margin-top: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; border-radius: 8px; border: 2px dashed var(--lit); filter: grayscale(1); opacity: .85; }
-.bench-sketch { margin-top: auto; padding-top: .75rem; width: 100%; height: auto; color: var(--muted); }
-
-/* ---------- Case studies link ---------- */
-.cs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
-.cs-row h2 { margin-bottom: .25rem; }
-.cs-row p { margin: 0; }
+/* ---------- Case studies ---------- */
+.section-link { font-weight: 600; color: var(--accent); text-decoration: none; }
+.section-link::after { content: " \2192"; display: inline-block; transition: transform .2s; }
+.section-link:hover::after { transform: translateX(3px); }
+.cs-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.cs-grid .card h3 { font-size: 1.15rem; line-height: 1.3; margin-bottom: .4rem; }
+.cs-grid .card p { margin: 0; }
+.cs-grid .cs-stat { margin-top: auto; padding-top: .9rem; font: 700 .95rem var(--mono); color: #1d7a43; color: light-dark(#1d7a43, #5fd08f); }
+@media (prefers-reduced-motion: reduce) { .section-link::after { transition: none; } }
 
 /* ---------- Narrow screens: headline, stack, then the shelf ---------- */
 @media (max-width: 60rem) {

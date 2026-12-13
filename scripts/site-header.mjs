@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// The one workshop header. Every page that has the marker
+// The one workshop header and footer. Every page that has the markers
 //   <!-- site-header -->  ...  <!-- /site-header -->
-// gets the same markup written between the markers, so the look and links can't drift apart.
+//   <!-- site-footer -->  ...  <!-- /site-footer -->
+// gets the same markup written between them, so the look and links can't drift apart.
 //
-//   npm run headers           rewrite every page's header
+//   npm run headers           rewrite every page's header and footer
 //   npm run headers -- --check  only report pages that are out of date (the tests run this)
 //
 // Root domain pages (apps/home) get relative links and data-sticky (styles.css, js/header.js).
@@ -87,6 +88,58 @@ export function stampHeader(html, { root, path }) {
   return `${html.slice(0, m.index)}${m[0]}\n${body}\n  ${html.slice(end)}`;
 }
 
+/** The workshop's sites, linked from every footer. Root-domain paths are relative on the root domain. */
+export const SITES = [
+  ['Tools', '/#tools'],
+  ['Case studies', '/case-studies/'],
+  ['SEO tools', 'https://seotools.ryanwallworkshop.com/'],
+  ['Real estate tools', 'https://realestate.ryanwallworkshop.com/'],
+  ['Component Library', 'https://components.ryanwallworkshop.com/'],
+];
+
+// Written into the page, not filled in by a script, so it works with JavaScript off.
+// Bump it in January; the test only checks pages match this file.
+export const YEAR = 2026;
+
+/**
+ * Footer markup for one page: copyright on the left, every workshop site on the right.
+ * @param {object} o
+ * @param {boolean} [o.root]  true on the root domain: relative links
+ * @param {string}  [o.path]  the page's URL path; the home page doesn't link to itself
+ */
+export function renderFooter({ root = false, path = '/' } = {}) {
+  const base = root ? '' : HOME;
+  const name = root && path === '/' ? 'Ryan Wall' : `<a href="${base}/">Ryan Wall</a>`;
+  const href = (h) => (h.startsWith('/') ? base + h : h);
+  return [
+    '  <footer class="site-footer">',
+    '    <div class="wrap footer-row">',
+    `      <p>&copy; ${YEAR} ${name}</p>`,
+    '      <nav aria-label="Workshop sites">',
+    '        <ul class="footer-nav">',
+    ...SITES.map(([label, h]) => `          <li><a href="${esc(href(h))}">${esc(label)}</a></li>`),
+    '        </ul>',
+    '      </nav>',
+    '    </div>',
+    '  </footer>',
+  ].join('\n');
+}
+
+const F_OPEN = '<!-- site-footer -->';
+const F_CLOSE = '<!-- /site-footer -->';
+
+/** Rewrite the footer between the markers. Returns the page unchanged if it has no marker. */
+export function stampFooter(html, { root, path }) {
+  const start = html.indexOf(F_OPEN);
+  if (start === -1) return html;
+  const end = html.indexOf(F_CLOSE, start);
+  if (end === -1) throw new Error(`"${F_OPEN}" has no closing "${F_CLOSE}"`);
+  return `${html.slice(0, start)}${F_OPEN}\n${renderFooter({ root, path })}\n  ${html.slice(end)}`;
+}
+
+/** Header and footer together: what every page build and the --check run use. */
+export const stampShared = (html, page) => stampFooter(stampHeader(html, page), page);
+
 /** Every public HTML page in apps/*, with whether it's on the root domain and its URL path. */
 export async function listPages(appsDir) {
   const pages = [];
@@ -114,11 +167,11 @@ if (isMain) {
   const stale = [];
   for (const page of await listPages(apps)) {
     const html = await readFile(page.file, 'utf8');
-    const out = stampHeader(html, page);
+    const out = stampShared(html, page);
     if (out === html) continue;
     stale.push(relative(apps, page.file));
     if (!check) await writeFile(page.file, out);
   }
-  if (check && stale.length) { console.error(`Header out of date (run npm run headers):\n  ${stale.join('\n  ')}`); process.exit(1); }
-  console.log(check ? 'All headers up to date.' : `Updated ${stale.length} page(s).`);
+  if (check && stale.length) { console.error(`Header or footer out of date (run npm run headers):\n  ${stale.join('\n  ')}`); process.exit(1); }
+  console.log(check ? 'All headers and footers up to date.' : `Updated ${stale.length} page(s).`);
 }

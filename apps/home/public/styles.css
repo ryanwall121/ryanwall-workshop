@@ -129,4 +129,10 @@ html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.
 /* Footer */
 .site-footer { border-top: 1px solid var(--line); margin-top: 2rem; font-size: .9rem; color: var(--muted); }
 .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding-block: 1.5rem; }
+.footer-row { align-items: center; }
 .footer-row p { margin: 0; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.footer-nav a, .footer-row p a { color: var(--muted); text-decoration: none; }
+.footer-nav a:hover, .footer-row p a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+/* 24px tall link targets (WCAG 2.2 target size) */
+.footer-nav a { display: inline-block; padding-block: .2rem; }
