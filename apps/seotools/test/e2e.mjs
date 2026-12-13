@@ -64,9 +64,25 @@ try {
   await page.keyboard.press('/');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'url', '/ focuses the input');
 
+  // First screen: what the report covers, and a sample report that fetches nothing.
+  assert.ok(await page.isVisible('#intro'), 'intro shows before any inspection');
+  let apiCalls = 0;
+  page.on('request', (r) => { if (r.url().includes('/api/fetch')) apiCalls++; });
+  await page.click('#sample-btn');
+  await page.waitForSelector('.summary');
+  assert.ok(await page.isHidden('#intro'), 'intro hides once a report shows');
+  assert.match(await page.textContent('#status'), /^Sample report/);
+  assert.match(page.url(), /\?sample$/, 'the sample has its own link');
+  assert.equal(apiCalls, 0, 'the sample fetches nothing');
+  const sampleProblems = await page.$$eval('.finding', (els) => els.map((e) => e.textContent).join('\n'));
+  for (const re of [/JSON-LD block 2 is not valid JSON/, /does not match any tap-to-call/, /Heading levels skip/, /plain http/]) assert.match(sampleProblems, re);
+  assert.ok(await page.isHidden('#recent'), 'the sample is not saved to Recent');
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector('#intro').hidden);
+
   await page.fill('#url', 'peak-roofing.example/roof-repair'.replace(/^/, 'http://'));
   await page.click('button[type=submit]');
-  await page.waitForSelector('.summary', { timeout: 10_000 });
+  await page.waitForFunction(() => /^Done/.test(document.querySelector('#status').textContent), null, { timeout: 10_000 });
 
   const status = await page.textContent('#status');
   const statusScore = /^Done in \d+ ms\. Score (\d+)/.exec(status)?.[1];
