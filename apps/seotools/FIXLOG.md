@@ -2,6 +2,11 @@
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: Page Inspector fetch had no rate limit
+- **Risk:** `/api/fetch` will fetch any public URL a caller asks for. A script outside a browser could do that in a loop.
+- **Fix:** 20 inspections per IP per minute. In production the Worker uses the `FETCH_LIMIT` rate limit binding. Local dev and tests use the same numbers in memory. The 21st call returns 429 with `Retry-After: 60`.
+- **Goes live:** on the next deploy of `rww-seotools`.
+
 ### 2026-12-09: Hub headings skipped a level
 - **Found by:** Lighthouse in the new CI checks. The hub went from `<h1>` straight to `<h3>` for each tool card.
 - **Why it matters:** Screen reader users jump through a page by heading level. A skipped level sounds like a missing section.

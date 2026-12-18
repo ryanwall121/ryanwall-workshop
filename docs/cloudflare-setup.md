@@ -56,7 +56,7 @@ The custom domain and the workers.dev and preview switches are in `apps/componen
 
 ## Search Console
 
-Add ryanwallworkshop.com as a **Domain** property in Google Search Console (DNS TXT record, added under **DNS** > **Records** in Cloudflare). A Domain property covers every subdomain, so new sample sites show up without extra verification. Submit `https://ryanwallworkshop.com/sitemap.xml`, and each site's own sitemap as it launches.
+Add ryanwallworkshop.com as a **Domain** property in Google Search Console (DNS TXT record, added under **DNS** > **Records** in Cloudflare). A Domain property covers every subdomain, so new sample sites show up without extra verification. Submit `https://ryanwallworkshop.com/sitemap.xml`, and each site's own sitemap as it launches. Do not submit the real estate sitemap while that site sends `noindex`.
 
 ## Web Analytics
 

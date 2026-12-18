@@ -4,6 +4,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
+  # Always Use HTTPS is on. One day, so this can be removed quickly if a host breaks.
+  Strict-Transport-Security: max-age=86400
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://ryanwallworkshop.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Vite puts a content hash in every file name under /assets/, so a changed file gets a new name.

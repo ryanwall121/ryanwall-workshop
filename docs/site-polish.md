@@ -28,8 +28,7 @@ host's home page.
 
 ## Still open
 
-- **HSTS** (`Strict-Transport-Security`): tells browsers to only ever use HTTPS. Worth adding once
-  "Always Use HTTPS" is on in Cloudflare. Hard to undo for the length of its max-age, so start short.
+- **HSTS** is on, `max-age=86400` (one day), in every site's `_headers`. Always Use HTTPS is already on in Cloudflare. Raise the lifetime later if nothing breaks. No `includeSubDomains` yet, so each host opts in on its own.
 - **security.txt** needs a contact address for security reports. Skipped until there is one.
 - **Person structured data** on the home page has only the name and URL. `sameAs` links (GitHub,
   LinkedIn) and a job title can go in once Ryan's bio and links are final.

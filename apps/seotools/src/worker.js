@@ -11,7 +11,13 @@ export const LIMITS = {
   maxRedirects: 6,
   timeoutMs: 10_000,
   maxBytes: 3 * 1024 * 1024, // stop reading after 3 MB; the result is flagged as truncated
+  // Per IP. The Cloudflare binding is the real limiter in production; the in-memory
+  // window covers local dev and tests when the binding is not there.
+  fetchesPerMinute: 20,
+  rateWindowMs: 60_000,
 };
+
+const localHits = new Map();
 
 const TEXT_TYPES = /^(text\/html|application\/xhtml\+xml|text\/plain|text\/xml|application\/xml)/i;
 const KEEP_HEADERS = [
@@ -24,14 +30,19 @@ const UA = 'Mozilla/5.0 (compatible; RWWInspector/1.0; +https://seotools.ryanwal
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/api/fetch') return handleFetch(request);
+    if (pathname === '/api/fetch') return handleFetch(request, fetch, env);
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);
   },
 };
 
-export async function handleFetch(request, fetchImpl = fetch) {
+export async function handleFetch(request, fetchImpl = fetch, env = {}) {
   if (request.method !== 'GET') return json({ error: 'Use GET.' }, 405);
+
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  if (!(await underLimit(ip, env))) {
+    return json({ error: 'Too many inspections from this network. Wait a minute and try again.' }, 429);
+  }
 
   // Only this site's own pages may call the proxy. Browsers set Sec-Fetch-Site and it can't be
   // faked from another site's JavaScript. There are no CORS headers either, so other sites can't
@@ -132,6 +143,23 @@ export async function readCapped(res, maxBytes) {
   return { text, bytes, truncated };
 }
 
+/** True when this IP may start another inspection. */
+export async function underLimit(ip, env, now = Date.now(), hits = localHits) {
+  if (env.FETCH_LIMIT) {
+    const { success } = await env.FETCH_LIMIT.limit({ key: ip });
+    return success;
+  }
+  const windowStart = now - LIMITS.rateWindowMs;
+  const recent = (hits.get(ip) || []).filter((t) => t > windowStart);
+  if (recent.length >= LIMITS.fetchesPerMinute) {
+    hits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  return true;
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -139,6 +167,9 @@ function json(data, status = 200) {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
+      // Always Use HTTPS is already on. One day, so this can be shortened or removed quickly.
+      'strict-transport-security': 'max-age=86400',
+      ...(status === 429 ? { 'retry-after': '60' } : {}),
     },
   });
 }

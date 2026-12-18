@@ -7,6 +7,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
+  # Always Use HTTPS is on. One day, so this can be removed quickly if a host breaks.
+  Strict-Transport-Security: max-age=86400
 
 # Short cache on CSS/JS since file names are not hashed; bump if you add hashing later
 /*.css
