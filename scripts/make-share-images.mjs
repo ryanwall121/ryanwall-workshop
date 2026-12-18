@@ -29,6 +29,7 @@ export const PAGES = [
   ['home', '/case-studies/slow-database-query/', 'Case study', 'Fixing a slow WordPress database query', 'One Toolset query, a composite index, and errors from 98.7% to under 1%.'],
   ['home', '/case-studies/homepage-speed/', 'Case study', 'Speeding up a 12-second WordPress homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
   ['home', '/case-studies/white-screen/', 'Case study', 'Fixing intermittent white screens on a WordPress site', 'Truncated HTML, a crashing inline script, a cached broken page and Bootstrap twice.'],
+  ['home', '/templates/article/', 'Template', 'Article template', 'One article page built from the shared components, with the structured data it carries.'],
   ['components', '/', 'Ryan Wall Workshop', 'Component Library', 'Accessible accordion, tabs, dialog and CTA card, with keyboard and screen reader notes.'],
 ];
 

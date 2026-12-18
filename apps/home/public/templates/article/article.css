@@ -1,0 +1,18 @@
+.breadcrumb { font-size: .95rem; margin: 0 0 1.25rem; }
+.breadcrumb a { color: var(--muted); }
+.breadcrumb [aria-current="page"] { color: var(--text); text-decoration: none; }
+
+.prose { max-width: 40rem; }
+.prose > * + * { margin-top: 1rem; }
+.prose h2 { margin-top: 2.5rem; }
+.prose .rw-cta { margin-top: 1.5rem; }
+
+.editor-note {
+  margin: 2rem 0 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  max-width: 40rem;
+}
+.editor-note p { margin: .4rem 0 0; color: var(--muted); }

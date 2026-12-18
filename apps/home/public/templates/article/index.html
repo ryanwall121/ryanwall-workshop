@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Article template | Ryan Wall Workshop</title>
+  <meta name="description" content="A sample article built from the shared components: an FAQ, a call to action, and the structured data the template is responsible for.">
+  <link rel="canonical" href="https://ryanwallworkshop.com/templates/article/">
+  <meta name="author" content="Ryan Wall">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Article template">
+  <meta property="og:description" content="A sample article built from the shared components: an FAQ, a call to action, and the structured data the template is responsible for.">
+  <meta property="og:url" content="https://ryanwallworkshop.com/templates/article/">
+  <meta property="og:image" content="https://ryanwallworkshop.com/templates/article/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Article template on Ryan Wall Workshop: one page built from the shared components.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/templates/article/article.css">
+  <link rel="stylesheet" href="https://components.ryanwallworkshop.com/lib/rw-components.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ryanwallworkshop.com/templates/article/#breadcrumbs",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ryanwallworkshop.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Article template", "item": "https://ryanwallworkshop.com/templates/article/" }
+        ]
+      },
+      {
+        "@type": "Article",
+        "@id": "https://ryanwallworkshop.com/templates/article/#article",
+        "headline": "One template, used on more than one page",
+        "description": "A sample article built from the shared components: an FAQ, a call to action, and the structured data the template is responsible for.",
+        "datePublished": "2026-12-18",
+        "dateModified": "2026-12-18",
+        "inLanguage": "en-US",
+        "author": { "@id": "https://ryanwallworkshop.com/#ryan" },
+        "publisher": { "@id": "https://ryanwallworkshop.com/#ryan" },
+        "mainEntityOfPage": "https://ryanwallworkshop.com/templates/article/",
+        "image": "https://ryanwallworkshop.com/templates/article/og.png",
+        "isPartOf": { "@id": "https://ryanwallworkshop.com/#website" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://ryanwallworkshop.com/templates/article/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When should an editor use the accordion?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use it for a short list of real questions, where most readers want one answer. Keep each question about the length of a heading. Do not use it for the main story, for navigation, or for a list longer than about six items."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will this FAQ show up in Google?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The questions are marked up as FAQPage because they are real questions and answers on the page. Google stopped showing FAQ rich results for most sites in 2023, so treat the markup as page structure, not as a promise of a special search listing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the script does not load?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The questions, answers, and links are in the HTML. Closed answers stay in the page for search engines. A reader without the script still gets the open section and can reach the rest of the article."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script src="/js/header.js" type="module"></script>
+  <script src="https://components.ryanwallworkshop.com/lib/rw-components.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- site-header -->
+  <header class="site-header" data-sticky>
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="Ryan Wall Workshop home">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <ul class="nav">
+          <li><a href="/#tools">Tools</a></li>
+          <li class="nav-wide"><a href="/case-studies/">Case studies</a></li>
+          <li><a href="/#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <!-- /site-header -->
+
+  <main id="main">
+    <article class="hero wrap prose">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> /
+        <span aria-current="page">Article template</span>
+      </nav>
+      <p class="eyebrow">Template</p>
+      <h1>One template, used on more than one page</h1>
+      <p class="lede">This is a sample article, not a case study. The type, the FAQ, and the cards at the bottom come from the component library, so a second page can use the same pieces without a new design.</p>
+
+      <h2>What belongs in the template</h2>
+      <p>A content site repeats itself. Article headers, questions, and the next step show up on hundreds of pages. If each of those is drawn by hand, the fifth one drifts, and the fiftieth one is a different component with a different keyboard path.</p>
+      <p>The template is the place that holds the decisions: one h1, a heading outline that does not skip, the questions in the HTML even when they are closed, and structured data that matches the words on the page. A campaign can change the copy. It should not get its own layout.</p>
+
+      <h2>Questions editors actually ask</h2>
+      <rw-accordion single>
+        <h3><button type="button" aria-expanded="true">When should an editor use the accordion?</button></h3>
+        <div>
+          <p>Use it for a short list of real questions, where most readers want one answer. Keep each question about the length of a heading. Do not use it for the main story, for navigation, or for a list longer than about six items.</p>
+        </div>
+        <h3><button type="button" aria-expanded="false">Will this FAQ show up in Google?</button></h3>
+        <div hidden>
+          <p>The questions are marked up as FAQPage because they are real questions and answers on the page. Google stopped showing FAQ rich results for most sites in 2023, so treat the markup as page structure, not as a promise of a special search listing.</p>
+        </div>
+        <h3><button type="button" aria-expanded="false">What if the script does not load?</button></h3>
+        <div hidden>
+          <p>The questions, answers, and links are in the HTML. Closed answers stay in the page for search engines. A reader without the script still gets the open section and can reach the rest of the article.</p>
+        </div>
+      </rw-accordion>
+
+      <h2>Who this note is for</h2>
+      <rw-tabs label="Notes">
+        <div data-tabs-list>
+          <button type="button">For editors</button>
+          <button type="button">For developers</button>
+        </div>
+        <div data-tabs-panel>
+          <p>Write the headline as a sentence a reader would recognize. Put the story in normal paragraphs. Put only real questions in the FAQ, and keep the answer under the question that asks it. The card at the end is one next step, with one link.</p>
+        </div>
+        <div data-tabs-panel>
+          <p>The accordion, tabs, and cards load from the component library. Article, breadcrumb, and FAQ structured data live in this template, and the FAQ text matches the visible questions. Nothing on this page is sent to a monitoring backend.</p>
+        </div>
+      </rw-tabs>
+
+      <h2>Where to go next</h2>
+      <article class="rw-cta">
+        <p class="rw-cta__kicker">Same components</p>
+        <h3 class="rw-cta__title">Component library</h3>
+        <p class="rw-cta__text">The accordion, tabs, dialog, and card, with the markup and the keyboard notes.</p>
+        <a class="rw-cta__action" href="https://components.ryanwallworkshop.com/">Open the library</a>
+      </article>
+      <article class="rw-cta">
+        <p class="rw-cta__kicker">The production version of this problem</p>
+        <h3 class="rw-cta__title">A 12-second homepage</h3>
+        <p class="rw-cta__text">What it looked like when the pieces were not shared, and what changed.</p>
+        <a class="rw-cta__action" href="/case-studies/homepage-speed/">Read the case study</a>
+      </article>
+
+      <aside class="editor-note">
+        <p class="eyebrow">For the person publishing</p>
+        <p>Use this page as the pattern for an article. Change the headline, the paragraphs, and the questions. Leave the heading levels, the one-link cards, and the structured data in place.</p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>&copy; 2026 Ryan Wall</p>
+    </div>
+  </footer>
+</body>
+</html>
