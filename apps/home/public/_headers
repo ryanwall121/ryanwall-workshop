@@ -49,3 +49,6 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /case-studies/white-screen/
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+# The article template loads the shared component library from its own host.
+/templates/article/
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://components.ryanwallworkshop.com; style-src 'self' https://components.ryanwallworkshop.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
