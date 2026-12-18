@@ -2,6 +2,27 @@
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-13: Schema builder: "Copy share link" copied nothing
+- **Symptom:** The browser test pasted the JSON-LD instead of a share link. The button never said "Copied".
+- **Cause:** The click handler awaited the compression step, then read `e.currentTarget` to find the button. Browsers set `currentTarget` back to null as soon as the event finishes dispatching, so after the `await` it was null and `copy()` threw before touching the clipboard. "Copy script tag" didn't hit this because it has no `await`.
+- **Fix:** Save the button in a variable before the `await`. Confirmed by putting the old line back: the test fails again.
+- **Lesson:** Anything from the event object that you need after an `await` gets copied out first.
+
+### 2026-12-13: Schema builder: importing markup "lost" a decimal place
+- **Found by:** The round-trip unit test (builder output, loaded back in, built again, compared).
+- **Cause:** `JSON.parse` turns `38.83390` into `38.8339`. The builder then warned that latitude had 4 decimal places, though the original markup had 5, which is what Google asks for.
+- **Fix:** On import, `rawCoord()` finds the digits as written in the pasted text. On output, a small `RawNumber` wrapper keeps the typed digits, since `JSON.stringify` would drop the trailing zero the same way.
+
+### 2026-12-13: Schema builder: check counts looked broken
+- **Symptom:** In the screenshot, the "0 fix / 3 check / 2 note" pills were tall ovals with the text stuck to the top.
+- **Cause:** The "closed days" checkbox label had the class `check`, styled as a flex row with a top margin. The count pill for the "check" level also had the class `check`. Same mistake as the `.skip` collision below, in the tool's own stylesheet this time.
+- **Fix:** Renamed the label class to `lbs-check-label`. Every class the builder adds is prefixed `lbs-` or scoped under `.lbs`.
+
+### 2026-12-13: Amber "warn" badges failed contrast
+- **Found by:** The axe scan on the new schema builder page, which shows its checks on load (Page Inspector only shows them after a run, so the scan never saw them there).
+- **Cause:** White text on `#a86f00` is about 4.2:1. Small text needs 4.5:1.
+- **Fix:** `#8a5a00` in both the builder and Page Inspector.
+
 ### 2026-12-09: Page Inspector fetch had no rate limit
 - **Risk:** `/api/fetch` will fetch any public URL a caller asks for. A script outside a browser could do that in a loop.
 - **Fix:** 20 inspections per IP per minute. In production the Worker uses the `FETCH_LIMIT` rate limit binding. Local dev and tests use the same numbers in memory. The 21st call returns 429 with `Retry-After: 60`.

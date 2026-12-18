@@ -43,6 +43,7 @@ jobs:
       - run: npm run test:e2e:home
       - run: npm run test:e2e:case-studies
       - run: npm run test:e2e:seotools
+      - run: npm run test:e2e:schema-builder
       - run: npm run test:realestate
       - run: npm run build:components
       - run: npm run test:e2e:components

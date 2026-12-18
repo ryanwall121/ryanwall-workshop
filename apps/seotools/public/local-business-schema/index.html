@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Business Schema Builder | Ryan Wall Workshop</title>
+  <meta name="description" content="Fill in a form and get LocalBusiness JSON-LD for a contractor or other local business, checked against Google's current docs as you type.">
+  <link rel="canonical" href="https://seotools.ryanwallworkshop.com/local-business-schema/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Local Business Schema Builder">
+  <meta property="og:description" content="Fill in a form and get LocalBusiness JSON-LD for a contractor or other local business, checked against Google's current docs as you type.">
+  <meta property="og:url" content="https://seotools.ryanwallworkshop.com/local-business-schema/">
+  <meta property="og:image" content="https://seotools.ryanwallworkshop.com/local-business-schema/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Local Business Schema Builder on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/local-business-schema/lbs.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Local Business Schema Builder",
+    "url": "https://seotools.ryanwallworkshop.com/local-business-schema/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "author": { "@id": "https://ryanwallworkshop.com/#ryan", "@type": "Person", "name": "Ryan Wall", "url": "https://ryanwallworkshop.com/" }
+  }
+  </script>
+  <script src="/local-business-schema/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <!-- site-header {"local":[["SEO Tools","/"]]} -->
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand brand-short" href="https://ryanwallworkshop.com/" aria-label="Ryan Wall Workshop home">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <ul class="nav">
+          <li><a href="/">SEO Tools</a></li>
+          <li><a href="https://ryanwallworkshop.com/#tools">All tools</a></li>
+          <li class="nav-wide"><a href="https://ryanwallworkshop.com/case-studies/">Case studies</a></li>
+          <li><a href="https://ryanwallworkshop.com/#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <!-- /site-header -->
+
+  <main id="main" class="wrap section-tight lbs">
+    <h1>Local Business Schema Builder</h1>
+    <p class="lede">Fill in the business details and copy the JSON-LD. The checks run as you type, and each one says where its rule comes from: Google's docs, schema.org, or common practice.</p>
+    <div class="lbs-toolbar">
+      <button type="button" class="ghost" id="open-import">Load existing markup</button>
+      <button type="button" class="ghost" id="load-example">Load an example</button>
+      <button type="button" class="ghost" id="clear-form">Clear the form</button>
+      <span id="saved" class="muted small" role="status" aria-live="polite"></span>
+    </div>
+
+    <div class="lbs-layout">
+      <form id="lbs-form" class="lbs-form" autocomplete="off" novalidate>
+        <fieldset class="panel">
+          <legend>Business</legend>
+          <label for="f-type">Type</label>
+          <select id="f-type" name="type"></select>
+          <p class="hint muted" id="type-hint">Pick the most specific type. Trades without their own schema.org type use "Other home service".</p>
+
+          <label for="f-name">Business name</label>
+          <input id="f-name" name="name" type="text">
+
+          <label for="f-description">Short description <span class="optional">optional</span></label>
+          <textarea id="f-description" name="description" rows="2"></textarea>
+
+          <div class="row-2">
+            <div>
+              <label for="f-url">Website URL for this location</label>
+              <input id="f-url" name="url" type="url" inputmode="url" placeholder="https://">
+            </div>
+            <div>
+              <label for="f-telephone">Phone</label>
+              <input id="f-telephone" name="telephone" type="tel" placeholder="+1-719-555-0100">
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="f-email">Email <span class="optional">optional</span></label>
+              <input id="f-email" name="email" type="email">
+            </div>
+            <div>
+              <label for="f-priceRange">Price range <span class="optional">optional</span></label>
+              <input id="f-priceRange" name="priceRange" type="text" placeholder="$$">
+            </div>
+          </div>
+          <label for="f-logo">Logo URL <span class="optional">optional</span></label>
+          <input id="f-logo" name="logo" type="url" inputmode="url" placeholder="https://">
+          <label for="f-images">Photo URLs <span class="optional">optional, one per line</span></label>
+          <textarea id="f-images" name="images" rows="2" spellcheck="false"></textarea>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Location</legend>
+          <label for="f-street">Street address</label>
+          <input id="f-street" name="address.street" type="text" autocomplete="off">
+          <p class="hint muted">Service-area business with a hidden address? Leave the street blank and fill in the service area below.</p>
+          <div class="row-3">
+            <div>
+              <label for="f-locality">City</label>
+              <input id="f-locality" name="address.locality" type="text">
+            </div>
+            <div>
+              <label for="f-region">State</label>
+              <input id="f-region" name="address.region" type="text" placeholder="CO">
+            </div>
+            <div>
+              <label for="f-postalCode">ZIP</label>
+              <input id="f-postalCode" name="address.postalCode" type="text" inputmode="numeric">
+            </div>
+          </div>
+          <label for="f-country">Country</label>
+          <input id="f-country" name="address.country" type="text" class="short" placeholder="US">
+
+          <div class="row-2">
+            <div>
+              <label for="f-lat">Latitude</label>
+              <input id="f-lat" name="geo.lat" type="text" inputmode="decimal" spellcheck="false" aria-describedby="geo-hint">
+            </div>
+            <div>
+              <label for="f-lng">Longitude</label>
+              <input id="f-lng" name="geo.lng" type="text" inputmode="decimal" spellcheck="false" aria-describedby="geo-hint">
+            </div>
+          </div>
+          <p class="hint muted" id="geo-hint">In Google Maps, right-click the pin and click the numbers to copy them. Paste them, or a Maps link, into either box.</p>
+          <label for="f-hasMap">Map link <span class="optional">optional</span></label>
+          <input id="f-hasMap" name="hasMap" type="url" inputmode="url" placeholder="https://">
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Hours</legend>
+          <div class="lbs-presets" role="group" aria-label="Hour presets">
+            <button type="button" class="ghost" data-preset="weekdays">Mon to Fri, 8 to 5</button>
+            <button type="button" class="ghost" data-preset="always">Open 24/7</button>
+            <button type="button" class="ghost" data-preset="copy">Copy Monday to all open days</button>
+            <button type="button" class="ghost" data-preset="none">No hours</button>
+          </div>
+          <table class="lbs-hours">
+            <caption class="visually-hidden">Opening hours by day</caption>
+            <thead><tr><th scope="col">Day</th><th scope="col">Open</th><th scope="col">Opens</th><th scope="col">Closes</th></tr></thead>
+            <tbody id="hours-body"></tbody>
+          </table>
+          <label class="lbs-check-label"><input type="checkbox" name="markClosed"> List closed days as closed (00:00 to 00:00, the form Google documents)</label>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Service area and profiles</legend>
+          <label for="f-places">Cities, states or ZIP codes served <span class="optional">one per line</span></label>
+          <textarea id="f-places" name="places" rows="4" spellcheck="false" placeholder="Colorado Springs&#10;Monument&#10;80921"></textarea>
+          <label for="f-radius">Or a radius around the coordinates above, in miles <span class="optional">optional</span></label>
+          <input id="f-radius" name="radiusMiles" type="text" inputmode="decimal" class="short">
+          <label for="f-sameAs">Profile links <span class="optional">one per line: Business Profile, Facebook, Yelp, BBB...</span></label>
+          <textarea id="f-sameAs" name="sameAs" rows="4" spellcheck="false" placeholder="https://www.facebook.com/..."></textarea>
+        </fieldset>
+      </form>
+      <a class="lbs-jump" href="#output">Checks and code <span id="jump-counts"></span></a>
+
+      <aside class="lbs-output" id="output" aria-label="Output" tabindex="-1">
+        <section class="panel lbs-checks" aria-labelledby="checks-title">
+          <h2 id="checks-title">Checks <span id="check-counts" class="lbs-counts"></span></h2>
+          <ul id="findings" class="lbs-findings"></ul>
+        </section>
+
+        <section class="panel lbs-code-panel" aria-labelledby="code-title">
+          <div class="lbs-tabs" role="tablist" aria-label="Output view">
+            <button type="button" role="tab" id="tab-code" aria-controls="view-code" aria-selected="true">JSON-LD</button>
+            <button type="button" role="tab" id="tab-card" aria-controls="view-card" aria-selected="false" tabindex="-1">How it reads</button>
+          </div>
+          <h2 id="code-title" class="visually-hidden">Output</h2>
+          <div id="view-code" role="tabpanel" aria-labelledby="tab-code">
+            <pre class="lbs-code" id="code" tabindex="0" aria-label="Generated JSON-LD"></pre>
+            <div class="lbs-actions">
+              <button type="button" class="lbs-primary" id="copy-tag">Copy script tag</button>
+              <button type="button" class="ghost" id="copy-json">Copy JSON only</button>
+              <button type="button" class="ghost" id="copy-link">Copy share link</button>
+            </div>
+            <p class="hint muted">Paste the script tag into the page's &lt;head&gt; or body. Then run the page through <a href="https://search.google.com/test/rich-results" rel="noopener">Google's Rich Results Test</a> or the <a href="https://validator.schema.org/" rel="noopener">Schema Markup Validator</a>.</p>
+          </div>
+          <div id="view-card" role="tabpanel" aria-labelledby="tab-card" hidden>
+            <p class="hint muted">The data in plain words, so you can read it the way a search engine reads it. This is not a picture of any search result.</p>
+            <div id="card" class="lbs-card"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="lbs-notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">What this builder leaves out, and why</h2>
+      <ul>
+        <li><strong>Reviews and star ratings.</strong> Google doesn't show stars for reviews a business hosts about itself, whether typed into the markup or pulled in by a widget. Review markup on a LocalBusiness page is for sites that review other businesses.</li>
+        <li><strong>Seasonal and holiday hours.</strong> Google supports them with validFrom and validThrough. Add them by hand for now.</li>
+        <li><strong>Departments and multiple locations.</strong> Google wants each location marked up on its own page. Build one location at a time.</li>
+      </ul>
+      <p class="muted small">Rules checked against Google Search Central's local business, organization and review snippet pages (all last updated September 8, 2026) and schema.org's current vocabulary. Everything stays in your browser: the form saves to this device only, and share links carry the data after the #, which browsers don't send to servers.</p>
+    </section>
+
+    <dialog id="import-dialog" class="lbs-dialog" aria-labelledby="import-title">
+      <form method="dialog" id="import-form">
+        <h2 id="import-title">Load existing markup</h2>
+        <label for="import-text">Paste JSON-LD, a &lt;script&gt; tag, or a whole page's source</label>
+        <textarea id="import-text" rows="10" spellcheck="false"></textarea>
+        <p id="import-status" class="status" role="status" aria-live="polite"></p>
+        <div class="lbs-actions">
+          <button type="submit" class="lbs-primary" value="load">Load into the form</button>
+          <button type="submit" class="ghost" value="cancel" formnovalidate>Cancel</button>
+        </div>
+      </form>
+      <a class="lbs-jump" href="#output">Checks and code <span id="jump-counts"></span></a>
+    </dialog>
+    <noscript><p>This tool runs in your browser and needs JavaScript.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Built by <a href="https://ryanwallworkshop.com/">Ryan Wall</a></p>
+    </div>
+  </footer>
+</body>
+</html>

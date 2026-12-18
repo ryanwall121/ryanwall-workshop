@@ -79,7 +79,7 @@ button { font: inherit; cursor: pointer; }
 .finding > :last-child { min-width: 0; }
 .badge { flex: none; font: 700 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; width: 3.6rem; text-align: center; padding: .3rem 0; border-radius: 5px; color: #fff; background: var(--muted); }
 .finding.fail .badge { background: #c62828; }
-.finding.warn .badge { background: #a86f00; }
+.finding.warn .badge { background: #8a5a00; }
 .finding.pass .badge { background: #2e7d32; }
 details summary { cursor: pointer; }
 pre { font: .8rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); padding: .75rem; border-radius: 8px; margin: .5rem 0 0; max-height: 24rem; overflow: auto; }

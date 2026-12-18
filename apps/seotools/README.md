@@ -5,6 +5,7 @@ Live at https://seotools.ryanwallworkshop.com/. One hub per topic: the hub page 
 | Tool | Path | Files |
 |---|---|---|
 | Page Inspector | `/page-inspector/` | `public/page-inspector/`, plus the fetcher in `src/` |
+| Local Business Schema Builder | `/local-business-schema/` | `public/local-business-schema/` (browser only, no server code) |
 
 ## Page Inspector
 
@@ -41,11 +42,34 @@ A URL fetcher on the public internet is a classic SSRF target. Layers, in order:
 
 Not covered in code: a script outside a browser can still call `/api/fetch` directly. Add a Cloudflare rate limiting rule on `/api/*` (setup step 7 below).
 
+## Local Business Schema Builder
+
+A form that writes LocalBusiness JSON-LD for a contractor or any local business, with the checks running as you type. Each check names its source: Google's docs (required fields are "Fix", recommended ones "Check"), schema.org (wrong value types), or common practice (labeled as such, never presented as a Google rule). Rules come from Google Search Central's local business, organization and review snippet pages, all last updated 2026-09-08, and schema.org's vocabulary as of 2026-12-13.
+
+```
+app.js            wires the form; one state object, re-rendered once per animation frame
+js/build.js       state -> JSON-LD; keeps typed coordinate digits (38.83390 stays 38.83390)
+js/checks.js      state -> findings with level, source and doc link; some carry a one-click fix
+js/hours.js       weekly grid <-> openingHoursSpecification (groups days that share hours)
+js/import.js      pasted markup -> state, reusing Page Inspector's JSON-LD parser
+js/share.js       state <-> URL fragment, compressed with CompressionStream
+js/highlight.js   JSON tokens for the code view (inserted as text, never HTML)
+js/geo.js         "38.83390, -104.82136" or a Maps link -> lat and lng
+js/types.js       the type list (every schema.org HomeAndConstructionBusiness subtype)
+```
+
+Decisions worth knowing:
+- **Service-area businesses:** the street can be blank. Google's docs say to give as many address fields as you have; hiding the street to match a Business Profile is a common habit, and the note says it's a habit.
+- **areaServed:** valid schema.org, not in Google's local business docs. It's offered, with a note saying exactly that. ZIP codes go out as `GeoShape` with `postalCode`, states as `State`, everything else as `City`, all in areaServed's range.
+- **No review fields:** Google doesn't show stars for reviews a business hosts about itself.
+- **Privacy:** the form saves to localStorage on the visitor's device. Share links put the data in the URL fragment, which browsers don't send to servers.
+
 ## Tests
 
 ```
 npm test            # unit tests, Node's built-in runner, no dependencies
 npm run test:e2e:seotools  # real browser via Playwright; set PW_CHANNEL=chrome to use installed Chrome
+npm run test:e2e:schema-builder  # the schema builder in a real browser: fill, fix, copy, reload, share link, import
 ```
 
 The end-to-end test runs the real Worker handler with the internet swapped for a fixture page (`test/fixtures/contractor.html`) that has known problems planted in it, then checks the UI finds each one. It starts on the hub and follows its link to Page Inspector, so a broken hub link fails too. It also saves desktop and mobile screenshots to `test/` (git-ignored).

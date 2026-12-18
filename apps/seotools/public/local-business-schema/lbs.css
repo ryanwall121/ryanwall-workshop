@@ -1,0 +1,129 @@
+/* Local Business Schema Builder. Everything is scoped under .lbs or prefixed lbs- so it can't
+   collide with the shared stylesheet (see FIXLOG: the .skip class collision on Page Inspector). */
+.lbs .lede { max-width: 46rem; }
+.lbs-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; margin: 1.25rem 0 1.5rem; }
+
+.lbs-layout { display: grid; gap: 1.25rem; align-items: start; }
+@media (min-width: 62rem) {
+  .lbs-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  /* The output stays in view while the form scrolls. Checks take what they need up to 40% of the
+     height; the code panel gets the rest and scrolls inside itself. */
+  .lbs-output { position: sticky; top: 1rem; height: calc(100vh - 2rem); display: flex; flex-direction: column; }
+  .lbs-checks { flex: 0 1 auto; max-height: 40%; display: flex; flex-direction: column; min-height: 0; }
+  .lbs-findings { overflow: auto; min-height: 0; max-height: none !important; }
+  .lbs-code-panel { flex: 1 1 0; min-height: 16rem; display: flex; flex-direction: column; }
+  .lbs-code-panel [role=tabpanel]:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .lbs-code-panel .lbs-code, .lbs-code-panel .lbs-card { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
+}
+.lbs-output { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+/* Form */
+.lbs-form { display: grid; gap: 1.25rem; min-width: 0; }
+.lbs-form fieldset { margin: 0; min-width: 0; }
+.lbs-form legend { font-weight: 700; font-size: 1.15rem; padding: 0 .35rem; margin-left: -.35rem; }
+.lbs label { display: block; font-weight: 600; font-size: .92rem; margin: .85rem 0 .3rem; }
+.lbs .optional { font-weight: 400; color: var(--muted); font-size: .85rem; margin-left: .25rem; }
+.lbs input[type=text], .lbs input[type=url], .lbs input[type=tel], .lbs input[type=email], .lbs input[type=time], .lbs select, .lbs textarea {
+  width: 100%; font: inherit; font-size: 1rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--text);
+}
+.lbs textarea { resize: vertical; line-height: 1.45; }
+.lbs input.short { max-width: 9rem; }
+.lbs input:focus, .lbs select:focus, .lbs textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.lbs [aria-invalid="true"] { border-color: #c62828; }
+.lbs input:disabled { opacity: .45; }
+.lbs .hint { margin: .35rem 0 0; font-size: .85rem; }
+.row-2, .row-3 { display: grid; gap: 0 .75rem; }
+@media (min-width: 30rem) {
+  .row-2 { grid-template-columns: 1fr 1fr; }
+  .row-3 { grid-template-columns: 2fr 1fr 1fr; }
+}
+.lbs .lbs-check-label { display: flex; gap: .55rem; align-items: baseline; font-weight: 400; font-size: .9rem; margin-top: 1rem; }
+.lbs .lbs-check-label input { accent-color: var(--accent); }
+
+/* Hours grid */
+.lbs-presets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+.lbs-hours { width: 100%; border-collapse: collapse; }
+.lbs-hours th, .lbs-hours td { padding: .3rem .35rem; text-align: left; }
+.lbs-hours thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+.lbs-hours tbody th { font-weight: 600; font-size: .95rem; width: 7.5rem; }
+.lbs-hours input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.lbs-hours input[type=time] { padding: .4rem .5rem; }
+.lbs-hours .day-short { display: none; }
+@media (max-width: 30rem) {
+  .lbs .panel { padding-inline: .9rem; }
+  .lbs-presets .ghost { font-size: .85rem; padding: .4rem .65rem; }
+  .lbs-hours .day-long { display: none; }
+  .lbs-hours .day-short { display: inline; }
+  .lbs-hours th, .lbs-hours td { padding: .25rem .15rem; }
+  .lbs-hours tbody th { width: auto; font-size: .9rem; }
+  .lbs-hours input[type=time] { font-size: .9rem; padding: .35rem .25rem; min-width: 0; }
+}
+
+/* Phones: the output sits below the form, so a bar at the bottom of the screen jumps to it. */
+.lbs-jump { position: sticky; bottom: .75rem; justify-self: center; z-index: 2; display: inline-flex; gap: .5rem; align-items: center;
+  padding: .6rem 1rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .2); font-size: .95rem; }
+.lbs-jump span { font: 600 .8rem var(--mono); opacity: .9; }
+@media (min-width: 62rem) { .lbs-jump { display: none; } }
+.lbs-output:focus { outline: none; }
+
+/* Checks */
+.lbs-checks h2 { font-size: 1.25rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem .75rem; }
+.lbs-counts { display: inline-flex; gap: .35rem; }
+.lbs-count { display: inline-block; font: 600 .75rem/1 var(--mono); padding: .3rem .55rem; border-radius: 999px; border: 1px solid var(--line); letter-spacing: 0; }
+.lbs-count.fix:not(.zero) { border-color: #c62828; }
+.lbs-count.check:not(.zero) { border-color: #d08a00; }
+.lbs-count.zero { color: var(--muted); }
+.lbs-findings { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; max-height: 22rem; overflow: auto; }
+.lbs-findings .finding { font-size: .92rem; }
+.lbs-findings .finding p { margin: 0; }
+.finding.check .badge { background: #8a5a00; } /* #a86f00 failed axe contrast with white text */
+.finding.fix .badge { background: #c62828; }
+.finding.note .badge { background: #546e7a; }
+.lbs-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .82rem; margin-top: .3rem !important; color: var(--muted); }
+.lbs-meta .link-button { font-size: .82rem; color: var(--accent); }
+
+/* Output */
+.lbs-tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); margin: -.25rem 0 1rem; }
+.lbs-tabs [role=tab] { background: none; border: 0; border-bottom: 3px solid transparent; padding: .5rem .8rem; color: var(--muted); font-weight: 600; margin-bottom: -1px; }
+.lbs-tabs [role=tab][aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); }
+.lbs-code { margin: 0; max-height: 30rem; font-size: .8rem; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; }
+.t-key { color: #8a3a17; }
+.t-string { color: #2e6b30; }
+.t-number { color: #1c5fa8; }
+.t-literal { color: #7b3fa0; }
+.t-punct, .t-tag { color: var(--muted); }
+:root[data-theme="dark"] .t-key { color: #f3a27e; }
+:root[data-theme="dark"] .t-string { color: #a5d6a7; }
+:root[data-theme="dark"] .t-number { color: #90caf9; }
+:root[data-theme="dark"] .t-literal { color: #ce93d8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .t-key { color: #f3a27e; }
+  :root:not([data-theme="light"]) .t-string { color: #a5d6a7; }
+  :root:not([data-theme="light"]) .t-number { color: #90caf9; }
+  :root:not([data-theme="light"]) .t-literal { color: #ce93d8; }
+}
+.lbs-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+.lbs-primary { font-size: .95rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 700; padding: .55rem 1rem; }
+
+/* "How it reads" card */
+.lbs-card { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; background: var(--bg); }
+.lbs-card-type { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-weight: 700; margin: 0 0 .15rem; }
+.lbs-card-name { font-size: 1.35rem; font-weight: 800; line-height: 1.2; margin: 0 0 .5rem; }
+.lbs-card dl { margin: .75rem 0 0; display: grid; gap: .55rem; }
+.lbs-card-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; }
+.lbs-card dt { font-size: .8rem; color: var(--muted); font-weight: 600; padding-top: .1rem; }
+.lbs-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.lbs-card dd ul { list-style: none; margin: 0; padding: 0; }
+.lbs-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lbs-chips li { font-size: .82rem; padding: .15rem .55rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+/* Notes and dialog */
+.lbs-notes { margin-top: 2.5rem; max-width: 46rem; }
+.lbs-notes h2 { font-size: 1.25rem; }
+.lbs-notes li { margin-bottom: .5rem; }
+.lbs-dialog { width: min(40rem, 100% - 2rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 1.25rem 1.4rem; }
+.lbs-dialog::backdrop { background: rgb(0 0 0 / .5); }
+.lbs-dialog h2 { font-size: 1.25rem; }
+.lbs-dialog textarea { font: .82rem/1.45 var(--mono); }
