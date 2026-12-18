@@ -170,12 +170,9 @@ try {
   await phone.page.goto(base + '/redirect-mapper/');
   await phone.page.click('#rm-sample');
   await phone.page.waitForFunction(() => /^Matched 35/.test(document.getElementById('rm-status').textContent));
-  // Checks this page's own content. The shared site header is checked by the header's own tests:
-  // with CI's fallback fonts its nav is a few px too wide on every subdomain page (see FIXLOG).
-  const wide = await phone.page.evaluate(() => [...document.querySelectorAll('main *, footer *')]
-    .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5 && !el.closest('.rm-table-wrap, .rm-out, .rm-pick'))
-    .map((el) => `${el.tagName}.${el.className}`).slice(0, 5));
-  assert.deepEqual(wide, [], 'content wider than a phone screen');
+  // The whole page, header included: the shared header got a phone menu in PR 31, so it fits now.
+  const overflow = await phone.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px on a phone`);
   await phone.page.screenshot({ path: join(shots, 'redirect-mapper-phone.png'), fullPage: true });
   await phone.ctx.close();
 
