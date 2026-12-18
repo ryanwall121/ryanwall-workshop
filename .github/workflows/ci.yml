@@ -58,9 +58,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: '22' }
-      # No npm ci: the script has no dependencies. It lists AI writing tells (em dashes, banned
+        with: { node-version: '22', cache: npm }
+      # The checker has no dependencies, but the Component Library's pages only exist after its
+      # Vite build, so install and build first. It lists AI writing tells (em dashes, banned
       # words, "not X, it's Y") in page text and never edits a page.
+      - run: npm ci
+      - run: npm run build:components
       - run: npm run copy-check
 
   a11y:

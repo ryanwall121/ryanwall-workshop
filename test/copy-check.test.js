@@ -148,6 +148,7 @@ test('run sorts hits into failures, report-only and allowed, and spots stale all
     assert.deepEqual(result.reportOnly.map((h) => h.match), ['robust']);
     assert.deepEqual(result.allowed.map((h) => h.match), ['navigate']);
     assert.deepEqual(result.unusedAllow.map((e) => e.text), ['gone']);
+    assert.deepEqual(result.skipped, ['empty']);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

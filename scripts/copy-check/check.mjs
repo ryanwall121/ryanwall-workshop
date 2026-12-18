@@ -53,7 +53,7 @@ export async function run({ rootDir = root, allow = null } = {}) {
     .map((e) => e.name)
     .sort();
 
-  const result = { failures: [], reportOnly: [], allowed: [], unusedAllow: [], pages: 0 };
+  const result = { failures: [], reportOnly: [], allowed: [], unusedAllow: [], skipped: [], pages: 0 };
   const used = new Set();
 
   for (const site of sites) {
@@ -61,7 +61,9 @@ export async function run({ rootDir = root, allow = null } = {}) {
     try {
       files = await htmlFiles(join(appsDir, site, 'public'));
     } catch {
-      continue; // a site with no public folder yet
+      // A site with no public folder yet, or one built by a tool (Component Library: npm run build:components).
+      result.skipped.push(site);
+      continue;
     }
     for (const path of files) {
       result.pages++;
@@ -100,6 +102,9 @@ function print(result) {
   if (result.reportOnly.length) {
     console.log(`\n${result.reportOnly.length} hit(s) on report-only sites (fix them in their source repo):\n`);
     result.reportOnly.forEach((h) => show(h, 'warning'));
+  }
+  for (const site of result.skipped) {
+    console.log(`\nSkipped apps/${site}: no public folder. If it has a build step, build it first.`);
   }
   for (const e of result.unusedAllow) {
     console.log(`\nallow.json entry matched nothing, delete it: ${JSON.stringify(e)}`);
