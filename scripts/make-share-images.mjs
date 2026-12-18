@@ -20,6 +20,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PAGES = [
   ['seotools', '/', 'Ryan Wall Workshop', 'SEO Tools', 'Check how search engines see a page. Runs in your browser.'],
   ['seotools', '/page-inspector/', 'SEO Tools', 'Page Inspector', 'Redirects, headings, structured data, snippet preview and what to fix.'],
+  ['seotools', '/local-business-schema/', 'SEO Tools', 'Local Business Schema Builder', 'LocalBusiness JSON-LD for contractors, checked as you type.'],
   ['realestate', '/', 'Ryan Wall Workshop', 'Real Estate Tools', 'Size up rental markets, run the numbers on a deal and plan the path to financial freedom.'],
   ['realestate', '/housing-market-map/', 'Real Estate Tools', 'Housing Market Map', 'Every US metro, county, city and zip, colored by the numbers that matter to landlords.'],
   ['realestate', '/toolkit/', 'Real Estate Tools', 'Stewardship Toolkit', 'Deal analyzer, BRRRR, debt snowball, freedom number and more, in one place.'],
