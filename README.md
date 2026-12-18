@@ -26,13 +26,14 @@ scripts/
   new-site.mjs          copies _template into apps/<slug> and fills in names
   make-icons.mjs        favicon set and manifest for every site, from the RW mark in icons/
   make-share-images.mjs 1200x630 link preview images (og.png) for each page
+  copy-check/           flags AI writing tells in page text (npm run copy-check); allow.json for false positives
 docs/
   cloudflare-setup.md   dashboard steps for the home page and each new site
   site-polish.md        what every page should have (icons, share cards, SEO tags) and why
   github-standards.md   branches, pull requests, CI checks, release tags, rollback
   wordpress-promotion.md  moving WordPress changes local > dev > staging > production, with a real case study
 .github/
-  workflows/ci.yml      tests, browser tests, accessibility scan and Lighthouse on every pull request
+  workflows/ci.yml      tests, browser tests, copy check, accessibility scan and Lighthouse on every pull request
   workflows/release.yml tags every deploy to main (v2026.12.09) and writes release notes
   pull_request_template.md, CODEOWNERS, rulesets/main.json (branch rules to import in Settings)
 ```

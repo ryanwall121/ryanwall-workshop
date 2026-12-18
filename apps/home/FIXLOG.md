@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-09: AI writing tells in the case study copy got past review
+- **Symptom:** Two case studies still had lines that read like a chatbot wrote them: "The solution? Stop streamlining. Start removing." and "The real question became..." in the speed study, and "The solution? One index." in the database study.
+- **Found by:** The new copy check (`npm run copy-check`, CI job "Copy check"). Its first run on `main` listed those 4 hits across 13 pages, with file and line. The real estate pages came back clean.
+- **Cause:** The copy was reviewed by reading it, and a reader skims past the patterns they're used to. The rules existed (the no-ai-tropes writing rules), but nothing checked them on every change.
+- **Fix:** The check reads each page's visible text, title, meta descriptions and alt text, and fails CI on em dashes, banned words, "not X, it's Y", self-answered questions and staging phrases. It only reports; rewording stays a person's job. The 4 lines are reworded in the case study copy PR (#21), which passes the check. False positives go in `scripts/copy-check/allow.json`, each with a reason, and an entry that stops matching anything gets flagged so the list doesn't rot.
+- **Limit:** Text that JavaScript writes into the page isn't scanned, only the HTML files.
+
 ### 2026-12-09: The case study pages weren't in the accessibility scan, and failed it
 - **Found by:** Adding the three `/case-studies/` pages to `npm run test:a11y`. The scan now scrolls each page and waits for animations to end, so it scores the finished scene instead of a half-faded frame.
 - **Problems:** Same pattern as the scroll story: pending steps and days dimmed with `opacity: .45`. Plus three final-state colors: green numbers on a green tint (4.3:1), pink on a dark pink tint in dark mode (4.29:1), and the tag list in the speed study inheriting gray text on its dark panel (2.5:1).
