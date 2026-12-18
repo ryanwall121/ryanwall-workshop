@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { handleFetch, readCapped, LIMITS } from '../src/worker.js';
+import worker, { handleFetch, readCapped, LIMITS, underLimit } from '../src/worker.js';
 
-const req = (url, headers = {}) => new Request(`https://seotools.ryanwallworkshop.com/api/fetch?url=${encodeURIComponent(url)}`, { headers });
+let testIp = 0;
+const req = (url, headers = {}) => new Request(`https://seotools.ryanwallworkshop.com/api/fetch?url=${encodeURIComponent(url)}`, {
+  headers: { 'cf-connecting-ip': `test-${++testIp}`, ...headers },
+});
 
 /** A fake fetch that serves a small map of URL -> Response factories and records calls. */
 function fakeFetch(routes) {
@@ -72,6 +75,18 @@ test('rejects cross-site browser requests, bad input and non-GET', async () => {
   assert.equal((await handleFetch(new Request('https://seotools.ryanwallworkshop.com/api/fetch'), f)).status, 400);
   assert.equal((await handleFetch(new Request('https://seotools.ryanwallworkshop.com/api/fetch?url=x', { method: 'POST' }), f)).status, 405);
   assert.equal(f.calls.length, 0);
+});
+
+test('rate limit: the binding and the local window both stop the 21st call', async () => {
+  const blocked = { FETCH_LIMIT: { limit: async () => ({ success: false }) } };
+  const res = await handleFetch(req('https://example.com/'), fakeFetch({}), blocked);
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('retry-after'), '60');
+
+  const hits = new Map();
+  const ip = 'one-person';
+  for (let i = 0; i < LIMITS.fetchesPerMinute; i++) assert.equal(await underLimit(ip, {}, 1_000 + i, hits), true);
+  assert.equal(await underLimit(ip, {}, 1_000 + LIMITS.fetchesPerMinute, hits), false);
 });
 
 test('reports network errors as 502', async () => {
