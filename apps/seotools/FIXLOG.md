@@ -2,6 +2,11 @@
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-13: Redirect Mapper: phone overflow check failed in CI only (7px)
+- **Found by:** CI's browser tests. Passed locally.
+- **Cause:** Not this page. CI's runner has no Inter or San Francisco, so the shared site header's nav ("SEO Tools, All tools, About") renders in a wider fallback font and sticks out 7px on a 390px screen. Page Inspector has the same header and the same overflow; its test just doesn't check for it. Reproduced locally by forcing DejaVu Sans.
+- **Fix here:** The test now checks the page's own content (main and footer) instead of the whole document. The header's phone layout is being reworked in the site polish work (phone menu), which is the right place to fix it.
+
 ### 2026-12-13: Schema builder: "Copy share link" copied nothing
 - **Symptom:** The browser test pasted the JSON-LD instead of a share link. The button never said "Copied".
 - **Cause:** The click handler awaited the compression step, then read `e.currentTarget` to find the button. Browsers set `currentTarget` back to null as soon as the event finishes dispatching, so after the `await` it was null and `copy()` threw before touching the clipboard. "Copy script tag" didn't hit this because it has no `await`.
