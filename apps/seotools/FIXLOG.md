@@ -2,6 +2,12 @@
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-13: Redirect Mapper: phone overflow check failed in CI only (7px)
+- **Found by:** CI's browser tests. Passed locally.
+- **Cause:** Not this page. CI's runner has no Inter or San Francisco, so the shared site header's nav ("SEO Tools, All tools, About") renders in a wider fallback font and sticks out 7px on a 390px screen. Page Inspector has the same header and the same overflow; its test just doesn't check for it. Reproduced locally by forcing DejaVu Sans.
+- **Fix here:** The test now checks the page's own content (main and footer) instead of the whole document. The header's phone layout is being reworked in the site polish work (phone menu), which is the right place to fix it.
+- **Follow-up:** PR 31 gave the header a phone menu. The test checks the whole page again.
+
 ### 2026-12-13: Schema builder: "Copy share link" copied nothing
 - **Symptom:** The browser test pasted the JSON-LD instead of a share link. The button never said "Copied".
 - **Cause:** The click handler awaited the compression step, then read `e.currentTarget` to find the button. Browsers set `currentTarget` back to null as soon as the event finishes dispatching, so after the `await` it was null and `copy()` threw before touching the clipboard. "Copy script tag" didn't hit this because it has no `await`.
@@ -22,6 +28,33 @@ What broke while building this, how it was found, and how it was fixed. Newest f
 - **Found by:** The axe scan on the new schema builder page, which shows its checks on load (Page Inspector only shows them after a run, so the scan never saw them there).
 - **Cause:** White text on `#a86f00` is about 4.2:1. Small text needs 4.5:1.
 - **Fix:** `#8a5a00` in both the builder and Page Inspector.
+
+### 2026-12-13: Redirect Mapper: picker search matched the domain and spread the text out
+- **Found by:** Looking at the picker screenshot. Typing "fin" highlighted letters inside "peakroofing" on every row, and each highlighted run sat in its own column.
+- **Cause:** The search ran on the full URL, so the shared domain matched any short query. The list item is a flex row, so every bare text run from the highlighter became a separate flex item.
+- **Fix:** Search and show the path only (the domain still counts as a keyword, never highlighted), and wrap the runs in one span. The e2e test checks the top hit for "fin" is /financing/.
+
+### 2026-12-13: Redirect Mapper: a case-only redirect would loop on nginx
+- **Found by:** A unit test for loop detection. `/Storm-Damage/` to `/storm-damage/` looked harmless.
+- **Cause:** Nginx `map` keys match ignoring case, so the new URL `/storm-damage/` also matches the old key and redirects to itself forever. Apache's `RewriteRule` is case-sensitive, so the same rule is fine there.
+- **Fix:** Rows that only change letter case are flagged in the table, and the Nginx export leaves them out with a note.
+
+### 2026-12-13: Redirect Mapper: `%20` in a target would turn into a backreference on Apache
+- **Found by:** Reading the mod_rewrite docs while writing the exporter: in a substitution, `%1` to `%9` refer to the last `RewriteCond` match, so `/about%20us/` would come out as `/about` + (empty) + `0us/`.
+- **Fix:** Targets go into the rule decoded (`/about us/`, quoted) and Apache encodes them itself. Anything still containing `%` or `$` is listed as "add by hand" instead of written wrong.
+
+### 2026-12-13: Redirect Mapper: page scrolled sideways on phones
+- **Found by:** The e2e test's overflow check (69px).
+- **Cause:** The table's screen-reader-only header text is `position: absolute`, and with no positioned ancestor it escaped the table's own scroll box and widened the page.
+- **Fix:** `position: relative` on the table wrapper, and on phones each row is laid out as a small card instead of a wide table.
+
+### 2026-12-13: Redirect Mapper: shared words showed stems ("financ")
+- **Found by:** Looking at the screenshot.
+- **Fix:** Each URL keeps a stem-to-word lookup, and the table shows the words as written. Also stopped "news" from being trimmed to "new", which matched a blog post about a new roof.
+
+### 2026-12-13: Redirect Mapper: accessibility scan findings
+- `aria-label` isn't allowed on a plain `<pre>`. The export preview is now `role="region"` with a label, which also tells screen reader users why it can take focus (it scrolls).
+- The row buttons read "Pick" on screen but "Change the redirect for ..." to assistive tech. Voice control users say what they see, so the name now starts with the visible word.
 
 ### 2026-12-09: Page Inspector fetch had no rate limit
 - **Risk:** `/api/fetch` will fetch any public URL a caller asks for. A script outside a browser could do that in a loop.

@@ -6,6 +6,7 @@ Live at https://seotools.ryanwallworkshop.com/. One hub per topic: the hub page 
 |---|---|---|
 | Page Inspector | `/page-inspector/` | `public/page-inspector/`, plus the fetcher in `src/` |
 | Local Business Schema Builder | `/local-business-schema/` | `public/local-business-schema/` (browser only, no server code) |
+| Redirect Mapper | `/redirect-mapper/` | `public/redirect-mapper/` (browser only, no server piece) |
 
 ## Page Inspector
 
@@ -64,12 +65,42 @@ Decisions worth knowing:
 - **No review fields:** Google doesn't show stars for reviews a business hosts about itself.
 - **Privacy:** the form saves to localStorage on the visitor's device. Share links put the data in the URL fragment, which browsers don't send to servers.
 
+## Redirect Mapper
+
+Paste the old site's URLs and the new site's URLs (one per line, a sitemap.xml, or a crawler CSV with an Address column). It pairs each old URL with its most likely new one, scores the pair, lets you fix any pair by hand, and writes the redirects for Apache, Nginx, Cloudflare `_redirects`, Cloudflare Bulk Redirects, the WordPress Redirection plugin, or a plain CSV. Lists and hand-picked fixes are saved in the browser (localStorage), nowhere else.
+
+### How it works
+
+```
+app.js     -- lists --> worker.js (Web Worker, so 10,000 URLs never freeze the page)
+                          urls.js   parse URLs, sitemaps, crawler CSVs; tokens and slugs   pure
+                          match.js  inverted index + scoring                               pure
+           <-- matches --
+rows.js    matches + hand-picked overrides + cutoff -> table rows                          pure
+formats.js rows -> .htaccess / nginx / _redirects / Bulk CSV / Redirection CSV / CSV       pure
+fuzzy.js   the home page's Ctrl+K matcher, reused for the "pick a target" search box
+```
+
+Scoring: same path = 100; same last segment in a different folder = 95 to 99; otherwise shared words weighted by rarity (IDF, the slug's words count double) plus a letter-trigram comparison of the slugs for typos. Each old URL is only scored against the 40 new URLs that share the most rare words or trigrams with it, found through an inverted index, so 10,000 x 10,000 takes about 4 seconds instead of 100 million comparisons.
+
+`fuzzy.js` is a copy of `apps/home/public/js/fuzzy.js` (each site only loads scripts from its own origin). A unit test fails if the two drift apart.
+
+### Format notes (each checked against the linked docs on 2026-12-13)
+
+- **Apache**: `RewriteRule` with an anchored pattern, not `Redirect 301`, which matches prefixes (`/roof` would also catch `/roof-repair`). No leading slash in `.htaccess` patterns ([docs](https://httpd.apache.org/docs/2.4/rewrite/htaccess.html)). Old URLs with a query string get a `RewriteCond %{QUERY_STRING}` and `QSD` so the old query isn't copied onto the new URL ([flags](https://httpd.apache.org/docs/2.4/rewrite/flags.html)). Targets containing `%` or `$` are left out, since those are backreferences in a substitution.
+- **Nginx**: `map $uri` (decoded path, both slash spellings) and `map $request_uri` for query-string URLs, then two `if (...) { return 301 ...; }` lines in the server block ([map](https://nginx.org/en/docs/http/ngx_http_map_module.html)). Map keys ignore case, so case-only changes (`/About` to `/about`) are left out; they'd loop.
+- **Cloudflare `_redirects`**: `source destination code`, 2,000 static rules max, no query-string matching ([docs](https://developers.cloudflare.com/workers/static-assets/redirects/)).
+- **Cloudflare Bulk Redirects CSV**: no header row, source without scheme or query string, full target URL ([docs](https://developers.cloudflare.com/rules/bulk-redirects/reference/csv-file-format/)).
+- **Redirection plugin**: `source,target,regex,code` with regex `0`; only 301 to 307 ([docs](https://redirection.me/support/import-export-redirects/)). The docs don't say whether a header row is allowed, so none is written.
+- Unverified: whether Cloudflare `_redirects` matches a percent-encoded source against the encoded or decoded request path. Sources are written as they appear in the list.
+
 ## Tests
 
 ```
 npm test            # unit tests, Node's built-in runner, no dependencies
 npm run test:e2e:seotools  # real browser via Playwright; set PW_CHANNEL=chrome to use installed Chrome
 npm run test:e2e:schema-builder  # the schema builder in a real browser: fill, fix, copy, reload, share link, import
+npm run test:e2e:redirects # Redirect Mapper only: sample lists, a hand pick, every export, a 10,000-row run, axe scan
 ```
 
 The end-to-end test runs the real Worker handler with the internet swapped for a fixture page (`test/fixtures/contractor.html`) that has known problems planted in it, then checks the UI finds each one. It starts on the hub and follows its link to Page Inspector, so a broken hub link fails too. It also saves desktop and mobile screenshots to `test/` (git-ignored).
