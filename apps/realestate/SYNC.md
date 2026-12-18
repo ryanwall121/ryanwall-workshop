@@ -27,8 +27,9 @@ branch and opens the pull request, and it only reaches this repo.
 
 ## Deploying
 
-Merging to main deploys only if the `rww-realestate` Worker is connected to Workers Builds (root
-`apps/realestate`, deploy command `npx wrangler deploy`), like the home page. Until then, deploy by hand:
+The `rww-realestate` Worker is connected to Workers Builds, so merging a change under `apps/realestate`
+to main deploys it (the "Workers Builds: rww-realestate" check on the merge commit shows the result).
+To deploy by hand instead:
 
 ```
 npx wrangler deploy --config apps/realestate/wrangler.jsonc
