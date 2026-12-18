@@ -32,3 +32,7 @@ What broke while building this, how it was found, and how it was fixed. Newest f
 - The blocked-URL test used `http://localhost:8080/` and expected the "not on the public internet" message, but the port check runs first. The guard was right; the test now uses `http://localhost/admin`.
 - Chrome logs every 4xx response as a console error, so the "no console errors" check failed on the deliberate 400 from the blocked URL. The test now ignores "Failed to load resource" lines and still fails on real script errors.
 - `node --test test/` on Node 22 treats the folder name as a file. Use a glob: `node --test "test/*.test.js"`.
+
+### 2026-12-13: The e2e test read the status line too early after the sample report
+- **Found by:** The new sample-report step. The next step waited for `.summary` to appear, but the sample's report was still in the page (just hidden), so the wait returned at once and the status line still said "Reading the page…".
+- **Fix:** That step now waits for the status line to say "Done". Waiting on text that only a finished run writes can't be satisfied by an older report.

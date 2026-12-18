@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// The one workshop header. Every page that has the marker
+// The one workshop header and footer. Every page that has the markers
 //   <!-- site-header -->  ...  <!-- /site-header -->
-// gets the same markup written between the markers, so the look and links can't drift apart.
+//   <!-- site-footer -->  ...  <!-- /site-footer -->
+// gets the same markup written between them, so the look and links can't drift apart.
 //
-//   npm run headers           rewrite every page's header
+//   npm run headers           rewrite every page's header and footer
 //   npm run headers -- --check  only report pages that are out of date (the tests run this)
 //
 // Root domain pages (apps/home) get relative links and data-sticky (styles.css, js/header.js).
@@ -27,6 +28,13 @@ export const NAV = [
   ['Case studies', '/case-studies/'],
   ['About', '/#about'],
 ];
+
+/** Icons for the header buttons. The theme button shows the moon or the sun (styles.css). */
+export const ICONS = {
+  moon: '<svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  sun: '<svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  menu: '<svg class="i-menu" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+};
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -53,6 +61,7 @@ export function renderHeader({ root = false, path = '/', local = [], compactAfte
     const cls = !own && label === wide ? ' class="nav-wide"' : '';
     return `          <li${cls}><a href="${esc(full)}"${isHere(l, own) ? ' aria-current="page"' : ''}>${esc(text)}</a></li>`;
   };
+  const menuLink = (l, own) => link(l, own).replace(' class="nav-wide"', '').replace(/^ {10}/, '        ');
   const attrs = root ? ` data-sticky${compactAfter ? ` data-compact-after="${esc(compactAfter)}"` : ''}` : '';
   return [
     `  <header class="site-header"${attrs}>`,
@@ -67,8 +76,17 @@ export function renderHeader({ root = false, path = '/', local = [], compactAfte
     ...local.map((l) => link(l, true)),
     ...NAV.map((l) => link(l, false)),
     '        </ul>',
+    `        <button type="button" class="icon-btn" data-theme-toggle hidden aria-label="Switch theme">${ICONS.moon}${ICONS.sun}</button>`,
+    `        <button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu">${ICONS.menu}</button>`,
     '      </nav>',
     '    </div>',
+    // Every link again, for the phone menu. Hidden until the menu button opens it.
+    '    <nav class="site-menu" id="site-menu" popover aria-label="Menu">',
+    '      <ul>',
+    ...local.map((l) => menuLink(l, true)),
+    ...NAV.map((l) => menuLink(l, false)),
+    '      </ul>',
+    '    </nav>',
     '  </header>',
   ].join('\n');
 }
@@ -86,6 +104,75 @@ export function stampHeader(html, { root, path }) {
   const body = renderHeader({ root, path, ...opts });
   return `${html.slice(0, m.index)}${m[0]}\n${body}\n  ${html.slice(end)}`;
 }
+
+/** The workshop's sites, linked from every footer. Root-domain paths are relative on the root domain. */
+export const SITES = [
+  ['Tools', '/#tools'],
+  ['Case studies', '/case-studies/'],
+  ['SEO tools', 'https://seotools.ryanwallworkshop.com/'],
+  ['Real estate tools', 'https://realestate.ryanwallworkshop.com/'],
+  ['Component Library', 'https://components.ryanwallworkshop.com/'],
+];
+
+// Written into the page, not filled in by a script, so it works with JavaScript off.
+// Bump it in January; the test only checks pages match this file.
+export const YEAR = 2026;
+
+/**
+ * Footer markup for one page: copyright on the left, every workshop site on the right.
+ * @param {object} o
+ * @param {boolean} [o.root]  true on the root domain: relative links
+ * @param {string}  [o.path]  the page's URL path; the home page doesn't link to itself
+ */
+export function renderFooter({ root = false, path = '/' } = {}) {
+  const base = root ? '' : HOME;
+  const name = root && path === '/' ? 'Ryan Wall' : `<a href="${base}/">Ryan Wall</a>`;
+  const href = (h) => (h.startsWith('/') ? base + h : h);
+  return [
+    '  <footer class="site-footer">',
+    '    <div class="wrap footer-row">',
+    `      <p>&copy; ${YEAR} ${name}</p>`,
+    '      <nav aria-label="Workshop sites">',
+    '        <ul class="footer-nav">',
+    ...SITES.map(([label, h]) => `          <li><a href="${esc(href(h))}">${esc(label)}</a></li>`),
+    '        </ul>',
+    '      </nav>',
+    '    </div>',
+    '  </footer>',
+  ].join('\n');
+}
+
+const F_OPEN = '<!-- site-footer -->';
+const F_CLOSE = '<!-- /site-footer -->';
+
+/** Rewrite the footer between the markers. Returns the page unchanged if it has no marker. */
+export function stampFooter(html, { root, path }) {
+  const start = html.indexOf(F_OPEN);
+  if (start === -1) return html;
+  const end = html.indexOf(F_CLOSE, start);
+  if (end === -1) throw new Error(`"${F_OPEN}" has no closing "${F_CLOSE}"`);
+  return `${html.slice(0, start)}${F_OPEN}\n${renderFooter({ root, path })}\n  ${html.slice(end)}`;
+}
+
+const THEME_TAG = '<script src="/site-theme.js"></script>';
+
+/**
+ * A page with the shared header needs site-theme.js in its <head>, before the stylesheets: it sets
+ * the saved theme before the first paint and wires the header's theme button. Adds it if missing.
+ */
+export function ensureThemeScript(html) {
+  if (!OPEN.test(html) || html.includes(THEME_TAG)) return html;
+  let at = html.search(/^[ \t]*<link rel="stylesheet"/m);
+  if (at === -1) at = html.search(/^[ \t]*<\/head>/m);
+  if (at === -1) return html; // a fragment, not a whole page (tests)
+  return `${html.slice(0, at)}  ${THEME_TAG}\n${html.slice(at)}`;
+}
+
+/** Header, footer and theme script together: what every page build and the --check run use. */
+export const stampShared = (html, page) => ensureThemeScript(stampFooter(stampHeader(html, page), page));
+
+/** site-theme.js is written in apps/home/public and copied to every other site (subdomains can't share files). */
+export const THEME_COPIES = ['seotools/public', 'realestate/public', '_template/public', 'components/static'];
 
 /** Every public HTML page in apps/*, with whether it's on the root domain and its URL path. */
 export async function listPages(appsDir) {
@@ -114,11 +201,19 @@ if (isMain) {
   const stale = [];
   for (const page of await listPages(apps)) {
     const html = await readFile(page.file, 'utf8');
-    const out = stampHeader(html, page);
+    const out = stampShared(html, page);
     if (out === html) continue;
     stale.push(relative(apps, page.file));
     if (!check) await writeFile(page.file, out);
   }
-  if (check && stale.length) { console.error(`Header out of date (run npm run headers):\n  ${stale.join('\n  ')}`); process.exit(1); }
-  console.log(check ? 'All headers up to date.' : `Updated ${stale.length} page(s).`);
+  const themeSrc = await readFile(join(apps, 'home', 'public', 'site-theme.js'), 'utf8');
+  for (const dir of THEME_COPIES) {
+    const file = join(apps, dir, 'site-theme.js');
+    const now = await readFile(file, 'utf8').catch(() => null);
+    if (now === themeSrc) continue;
+    stale.push(relative(apps, file));
+    if (!check) await writeFile(file, themeSrc);
+  }
+  if (check && stale.length) { console.error(`Header or footer out of date (run npm run headers):\n  ${stale.join('\n  ')}`); process.exit(1); }
+  console.log(check ? 'All headers and footers up to date.' : `Updated ${stale.length} page(s).`);
 }

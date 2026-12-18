@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { parseChoice, resolveTheme } from '../public/js/theme.js';
+import { parseChoice, resolveTheme, cookieChoice, themeCookie } from '../public/js/theme.js';
 import { headingIssues, isSmallTarget } from '../public/js/xray.js';
 import { withRecent } from '../public/js/palette.js';
 import { addRipple, waveAt } from '../public/js/field-math.js';
@@ -86,6 +86,17 @@ test('HTML has everything the scripts look for', () => {
   for (const tag of Object.keys(NOTES)) assert.match(html, new RegExp(`<li>${tag}</li>`), `a card has the tag "${tag}"`);
   for (const id of ['theme-toggle', 'tool-sheet', 'sheet-title', 'story', 'hero-title', 'hood-title']) assert.match(html, new RegExp(`id="${id}"`));
   assert.equal((html.match(/data-details/g) || []).length, (html.match(/class="card-notes"/g) || []).length, 'every "How it\'s built" button has notes');
-  // theme-init.js must block (no defer, no module) and come before the stylesheets, or the page flashes.
-  assert.ok(html.indexOf('<script src="/theme-init.js"></script>') < html.indexOf('rel="stylesheet"'));
+  // site-theme.js must block (no defer, no module) and come before the stylesheets, or the page flashes.
+  assert.ok(html.indexOf('<script src="/site-theme.js"></script>') < html.indexOf('rel="stylesheet"'));
+});
+
+test('theme cookie: shared across subdomains on the real site, host-only elsewhere, cleared for "system"', () => {
+  assert.equal(cookieChoice('a=1; theme=dark; b=2'), 'dark');
+  assert.equal(cookieChoice('mytheme=dark'), null);
+  assert.equal(cookieChoice('theme=blue'), null);
+  const live = themeCookie('light', { hostname: 'seotools.ryanwallworkshop.com', protocol: 'https:' });
+  assert.match(live, /^theme=light; .*domain=ryanwallworkshop\.com; secure$/);
+  const local = themeCookie('dark', { hostname: 'localhost', protocol: 'http:' });
+  assert.doesNotMatch(local, /domain=|secure/);
+  assert.match(themeCookie('system', { hostname: 'ryanwallworkshop.com', protocol: 'https:' }), /^theme=; .*max-age=0/);
 });

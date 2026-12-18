@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderHeader, stampHeader, listPages, NAV, HOME } from '../scripts/site-header.mjs';
+import { renderHeader, stampHeader, stampShared, renderFooter, listPages, NAV, HOME, SITES } from '../scripts/site-header.mjs';
 
 const apps = join(dirname(fileURLToPath(import.meta.url)), '..', 'apps');
 
 test('every page with a header marker is up to date (run npm run headers if this fails)', async () => {
   for (const page of await listPages(apps)) {
     const html = await readFile(page.file, 'utf8');
-    assert.equal(stampHeader(html, page), html, page.file);
+    assert.equal(stampShared(html, page), html, page.file);
   }
 });
 
@@ -41,7 +41,8 @@ test('root domain pages are sticky with relative links; subdomains are not stick
 
 test('local links come first and are marked current on their own page', () => {
   const html = renderHeader({ path: '/', local: [['SEO Tools', '/']] });
-  const labels = [...html.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
+  const inline = html.slice(html.indexOf('<ul class="nav">'), html.indexOf('</ul>'));
+  const labels = [...inline.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
   assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
   assert.match(html, /<a href="\/" aria-current="page">SEO Tools<\/a>/);
   assert.match(html, /class="brand brand-short"/);
@@ -69,4 +70,48 @@ test('home page header matches the shared look and is sticky', async () => {
   assert.ok(header.includes(renderHeader({ root: true }).split('\n').slice(2, 6).join('\n')), 'brand markup matches the shared header');
   const labels = [...header.matchAll(/data-palette-section="([^"]+)"/g)].map((m) => m[1]);
   for (const [label] of NAV) assert.ok(labels.includes(label), `home nav has ${label}`);
+});
+
+test('every workshop page outside the real estate tools uses the shared footer', async () => {
+  for (const page of await listPages(apps)) {
+    const html = await readFile(page.file, 'utf8');
+    if (!html.includes('class="site-footer"')) continue;
+    if (page.app === 'components') continue; // build output; the partial is stamped at build time
+    assert.match(html, /<!-- site-footer -->/, `${page.file} has a hand-written footer; wrap it in <!-- site-footer --> markers`);
+  }
+});
+
+test('footer links every workshop site; relative on the root domain, full links on subdomains', () => {
+  const home = renderFooter({ root: true, path: '/' });
+  assert.match(home, /&copy; \d{4} Ryan Wall<\/p>/, 'the home page does not link to itself');
+  assert.match(home, /href="\/case-studies\/"/);
+  const cs = renderFooter({ root: true, path: '/case-studies/' });
+  assert.match(cs, /<a href="\/">Ryan Wall<\/a>/);
+  const sub = renderFooter({ path: '/' });
+  for (const [label] of SITES) assert.ok(sub.includes(`>${label}</a>`), label);
+  assert.ok(sub.includes(`href="${HOME}/#tools"`));
+  assert.doesNotMatch(sub, /github\.com/i);
+});
+
+test('phone menu: a popover with every link, opened by a button, no hidden ones', () => {
+  const html = renderHeader({ path: '/', local: [['SEO Tools', '/']] });
+  assert.match(html, /<button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu">/);
+  const menu = html.slice(html.indexOf('<nav class="site-menu" id="site-menu" popover aria-label="Menu">'));
+  const labels = [...menu.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
+  assert.doesNotMatch(menu, /nav-wide/);
+});
+
+test('pages with the shared header load site-theme.js before their stylesheets, and every copy matches', async () => {
+  const { readFile: rf } = await import('node:fs/promises');
+  const src = await rf(join(apps, 'home', 'public', 'site-theme.js'), 'utf8');
+  for (const dir of ['seotools/public', 'realestate/public', '_template/public', 'components/static']) {
+    assert.equal(await rf(join(apps, dir, 'site-theme.js'), 'utf8'), src, `${dir}/site-theme.js is out of date (run npm run headers)`);
+  }
+  for (const page of await listPages(apps)) {
+    const html = await readFile(page.file, 'utf8');
+    if (!/<!-- site-header/.test(html) && !(page.app === 'home' && page.path === '/')) continue;
+    const tag = html.indexOf('<script src="/site-theme.js"></script>');
+    assert.ok(tag > -1 && tag < html.indexOf('rel="stylesheet"'), page.file);
+  }
 });

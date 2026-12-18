@@ -26,7 +26,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <script src="/theme-init.js"></script>
+  <script src="/site-theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/home.css">
   <link rel="preload" href="/fonts/inter-tight-800-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -153,8 +153,17 @@
           <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
           <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
+        <button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu"><svg class="i-menu" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </nav>
     </div>
+    <nav class="site-menu" id="site-menu" popover aria-label="Menu">
+      <ul>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#under-the-hood">Under the hood</a></li>
+        <li><a href="/case-studies/">Case studies</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main id="main">
@@ -265,6 +274,16 @@
           <ul class="tags" aria-label="Built with">
             <li>Calculators</li><li>Plain JavaScript</li>
           </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>One renderer, many calculators.</strong> Each extra tool is a small spec: its inputs and a calc function that returns the big number, stats and a table. The page builds the form and results from the spec, so a new calculator is one object.</li>
+              <li><strong>Local numbers filled in.</strong> The deal analyzer fills in price, rent, tax and insurance for a zip, county, city or metro from a lookup file built from the map's data, with a progress bar while it streams in.</li>
+              <li><strong>Deals you can share.</strong> Inputs are kept in the URL and in your browser, so a link reopens the same deal.</li>
+              <li><strong>Defaults with sources.</strong> Any default that comes from data carries its date and source, like the mortgage rate from Freddie Mac's weekly survey.</li>
+            </ul>
+          </template>
         </li>
         <li class="card">
           <img class="card-shot" src="/shots/triplex.webp" alt="" width="960" height="600" loading="lazy">
@@ -276,6 +295,15 @@
           <ul class="tags" aria-label="Built with">
             <li>SVG chart</li><li>Plain JavaScript</li>
           </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>A chart drawn by hand.</strong> No chart library. The page simulates up to 40 years month by month, then draws the lines, axis steps and tooltips as SVG.</li>
+              <li><strong>What-if suggestions.</strong> It reruns the whole simulation once for each possible change (a bigger raise, cheaper rentals and so on), keeps the four that reach the crossovers soonest, and shows each as a ghost line when you hover or focus it.</li>
+              <li><strong>Plan against actual.</strong> You can log real months, and the tracker charts them against the plan. Everything is saved in your browser.</li>
+            </ul>
+          </template>
         </li>
         <li class="card">
           <img class="card-shot" src="/shots/components.webp" alt="" width="960" height="600" loading="lazy">
@@ -302,29 +330,31 @@
       <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
     </section>
 
-    <section id="bench" class="wrap section" aria-labelledby="bench-title" tabindex="-1">
+    <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
       <div class="section-head">
-        <h2 id="bench-title">On the bench</h2>
-        <p class="muted">Work in progress.</p>
+        <h2 id="cs-title">Case studies</h2>
+        <a class="section-link" href="/case-studies/">All case studies</a>
       </div>
-      <ul class="bench">
-        <li class="bench-item bench-idea">
-          <p class="bench-status">Idea</p>
-          <h3>Real user monitoring</h3>
-          <p>Speed and error tracking from real visits.</p>
-          <svg class="bench-sketch" viewBox="0 0 320 120" aria-hidden="true"><path d="M10 100 L60 70 L110 82 L160 40 L210 55 L260 25 L310 35" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="10" width="90" height="18" rx="4"/><rect x="110" y="10" width="60" height="18" rx="4"/></g></svg>
+      <ul class="grid cs-grid">
+        <li class="card">
+          <p class="card-kicker">WordPress, MySQL, PHP</p>
+          <h3><a class="card-link" href="/case-studies/slow-database-query/">Fixing a slow WordPress database query</a></h3>
+          <p>A Toolset query read 54,900 rows on every call. I traced it from New Relic to one shortcode and fixed it with a composite index.</p>
+          <p class="cs-stat">Errors: 98.7% to under 1%</p>
+        </li>
+        <li class="card">
+          <p class="card-kicker">Front-end performance</p>
+          <h3><a class="card-link" href="/case-studies/homepage-speed/">Speeding up a 12-second WordPress homepage</a></h3>
+          <p>An outside firm quoted four months. I did the big push in three weeks, then went after the JavaScript.</p>
+          <p class="cs-stat">Load time: 12.2 s to 1.69 s</p>
+        </li>
+        <li class="card">
+          <p class="card-kicker">JavaScript debugging</p>
+          <h3><a class="card-link" href="/case-studies/white-screen/">Fixing intermittent white screens on a WordPress site</a></h3>
+          <p>Truncated HTML, a script that crashed on missing CSS, a cached broken page and Bootstrap loaded twice. Three rounds over about a month.</p>
+          <p class="cs-stat">White screens: none since August</p>
         </li>
       </ul>
-    </section>
-
-    <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
-      <div class="cs-row">
-        <div>
-          <h2 id="cs-title">Case studies</h2>
-          <p class="muted">Write-ups of real projects.</p>
-        </div>
-        <a class="cta" href="/case-studies/">Read the case studies</a>
-      </div>
     </section>
 
     <section id="under-the-hood" class="wrap section" aria-labelledby="hood-title" tabindex="-1">
@@ -364,7 +394,7 @@
             </li>
           </ul>
           <p class="muted small" data-weight>Turn on JavaScript to see the numbers. Ironic, I know.</p>
-          <p class="muted small"><span data-fps>The dot field above is drawn in a Web Worker.</span> Cloudflare Web Analytics counts visits and page speed here, without cookies. Nothing else on the page is sent anywhere.</p>
+          <p class="muted small"><span data-fps>The dot field above is drawn in a Web Worker.</span> Cloudflare Web Analytics counts visits and page speed here, without cookies. The only cookie on the site remembers light or dark mode if you pick one, and no server reads it. Nothing else on the page is sent anywhere.</p>
         </div>
 
         <div class="panel how">
@@ -447,10 +477,21 @@
     </div>
   </dialog>
 
+  <!-- site-footer -->
   <footer class="site-footer">
     <div class="wrap footer-row">
-      <p>&copy; <span id="year">2026</span> Ryan Wall</p>
+      <p>&copy; 2026 Ryan Wall</p>
+      <nav aria-label="Workshop sites">
+        <ul class="footer-nav">
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/case-studies/">Case studies</a></li>
+          <li><a href="https://seotools.ryanwallworkshop.com/">SEO tools</a></li>
+          <li><a href="https://realestate.ryanwallworkshop.com/">Real estate tools</a></li>
+          <li><a href="https://components.ryanwallworkshop.com/">Component Library</a></li>
+        </ul>
+      </nav>
     </div>
   </footer>
+  <!-- /site-footer -->
 </body>
 </html>

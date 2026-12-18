@@ -4,11 +4,13 @@ import { runChecks, headingSkips } from './js/checks.js';
 import { fitText, canvasMeasurer, displayUrl, TITLE, DESC } from './js/serp.js';
 import { summarize, saveRun, lastRun, recentRuns, clearRuns, diffRuns } from './js/history.js';
 import { h, normalizeInput, toMarkdown } from './js/ui.js';
+import { SAMPLE_DATA } from './js/sample.js';
 
 const form = document.getElementById('inspect-form');
 const input = document.getElementById('url');
 const statusEl = document.getElementById('status');
 const results = document.getElementById('results');
+const intro = document.getElementById('intro');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let controller = null; // aborts the previous inspection when a new one starts
@@ -34,14 +36,41 @@ addEventListener('keydown', (e) => {
   }
 });
 
+// "See a sample report": a made-up page run through the same checks, so nothing is fetched.
+document.getElementById('sample-btn').addEventListener('click', () => {
+  history.pushState({ sample: true }, '', '?sample');
+  showSample();
+});
+
 document.getElementById('clear-history').addEventListener('click', async () => {
   await clearRuns();
   renderRecent();
 });
 
 function runFromAddressBar() {
-  const url = new URLSearchParams(location.search).get('url');
-  if (url) { input.value = url; inspect(url); } else { results.hidden = true; setStatus(''); }
+  const params = new URLSearchParams(location.search);
+  const url = params.get('url');
+  if (url) { input.value = url; inspect(url); }
+  else if (params.has('sample')) showSample();
+  else { results.hidden = true; intro.hidden = false; setStatus(''); }
+}
+
+function showSample() {
+  controller?.abort();
+  input.value = '';
+  const { report } = analyze(SAMPLE_DATA.requestedUrl, SAMPLE_DATA);
+  render(report);
+  setStatus('Sample report: a made-up roofing page with problems planted in it. The checks are the real ones. Paste a URL above to check yours.', 'sample');
+}
+
+/** Parse the fetched page and run every check. Pure apart from DOMParser; no saving. */
+function analyze(url, data) {
+  // DOMParser builds the page without running its scripts or loading its images.
+  const doc = new DOMParser().parseFromString(data.body, 'text/html');
+  const facts = extractFacts(doc, data.finalUrl);
+  const result = runChecks(facts, data);
+  lastReport = { url, facts, result, data };
+  return { report: { url, facts, result, data } };
 }
 
 function setStatus(text, kind = '') {
@@ -62,21 +91,18 @@ async function inspect(url) {
     if (data.error) {
       setStatus(data.error, 'error');
       results.hidden = true;
+      intro.hidden = false;
       return;
     }
 
     setStatus('Reading the page…', 'busy');
-    // DOMParser builds the page without running its scripts or loading its images.
-    const doc = new DOMParser().parseFromString(data.body, 'text/html');
-    const facts = extractFacts(doc, data.finalUrl);
-    const result = runChecks(facts, data);
+    const { report: { facts, result } } = analyze(url, data);
     const previous = await lastRun(url).catch(() => null);
     const run = summarize(url, facts, result, data);
     const changes = diffRuns(previous, run);
     await saveRun(run).catch(() => {}); // private browsing can refuse IndexedDB; the report still works
 
     if (signal.aborted) return;
-    lastReport = { url, facts, result, data };
     render({ url, facts, result, data, previous, changes });
     const problems = result.findings.filter((f) => f.severity === 'fail' || f.severity === 'warn').length;
     setStatus(`Done in ${data.ms} ms. Score ${result.score}, ${problems} thing${problems === 1 ? '' : 's'} to look at.`, 'done');
@@ -93,6 +119,7 @@ async function inspect(url) {
 // ---------- Rendering ----------
 
 function render({ url, facts, result, data, previous, changes }) {
+  intro.hidden = true;
   results.replaceChildren(...[
     summaryCard(result, data, facts),
     previous ? changesCard(previous, changes) : '',

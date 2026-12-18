@@ -11,7 +11,7 @@
 // demo above it does another.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { stampHeader } from '../../../scripts/site-header.mjs';
+import { stampShared } from '../../../scripts/site-header.mjs';
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -36,8 +36,8 @@ const codeBlock = (code) => `<div class="code-wrap"><pre class="code" tabindex="
 
 export function renderPage(html, { partials, path }) {
   html = html.replace(/<!--#include ([a-z-]+)-->/g, (_, name) => readFileSync(join(partials, `${name}.html`), 'utf8').trim());
-  // The workshop's shared header (scripts/site-header.mjs), the same one every other site uses.
-  html = stampHeader(html, { root: false, path });
+  // The workshop's shared header and footer (scripts/site-header.mjs), the same ones every other site uses.
+  html = stampShared(html, { root: false, path });
 
   // Mark the nav link for this page, so screen readers say "current page" and CSS can style it.
   html = html.replace(new RegExp(`(<a class="docs-nav__link" href="${path}")`), '$1 aria-current="page"');

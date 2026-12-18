@@ -2,3 +2,9 @@
 .section-tight { padding-block: 2.5rem 3rem; }
 .tools { margin-block: 2rem; }
 .small-print { font-size: .85rem; max-width: 46rem; }
+
+/* Screenshot on top of each tool card (same shots as the home page). */
+.tools .card { padding: 0; overflow: hidden; }
+.tools .card-link { display: block; padding: 1.1rem 1.25rem 0; }
+.tools .tags { margin: auto 1.25rem 1.25rem; padding-top: .75rem; }
+.card-shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; background: #fff; border-bottom: 1px solid var(--line); }

@@ -97,6 +97,36 @@ html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.
 /* Smallest phones with local links: the logo alone stands for the brand (the link keeps its aria-label). */
 @media (max-width: 22.5rem) { .brand-short span { display: none; } }
 
+/* ---------- Header buttons: theme switch and phone menu ---------- */
+.icon-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; flex: none; }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+/* Keeps its space while hidden, so it can't shift the nav when the script shows it. */
+.icon-btn[hidden] { display: inline-grid; visibility: hidden; }
+.icon-btn .i-sun, .icon-btn[data-next="light"] .i-moon { display: none; }
+.icon-btn[data-next="light"] .i-sun { display: block; }
+
+/* Phones: the links move into a menu. It's a native popover (no script): the browser handles
+   opening, Escape, clicking outside and aria-expanded. Browsers without popover keep the
+   inline links, with one hidden to fit (.nav-wide above). */
+.menu-btn { display: none; }
+.site-menu { margin: 0; inset: auto .75rem auto auto; top: calc(var(--menu-top, 4rem)); min-width: 13rem; padding: .4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / .18); }
+.site-menu ul { list-style: none; margin: 0; padding: 0; }
+.site-menu a { display: block; padding: .7rem .9rem; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 500; }
+.site-menu a:hover, .site-menu a:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+.site-menu a[aria-current="page"] { color: var(--accent); }
+@supports selector(:popover-open) {
+  @media (max-width: 34rem) {
+    .header-nav .nav { display: none; }
+    .menu-btn { display: inline-grid; }
+    .header-nav { gap: .5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu { transition: opacity .15s, transform .15s, overlay .15s allow-discrete, display .15s allow-discrete; opacity: 0; transform: translateY(-4px); }
+    .site-menu:popover-open { opacity: 1; transform: none; }
+    @starting-style { .site-menu:popover-open { opacity: 0; transform: translateY(-4px); } }
+  }
+}
+
 /* Hero */
 .hero { padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2rem, 5vw, 3.5rem); }
 .eyebrow { font: 600 .8rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--accent); margin-bottom: 1rem; }
@@ -129,4 +159,26 @@ html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.
 /* Footer */
 .site-footer { border-top: 1px solid var(--line); margin-top: 2rem; font-size: .9rem; color: var(--muted); }
 .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding-block: 1.5rem; }
+.footer-row { align-items: center; }
 .footer-row p { margin: 0; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.footer-nav a, .footer-row p a { color: var(--muted); text-decoration: none; }
+.footer-nav a:hover, .footer-row p a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+/* 24px tall link targets (WCAG 2.2 target size) */
+.footer-nav a { display: inline-block; padding-block: .2rem; }
+
+/* ---------- Page changes ---------- */
+/* Moving between pages on the same site (home and case studies, or pages within one tool site)
+   cross-fades instead of flashing white, and the header stays put. CSS only: browsers without
+   cross-document view transitions just load the next page as usual. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: page-nav; }
+  .site-header { view-transition-name: site-header; }
+  /* Only for page changes: the home page's in-page transitions (theme wipe, card details) keep their own. */
+  html:active-view-transition-type(page-nav)::view-transition-old(root) { animation: 120ms ease-out both page-out; }
+  html:active-view-transition-type(page-nav)::view-transition-new(root) { animation: 260ms cubic-bezier(.2, .7, .2, 1) both page-in; }
+  /* The home page's theme switch wipes the whole page, header included. */
+  .theme-wipe .site-header { view-transition-name: none; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }

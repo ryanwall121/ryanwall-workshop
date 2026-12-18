@@ -15,8 +15,7 @@ button { font: inherit; cursor: pointer; }
 .inspect-form[aria-busy="true"] button { opacity: .7; }
 .hint { font-size: .9rem; margin-top: .5rem; }
 .status { min-height: 1.6em; font-weight: 500; }
-.status[data-kind="error"] { color: #c62828; }
-@media (prefers-color-scheme: dark) { .status[data-kind="error"] { color: #ff8a80; } }
+.status[data-kind="error"] { color: #c62828; color: light-dark(#c62828, #ff8a80); }
 .status[data-kind="busy"]::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .5em; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -.05em; }
 @keyframes spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .status[data-kind="busy"]::before { animation: none; } }
@@ -98,3 +97,15 @@ pre { font: .8rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywher
 .headers { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .9rem; }
 .headers th, .headers td { text-align: left; vertical-align: top; padding: .4rem .5rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .headers th { font: 600 .85rem var(--mono); width: 14rem; }
+
+/* First screen: what the report covers, and a sample to look at before typing a URL. */
+.intro { margin-block: 1rem; }
+.intro[hidden] { display: none; }
+.intro-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+.intro-head h2 { font-size: 1.1rem; margin: 0; }
+.intro-head .ghost { font-weight: 600; min-height: 2.5rem; padding-inline: 1rem; border-color: var(--accent); color: var(--accent); }
+.intro-head .ghost:hover { background: var(--accent); color: var(--accent-ink, #fff); }
+.intro-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.intro-grid li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; color: var(--muted); font-size: .95rem; }
+.intro-grid strong { display: block; color: var(--text); margin-bottom: .15rem; }
+.status[data-kind="sample"] { padding: .6rem .9rem; border: 1px dashed var(--accent); border-radius: 8px; color: var(--text); font-size: .95rem; }

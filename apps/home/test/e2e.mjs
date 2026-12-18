@@ -254,7 +254,7 @@ await check('theme switch: wipes to dark, remembers it, and the next visit start
   delayMain = 600;
   try {
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.getAttribute('html', 'data-theme'), 'dark', 'theme-init.js set it before first paint');
+    assert.equal(await page.getAttribute('html', 'data-theme'), 'dark', 'site-theme.js set it before first paint');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(22, 24, 29)');
   } finally { delayMain = 0; }
   await page.screenshot({ path: join(shots, 'theme-dark.png') });

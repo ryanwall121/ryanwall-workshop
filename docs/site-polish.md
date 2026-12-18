@@ -55,3 +55,11 @@ host's home page.
 ### 2026-12-07: Manifest name too long for a phone home screen
 - **Found by:** The new test. "Real Estate Tools" is 17 characters; home screens cut labels off around 12.
 - **Fix:** `short_name` overrides in `make-icons.mjs` ("Real Estate", "Workshop").
+
+### 2026-12-13: Real estate hub had a stray `</ul></li>` after the last card
+- **Found by:** Adding screenshots to the hub cards. The Triple X card closed with `</li></ul>` and then an extra `</li>`, left over from an earlier edit. Browsers repaired it silently, so nothing looked wrong.
+- **Fix:** Removed the extra tags.
+
+### 2026-12-13: A theme picked on the home page didn't carry over to the subdomains
+- **Problem:** The choice was saved in `localStorage`, which is separate for every subdomain, and the subdomain pages had no switch of their own.
+- **Fix:** `site-theme.js` keeps the choice in a cookie on `ryanwallworkshop.com` that every subdomain can read, and the shared header now has the switch. `npm run headers` copies the file into each site; the header test fails if a copy drifts or a page loads it after its stylesheets.
