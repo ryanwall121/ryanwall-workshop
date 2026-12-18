@@ -21,6 +21,7 @@
     "sync:realestate": "node scripts/sync-realestate.mjs ../wealthbuilders-tools",
     "test:a11y": "node test/a11y.mjs",
     "test:lighthouse": "npx @lhci/cli@0.16 autorun",
+    "copy-check": "node scripts/copy-check/check.mjs",
     "pretest": "npm run build:components"
   },
   "devDependencies": {

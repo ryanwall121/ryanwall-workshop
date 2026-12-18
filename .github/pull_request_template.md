@@ -21,6 +21,7 @@
 - [ ] `npm test`
 - [ ] Browser tests for the sites above (`npm run test:e2e:home`, `test:e2e:seotools`, `test:realestate`)
 - [ ] `npm run test:a11y`
+- [ ] `npm run copy-check` if page text changed
 - [ ] Keyboard only: Tab through the change, focus is visible, nothing traps focus
 - [ ] Screen reader (NVDA on Windows) if the change adds or changes something interactive
 - [ ] Phone width (about 390 px) and dark mode
