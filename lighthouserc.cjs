@@ -3,7 +3,7 @@
 const site = process.env.SITE || 'home';
 const pages = {
   home: ['/', '/case-studies/', '/case-studies/homepage-speed/', '/case-studies/slow-database-query/', '/templates/article/'],
-  seotools: ['/', '/page-inspector/', '/local-business-schema/'],
+  seotools: ['/', '/page-inspector/', '/local-business-schema/', '/redirect-mapper/'],
   realestate: ['/', '/housing-market-map/', '/toolkit/', '/triple-x/'],
   // Built by Vite: run npm run build:components first (CI does).
   components: ['/', '/accordion/', '/tabs/', '/dialog/', '/cta-card/', '/testing/', '/wordpress/'],

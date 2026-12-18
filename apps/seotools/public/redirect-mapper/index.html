@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirect Mapper | Ryan Wall Workshop</title>
+  <meta name="description" content="Paste the old and new URL lists from a site migration and get a redirect map for .htaccess, Nginx, Cloudflare or the WordPress Redirection plugin.">
+  <link rel="canonical" href="https://seotools.ryanwallworkshop.com/redirect-mapper/">
+  <meta name="author" content="Ryan Wall">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Redirect Mapper">
+  <meta property="og:description" content="Paste the old and new URL lists from a site migration and get a redirect map for .htaccess, Nginx, Cloudflare or the WordPress Redirection plugin.">
+  <meta property="og:url" content="https://seotools.ryanwallworkshop.com/redirect-mapper/">
+  <meta property="og:image" content="https://seotools.ryanwallworkshop.com/redirect-mapper/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Redirect Mapper on Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://ryanwallworkshop.com/styles.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/redirect-mapper/mapper.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Redirect Mapper",
+    "url": "https://seotools.ryanwallworkshop.com/redirect-mapper/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "author": { "@id": "https://ryanwallworkshop.com/#ryan", "@type": "Person", "name": "Ryan Wall", "url": "https://ryanwallworkshop.com/" }
+  }
+  </script>
+  <script src="/redirect-mapper/js/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <!-- site-header {"local":[["SEO Tools","/"]]} -->
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand brand-short" href="https://ryanwallworkshop.com/" aria-label="Ryan Wall Workshop home">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <ul class="nav">
+          <li><a href="/">SEO Tools</a></li>
+          <li><a href="https://ryanwallworkshop.com/#tools">All tools</a></li>
+          <li class="nav-wide"><a href="https://ryanwallworkshop.com/case-studies/">Case studies</a></li>
+          <li><a href="https://ryanwallworkshop.com/#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <!-- /site-header -->
+
+  <main id="main" class="wrap section-tight">
+    <h1>Redirect Mapper</h1>
+    <p class="lede">For a site migration: paste the URL list from the old site and the one from the new site. Redirect Mapper pairs them up, scores each pair, lets you fix the ones it got wrong and writes the redirects for your server or plugin.</p>
+
+    <form id="rm-form" class="rm-form" autocomplete="off">
+      <div class="rm-lists">
+        <div class="rm-list" data-side="old">
+          <div class="rm-list-head">
+            <label for="rm-old">Old URLs</label>
+            <span class="rm-count muted" id="rm-old-count" aria-live="polite"></span>
+          </div>
+          <textarea id="rm-old" spellcheck="false" wrap="off" placeholder="https://www.example.com/services/roof-repair/&#10;https://www.example.com/2019/05/hail-damage-guide/&#10;/?page_id=42"></textarea>
+          <label class="rm-file ghost">Open a file<input type="file" accept=".txt,.csv,.tsv,.xml,text/plain,text/csv,application/xml" data-for="rm-old"></label>
+        </div>
+        <div class="rm-list" data-side="new">
+          <div class="rm-list-head">
+            <label for="rm-new">New URLs</label>
+            <span class="rm-count muted" id="rm-new-count" aria-live="polite"></span>
+          </div>
+          <textarea id="rm-new" spellcheck="false" wrap="off" placeholder="https://example.com/roof-repair/&#10;https://example.com/blog/hail-damage/"></textarea>
+          <label class="rm-file ghost">Open a file<input type="file" accept=".txt,.csv,.tsv,.xml,text/plain,text/csv,application/xml" data-for="rm-new"></label>
+        </div>
+      </div>
+      <p class="hint muted">One URL per line, or paste a sitemap.xml or a crawler export with an Address column. You can also drop a file on either box. The lists stay in this browser.</p>
+
+      <div class="rm-actions">
+        <button type="submit" class="rm-primary">Match URLs</button>
+        <button type="button" class="link-button" id="rm-sample">Try it with sample lists</button>
+        <button type="button" class="link-button" id="rm-clear">Clear everything</button>
+      </div>
+    </form>
+
+    <div class="rm-status-row">
+      <p id="rm-status" class="status" role="status" aria-live="polite"></p>
+      <progress id="rm-progress" max="1" value="0" hidden></progress>
+    </div>
+
+    <section id="rm-results" class="rm-results" hidden aria-labelledby="rm-results-title">
+      <div class="panel">
+        <h2 id="rm-results-title" tabindex="-1">Matches</h2>
+        <ul class="rm-summary" id="rm-summary"></ul>
+
+        <details class="rm-settings">
+          <summary>Settings</summary>
+          <div class="rm-settings-grid">
+            <label>Redirect type
+              <select id="rm-code">
+                <option value="301">301 Moved Permanently</option>
+                <option value="308">308 Permanent Redirect</option>
+                <option value="302">302 Found (temporary)</option>
+                <option value="307">307 Temporary Redirect</option>
+              </select>
+            </label>
+            <label>Lowest score that counts as a match: <output id="rm-cutoff-out">50</output>
+              <input type="range" id="rm-cutoff" min="20" max="95" step="5" value="50">
+            </label>
+            <label>Old site domain <span class="muted">(for Bulk Redirects, when the old list has paths only)</span>
+              <input type="text" id="rm-oldhost" placeholder="www.example.com" spellcheck="false">
+            </label>
+            <label>Send unmatched URLs to <span class="muted">(optional)</span>
+              <input type="text" id="rm-fallback" placeholder="/services/" spellcheck="false">
+            </label>
+          </div>
+          <p class="hint muted">Google has said it treats a pile of redirects to the home page as soft 404s. If you use a catch-all, point it at the closest category page, or leave unmatched pages out and let them 404.</p>
+        </details>
+
+        <div class="rm-toolbar">
+          <div class="rm-filters" role="group" aria-label="Show">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="review" aria-pressed="false">Needs a look</button>
+            <button type="button" data-filter="none" aria-pressed="false">Unmatched</button>
+            <button type="button" data-filter="high" aria-pressed="false">Confident</button>
+          </div>
+          <label class="rm-find"><span class="visually-hidden">Filter rows</span>
+            <input type="search" id="rm-find" placeholder="Filter rows" spellcheck="false">
+          </label>
+        </div>
+
+        <div class="rm-table-wrap">
+          <table class="rm-table">
+            <caption class="visually-hidden">Old URLs and the new URL each one redirects to</caption>
+            <thead><tr><th scope="col">Old URL</th><th scope="col">Redirects to</th><th scope="col">Score</th><th scope="col"><span class="visually-hidden">Change</span></th></tr></thead>
+            <tbody id="rm-rows"></tbody>
+          </table>
+        </div>
+        <p class="rm-more-row"><button type="button" class="ghost" id="rm-more" hidden>Show more</button> <span id="rm-shown" class="muted small"></span></p>
+      </div>
+
+      <div class="panel">
+        <h2>Export</h2>
+        <div class="rm-tabs" role="tablist" aria-label="Format" id="rm-tabs"></div>
+        <div role="tabpanel" id="rm-panel" class="rm-panel" tabindex="0">
+          <p id="rm-where" class="rm-where"></p>
+          <ul id="rm-notes" class="rm-notes"></ul>
+          <div class="rm-out-actions">
+            <button type="button" class="rm-primary" id="rm-download">Download</button>
+            <button type="button" class="ghost" id="rm-copy">Copy</button>
+            <button type="button" class="ghost" id="rm-unmatched">Download unmatched list</button>
+          </div>
+          <pre class="rm-out" id="rm-out" tabindex="0" role="region" aria-label="Export preview"></pre>
+          <details id="rm-skipped" class="rm-skipped" hidden>
+            <summary></summary>
+            <ul></ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="rm-about" aria-labelledby="rm-how">
+      <h2 id="rm-how">How it scores a match</h2>
+      <ul>
+        <li><b>Same path</b> scores 100. Case, a trailing slash and <code>index.html</code> don't count as differences.</li>
+        <li><b>Same slug</b> scores 95 or more: the last part of the path is the same, only the folders moved (<code>/services/roof-repair/</code> to <code>/roof-repair/</code>).</li>
+        <li><b>Shared words</b> covers the rest. Rare words count for more than common ones, so "gutter" outweighs "services". Plurals and "-ing" are folded, WordPress date folders are ignored, and a letter-by-letter comparison of the slugs catches typos.</li>
+      </ul>
+      <p>Old URLs that only differ by a query string, like <code>/?page_id=42</code>, have nothing to match on. They show up as unmatched so you can pick a target by hand. The matching runs in a background thread, so a list of 10,000 URLs won't lock up the page.</p>
+    </section>
+  </main>
+
+  <dialog id="rm-pick" class="rm-pick" aria-labelledby="rm-pick-title">
+    <form method="dialog" class="rm-pick-inner">
+      <h2 id="rm-pick-title" class="small-head">Redirect <span id="rm-pick-old" class="break"></span> to</h2>
+      <label for="rm-pick-q" class="visually-hidden">Search new URLs or type a URL</label>
+      <input id="rm-pick-q" type="text" role="combobox" aria-expanded="true" aria-controls="rm-pick-list" aria-autocomplete="list" spellcheck="false" placeholder="Search the new URLs, or type any URL">
+      <ul id="rm-pick-list" role="listbox" aria-label="New URLs"></ul>
+      <div class="rm-pick-foot">
+        <button type="button" class="link-button" id="rm-pick-none">Leave it unmatched</button>
+        <button type="button" class="link-button" id="rm-pick-auto" hidden>Go back to the automatic match</button>
+        <button value="cancel" class="ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Built by <a href="https://ryanwallworkshop.com/">Ryan Wall</a></p>
+    </div>
+  </footer>
+</body>
+</html>
