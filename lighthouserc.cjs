@@ -2,7 +2,7 @@
 // Each page loads 3 times on a simulated mid-range phone and the middle run counts, since one run can be noisy.
 const site = process.env.SITE || 'home';
 const pages = {
-  home: ['/', '/case-studies/', '/case-studies/homepage-speed/', '/case-studies/slow-database-query/', '/templates/article/'],
+  home: ['/', '/case-studies/', '/case-studies/homepage-speed/', '/case-studies/slow-database-query/', '/templates/article/', '/templates/landing/'],
   seotools: ['/', '/page-inspector/', '/local-business-schema/', '/redirect-mapper/'],
   realestate: ['/', '/housing-market-map/', '/toolkit/', '/triple-x/'],
   // Built by Vite: run npm run build:components first (CI does).

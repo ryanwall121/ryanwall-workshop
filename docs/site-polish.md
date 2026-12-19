@@ -29,7 +29,7 @@ host's home page.
 ## Still open
 
 - **HSTS** is on, `max-age=86400` (one day), in every site's `_headers`. Always Use HTTPS is already on in Cloudflare. Raise the lifetime later if nothing breaks. No `includeSubDomains` yet, so each host opts in on its own.
-- **security.txt** needs a contact address for security reports. Skipped until there is one.
+- **security.txt** is on every site at `/.well-known/security.txt`. Reports go to `ryanwall.biz@gmail.com`. The file expires 2027-06-18, so it needs a new date before then.
 - **Person structured data** on the home page has only the name and URL. `sameAs` links (GitHub,
   LinkedIn) and a job title can go in once Ryan's bio and links are final.
 

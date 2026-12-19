@@ -1,7 +1,7 @@
 // "This page, measured": reads this page's own Core Web Vitals and network cost with
 // PerformanceObserver and draws them into the #metrics panel as they change.
 // Nothing leaves the browser. The math lives in vitals.js; this file is the plumbing.
-import { rate, format, position, clsFromShifts, inpFromEvents, bytes } from './vitals.js';
+import { rate, format, position, clsFromShifts, inpFromEvents, tbtFromTasks, bytes } from './vitals.js';
 
 const LABELS = { 'good': 'Good', 'needs-improvement': 'Needs work', 'poor': 'Poor' };
 
@@ -57,6 +57,21 @@ export function startMetrics(root) {
     observe('first-input', inp);
     show('INP', null, 'Click something');
   } else unsupported('INP');
+
+  // Saturation: how long the main thread was busy past a single frame.
+  const tasks = [];
+  if (observe('longtask', (es) => { tasks.push(...es); show('TBT', tbtFromTasks(tasks)); })) show('TBT', 0);
+  else unsupported('TBT');
+
+  // Errors stay on this page. Nothing is reported to a server.
+  const errors = root.querySelector('[data-errors]');
+  let errorCount = 0;
+  const noteError = () => {
+    errorCount += 1;
+    if (errors) errors.textContent = `JavaScript errors on this visit: ${errorCount}. The count stays in this browser.`;
+  };
+  window.addEventListener('error', noteError);
+  window.addEventListener('unhandledrejection', noteError);
 
   // Page weight. transferSize is 0 for cached files, which is worth saying out loud.
   const weight = root.querySelector('[data-weight]');

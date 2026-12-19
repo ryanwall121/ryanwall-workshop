@@ -250,6 +250,21 @@ test('real estate site deploys no pipeline output, no oversized files and no old
   }
 });
 
+test('every site publishes security.txt with the report address and an expiry', async () => {
+  const files = {
+    home: join(apps, 'home', 'public', '.well-known', 'security.txt'),
+    seotools: join(apps, 'seotools', 'public', '.well-known', 'security.txt'),
+    realestate: join(apps, 'realestate', 'public', '.well-known', 'security.txt'),
+    components: join(apps, 'components', 'static', '.well-known', 'security.txt'),
+  };
+  for (const [site, file] of Object.entries(files)) {
+    const text = await readFile(file, 'utf8');
+    assert.match(text, /^Contact: mailto:ryanwall\.biz@gmail\.com$/m, `${site} security.txt contact`);
+    assert.match(text, /^Expires: 2027-06-18T00:00:00\.000Z$/m, `${site} security.txt expiry`);
+    assert.match(text, new RegExp(`^Canonical: https://${hostOf(site).replace(/\./g, '\\.')}/\\.well-known/security\\.txt$`, 'm'), `${site} security.txt canonical`);
+  }
+});
+
 test('real estate site stays out of search results until WealthBuilders approves', async () => {
   const headers = await readFile(join(apps, 'realestate', 'public', '_headers'), 'utf8');
   // Under the site-wide /* rule, so every page and file gets it.

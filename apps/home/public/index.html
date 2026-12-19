@@ -310,7 +310,7 @@
           <div class="card-main">
             <p class="card-kicker">Accessibility</p>
             <h3><a class="card-link" href="https://components.ryanwallworkshop.com/" data-piece="components">Component Library</a></h3>
-            <p>An accordion, tabs, a modal dialog and a CTA card built to WCAG 2.2 AA, with docs, keyboard tests and a WordPress block. <a href="/templates/article/">Sample article</a> built from the same pieces.</p>
+            <p>An accordion, tabs, a modal dialog and a CTA card built to WCAG 2.2 AA, with docs, keyboard tests and a WordPress block. <a href="/templates/article/">Sample article</a> and a <a href="/templates/landing/">campaign page</a> built from the same pieces.</p>
           </div>
           <ul class="tags" aria-label="Built with">
             <li>Vite</li><li>Custom elements</li><li>WordPress block</li>
@@ -392,7 +392,13 @@
               <span class="m-value">–</span><span class="m-rating">Waiting</span>
               <span class="m-track" aria-hidden="true"><span class="m-marker"></span></span>
             </li>
+            <li data-metric="TBT" data-state="waiting">
+              <span class="m-name"><abbr title="Total Blocking Time">TBT</abbr> <span class="muted">main thread busy past one frame</span></span>
+              <span class="m-value">–</span><span class="m-rating">Waiting</span>
+              <span class="m-track" aria-hidden="true"><span class="m-marker"></span></span>
+            </li>
           </ul>
+          <p class="muted small" data-errors>JavaScript errors on this visit: 0. The count stays in this browser.</p>
           <p class="muted small" data-weight>Turn on JavaScript to see the numbers. Ironic, I know.</p>
           <p class="muted small"><span data-fps>The dot field above is drawn in a Web Worker.</span> Cloudflare Web Analytics counts visits and page speed here, without cookies. The only cookie on the site remembers light or dark mode if you pick one, and no server reads it. Nothing else on the page is sent anywhere.</p>
         </div>
@@ -401,7 +407,7 @@
           <h3>How the page does it</h3>
           <dl>
             <dt>The numbers</dt>
-            <dd><code>PerformanceObserver</code> reads paint, layout shift and event timing entries. CLS uses session windows and INP groups events by interaction, the same way Chrome measures them for Google's field data.</dd>
+            <dd><code>PerformanceObserver</code> reads paint, layout shift, event timing and long tasks. CLS uses session windows and INP groups events by interaction, the same way Chrome measures them for Google's field data. Long tasks add up the main-thread time past 50 ms. JavaScript errors are counted on the page and are not sent anywhere.</dd>
             <dt>The search</dt>
             <dd>Press <kbd data-mod-key>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>. A fuzzy matcher scores every alignment of your letters with a small dynamic program, favoring word starts and runs. It builds its list from the page, so new tools show up without extra code.</dd>
             <dt>Accessibility</dt>

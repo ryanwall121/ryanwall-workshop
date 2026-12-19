@@ -21,6 +21,8 @@
   Cache-Control: public, max-age=86400
 /*.png
   Cache-Control: public, max-age=86400
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
 /shots/*
   Cache-Control: public, max-age=86400
 # The font file never changes under the same name, so it can be cached for a year.
@@ -51,4 +53,6 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 # The article template loads the shared component library from its own host.
 /templates/article/
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://components.ryanwallworkshop.com; style-src 'self' https://components.ryanwallworkshop.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/templates/landing/
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://components.ryanwallworkshop.com; style-src 'self' https://components.ryanwallworkshop.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

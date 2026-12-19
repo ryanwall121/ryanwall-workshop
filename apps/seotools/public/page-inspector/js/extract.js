@@ -11,6 +11,21 @@ function resolve(href, base) {
   try { return new URL(href, base).href; } catch { return null; }
 }
 
+/** One row per script host. `thirdParty` is false when the host is the page's own. */
+export function scriptHosts(srcs, pageHost) {
+  const page = String(pageHost || '').replace(/^www\./, '');
+  const counts = new Map();
+  for (const src of srcs) {
+    let host = '';
+    try { host = new URL(src).hostname.replace(/^www\./, ''); } catch { continue; }
+    if (!host) continue;
+    counts.set(host, (counts.get(host) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([host, count]) => ({ host, count, thirdParty: host !== page }))
+    .sort((a, b) => b.count - a.count || a.host.localeCompare(b.host));
+}
+
 export function extractFacts(doc, pageUrl) {
   const $ = (sel) => doc.querySelector(sel);
   const $$ = (sel) => [...doc.querySelectorAll(sel)];
@@ -60,6 +75,7 @@ export function extractFacts(doc, pageUrl) {
   const blockingScripts = headScripts
     .filter((s) => !s.hasAttribute('async') && !s.hasAttribute('defer') && s.getAttribute('type') !== 'module')
     .map((s) => resolve(s.getAttribute('src'), base));
+  const scriptSrcs = $$('script[src]').map((s) => resolve(s.getAttribute('src'), base)).filter(Boolean);
 
   const mixedContent = isHttps
     ? $$('script[src], link[rel~="stylesheet"][href], img[src], iframe[src], source[src], video[src], audio[src]')
@@ -99,7 +115,7 @@ export function extractFacts(doc, pageUrl) {
     hreflang: $$('link[rel="alternate"][hreflang]').map((l) => ({ lang: l.getAttribute('hreflang'), href: resolve(l.getAttribute('href'), base) })),
     jsonLd: $$('script[type="application/ld+json" i]').map((s) => s.textContent),
     microdataTypes: [...new Set($$('[itemtype]').map((el) => el.getAttribute('itemtype').split('/').pop()))],
-    scripts: { total: $$('script[src]').length, inline: $$('script:not([src])').length, blocking: blockingScripts },
+    scripts: { total: scriptSrcs.length, inline: $$('script:not([src])').length, blocking: blockingScripts, hosts: scriptHosts(scriptSrcs, host) },
     stylesheets: $$('link[rel~="stylesheet"]').length,
     mixedContent,
     wordCount: bodyText ? bodyText.split(' ').length : 0,
