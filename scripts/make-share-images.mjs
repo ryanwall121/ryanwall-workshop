@@ -32,6 +32,7 @@ export const PAGES = [
   ['home', '/case-studies/homepage-speed/', 'Case study', 'Speeding up a 12-second WordPress homepage', 'From a 12.2 second load to 1.69, without the $48,000 outside quote.'],
   ['home', '/case-studies/white-screen/', 'Case study', 'Fixing intermittent white screens on a WordPress site', 'Truncated HTML, a crashing inline script, a cached broken page and Bootstrap twice.'],
   ['home', '/templates/article/', 'Template', 'Article template', 'One article page built from the shared components, with the structured data it carries.'],
+  ['home', '/templates/landing/', 'Template', 'Campaign page', 'One short page: a single action, a dialog, and questions that stay in the HTML.'],
   ['components', '/', 'Ryan Wall Workshop', 'Component Library', 'Accessible accordion, tabs, dialog and CTA card, with keyboard and screen reader notes.'],
 ];
 

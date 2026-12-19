@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rate, clsFromShifts, inpFromEvents, format, position, bytes } from '../public/js/vitals.js';
+import { rate, clsFromShifts, inpFromEvents, tbtFromTasks, format, position, bytes } from '../public/js/vitals.js';
 
 test('rate uses inclusive "good" and "needs improvement" boundaries', () => {
   assert.equal(rate('LCP', 2500), 'good');
@@ -33,6 +33,14 @@ test('CLS starts a new window once a window spans 5 seconds', () => {
 test('CLS ignores shifts right after user input', () => {
   assert.equal(clsFromShifts([{ value: 0.4, startTime: 10, hadRecentInput: true }]), 0);
   assert.equal(clsFromShifts([]), 0);
+});
+
+test('TBT counts only the part of a long task past 50 ms', () => {
+  assert.equal(tbtFromTasks([]), 0);
+  assert.equal(tbtFromTasks([{ duration: 50 }, { duration: 80 }, { duration: 200 }]), 180);
+  assert.equal(rate('TBT', 200), 'good');
+  assert.equal(rate('TBT', 201), 'needs-improvement');
+  assert.equal(rate('TBT', 601), 'poor');
 });
 
 test('INP counts each interaction once, at its slowest event', () => {

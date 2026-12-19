@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign page | Ryan Wall Workshop</title>
+  <meta name="description" content="A short campaign page built from the shared components: one action, a dialog for the extra detail, and questions that stay in the HTML.">
+  <link rel="canonical" href="https://ryanwallworkshop.com/templates/landing/">
+  <meta name="author" content="Ryan Wall">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ryan Wall Workshop">
+  <meta property="og:title" content="Campaign page">
+  <meta property="og:description" content="A short campaign page built from the shared components: one action, a dialog for the extra detail, and questions that stay in the HTML.">
+  <meta property="og:url" content="https://ryanwallworkshop.com/templates/landing/">
+  <meta property="og:image" content="https://ryanwallworkshop.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ryan Wall Workshop">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <script src="/site-theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/templates/article/article.css">
+  <link rel="stylesheet" href="https://components.ryanwallworkshop.com/lib/rw-components.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ryanwallworkshop.com/templates/landing/#breadcrumbs",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ryanwallworkshop.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Campaign page", "item": "https://ryanwallworkshop.com/templates/landing/" }
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://ryanwallworkshop.com/templates/landing/#page",
+        "name": "Campaign page",
+        "description": "A short campaign page built from the shared components: one action, a dialog for the extra detail, and questions that stay in the HTML.",
+        "url": "https://ryanwallworkshop.com/templates/landing/",
+        "inLanguage": "en-US",
+        "isPartOf": { "@id": "https://ryanwallworkshop.com/#website" }
+      }
+    ]
+  }
+  </script>
+  <script src="/js/header.js" type="module"></script>
+  <script src="https://components.ryanwallworkshop.com/lib/rw-components.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- site-header -->
+  <header class="site-header" data-sticky>
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="Ryan Wall Workshop home">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span>Ryan Wall <em>Workshop</em></span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <ul class="nav">
+          <li><a href="/#tools">Tools</a></li>
+          <li class="nav-wide"><a href="/case-studies/">Case studies</a></li>
+          <li><a href="/#about">About</a></li>
+        </ul>
+        <button type="button" class="icon-btn" data-theme-toggle hidden aria-label="Switch theme"><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu"><svg class="i-menu" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </nav>
+    </div>
+    <nav class="site-menu" id="site-menu" popover aria-label="Menu">
+      <ul>
+        <li><a href="/#tools">Tools</a></li>
+        <li><a href="/case-studies/">Case studies</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+  <!-- /site-header -->
+
+  <main id="main">
+    <article class="hero wrap prose">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> /
+        <span aria-current="page">Campaign page</span>
+      </nav>
+      <p class="eyebrow">Template</p>
+      <h1>One action, then the details can wait</h1>
+      <p class="lede">This is a sample campaign page. It uses the same accordion, tabs, dialog, and card as the <a href="/templates/article/">article template</a>. The page stays short. The extra explanation opens on request.</p>
+
+      <rw-dialog>
+        <button type="button" data-dialog-open>Read the publishing notes</button>
+        <dialog>
+          <h2>Publishing notes</h2>
+          <p>Change the headline and the button label. Leave one action on the page. Put rules, exceptions, and field lists in this dialog so the first screen does not become an article.</p>
+          <p>The dialog text is in the HTML. A reader without the script still has the button and the heading. The notes are not a form and nothing in them is submitted.</p>
+          <button type="button" data-dialog-close>Close</button>
+        </dialog>
+      </rw-dialog>
+
+      <h2>What stays on the page</h2>
+      <rw-tabs label="Notes">
+        <div data-tabs-list>
+          <button type="button">For editors</button>
+          <button type="button">For developers</button>
+        </div>
+        <div data-tabs-panel>
+          <p>Write one headline and one next step. If a sentence does not help someone take that step, move it into the dialog or cut it. Questions at the bottom are for people who are not ready yet.</p>
+        </div>
+        <div data-tabs-panel>
+          <p>The pieces load from the component library. This page does not add FAQ structured data: the questions are notes for the people publishing the page, not questions a searcher asks the site.</p>
+        </div>
+      </rw-tabs>
+
+      <h2>Questions before you add a section</h2>
+      <rw-accordion single>
+        <h3><button type="button" aria-expanded="true">When does a campaign get its own page?</button></h3>
+        <div>
+          <p>When it has one action and a date, and the article template would bury that action under a story. The layout stays this one. A new campaign changes the words, not the components.</p>
+        </div>
+        <h3><button type="button" aria-expanded="false">What belongs in the dialog?</button></h3>
+        <div hidden>
+          <p>Rules, fine print, and the list of fields an editor is allowed to change. If most readers need it to decide, it is not dialog copy. Put it on the page.</p>
+        </div>
+      </rw-accordion>
+
+      <h2>The other page type</h2>
+      <article class="rw-cta">
+        <p class="rw-cta__kicker">When there is a story</p>
+        <h3 class="rw-cta__title">Article template</h3>
+        <p class="rw-cta__text">A longer page, with the questions in an FAQ and structured data that matches them.</p>
+        <a class="rw-cta__action" href="/templates/article/">Open the article template</a>
+      </article>
+
+      <aside class="editor-note">
+        <p class="eyebrow">For the person publishing</p>
+        <p>Use this page when the visit has one job. Use the article template when the visit is there to read. Both pages pull from the same four components.</p>
+      </aside>
+    </article>
+  </main>
+
+  <!-- site-footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>&copy; 2026 <a href="/">Ryan Wall</a></p>
+      <nav aria-label="Workshop sites">
+        <ul class="footer-nav">
+          <li><a href="/#tools">Tools</a></li>
+          <li><a href="/case-studies/">Case studies</a></li>
+          <li><a href="https://seotools.ryanwallworkshop.com/">SEO tools</a></li>
+          <li><a href="https://realestate.ryanwallworkshop.com/">Real estate tools</a></li>
+          <li><a href="https://components.ryanwallworkshop.com/">Component Library</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <!-- /site-footer -->
+</body>
+</html>

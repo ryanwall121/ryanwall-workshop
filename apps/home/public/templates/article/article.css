@@ -16,3 +16,28 @@
   max-width: 40rem;
 }
 .editor-note p { margin: .4rem 0 0; color: var(--muted); }
+
+.prose [data-dialog-open] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: .25rem;
+  padding: .55rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 650 1rem/1 var(--font);
+  cursor: pointer;
+}
+.prose [data-dialog-open]:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.prose [data-dialog-close] {
+  margin-top: 1rem;
+  min-height: 2.75rem;
+  padding: .4rem .9rem;
+  font: inherit;
+  cursor: pointer;
+}
