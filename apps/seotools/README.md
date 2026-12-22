@@ -41,7 +41,7 @@ A URL fetcher on the public internet is a classic SSRF target. Layers, in order:
 5. Only an allowlist of response headers is passed back (no `set-cookie`).
 6. The page has a strict Content-Security-Policy, all page content is inserted as text, never HTML, and DOMParser doesn't run scripts.
 
-Not covered in code: a script outside a browser can still call `/api/fetch` directly. Add a Cloudflare rate limiting rule on `/api/*` (setup step 7 below).
+A script outside a browser can still call `/api/fetch` directly. The Worker already limits that to 20 inspections per IP per minute (`FETCH_LIMIT` in `wrangler.jsonc`). The 21st call returns 429. A dashboard WAF rule is optional extra cover, not the only limit. Setup step 7 below is that optional rule.
 
 ## Local Business Schema Builder
 
@@ -111,4 +111,4 @@ What broke along the way: [FIXLOG.md](FIXLOG.md).
 
 Same as any sample site in [docs/cloudflare-setup.md](../../docs/cloudflare-setup.md) (Worker name `rww-seotools`, root directory `apps/seotools`, custom domain `seotools.ryanwallworkshop.com`), plus:
 
-7. **Rate limit the fetcher.** Dashboard > ryanwallworkshop.com > **Security** > **WAF** > **Rate limiting rules** > **Create rule**. If incoming requests match: Hostname equals `seotools.ryanwallworkshop.com` AND URI Path starts with `/api/`. Characteristics: IP. When rate exceeds: 20 requests per 1 minute (the free plan's options may differ; pick the closest). Action: Block for 1 minute. Deploy.
+7. **Optional dashboard rate limit.** The Worker already rate-limits `/api/fetch`. If you also want a WAF rule in front of it: Dashboard > ryanwallworkshop.com > **Security** > **WAF** > **Rate limiting rules** > **Create rule**. If incoming requests match: Hostname equals `seotools.ryanwallworkshop.com` AND URI Path starts with `/api/`. Characteristics: IP. When rate exceeds: 20 requests per 1 minute (the free plan's options may differ; pick the closest). Action: Block for 1 minute. Deploy.

@@ -11,6 +11,7 @@
 - [ ] Home (ryanwallworkshop.com)
 - [ ] SEO Tools (seotools.)
 - [ ] Real Estate Tools (realestate.)
+- [ ] Component Library (components.)
 - [ ] Shared files (`apps/home/public/styles.css`, `_template`): check every site, not just the one you changed
 - [ ] None (docs, tests, CI)
 
@@ -19,7 +20,7 @@
 <!-- What you ran and what you looked at. "npm test passed" plus what you checked by hand. -->
 
 - [ ] `npm test`
-- [ ] Browser tests for the sites above (`npm run test:e2e:home`, `test:e2e:seotools`, `test:realestate`)
+- [ ] Browser tests for the sites above (`npm run test:e2e:home`, `test:e2e:case-studies`, `test:e2e:seotools`, `test:e2e:schema-builder`, `test:e2e:redirects`, `test:realestate`, `test:e2e:components`)
 - [ ] `npm run test:a11y`
 - [ ] `npm run copy-check` if page text changed
 - [ ] Keyboard only: Tab through the change, focus is visible, nothing traps focus
