@@ -2,7 +2,7 @@
 
 Source for [ryanwallworkshop.com](https://ryanwallworkshop.com/) and the small JavaScript sites that live on its subdomains.
 
-Plain HTML, CSS and JavaScript. No framework and no build step. Each site is a static-only [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/) that deploys on every push to `main`.
+Plain HTML, CSS and JavaScript. No framework. Most sites have no build step. The Component Library is built with Vite (`npm run build:components`). Each site is a [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/) that deploys on every push to `main`. SEO Tools is the one site with a Worker script.
 
 ## Layout
 
@@ -20,6 +20,9 @@ apps/
     FIXLOG.md           what broke and how it was fixed
       404.html, robots.txt, sitemap.xml, _headers, og.png
       favicon.svg/.ico, apple-touch-icon.png, icon-*.png, site.webmanifest  (npm run icons)
+  seotools/             seotools.ryanwallworkshop.com (Page Inspector, Schema Builder, Redirect Mapper)
+  realestate/           realestate.ryanwallworkshop.com (copied from wealthbuilders-tools)
+  components/           components.ryanwallworkshop.com (Vite build; public/ is gitignored)
   _template/            starting point for each new sample site
   <slug>/               one folder per sample site -> <slug>.ryanwallworkshop.com
 scripts/
@@ -54,8 +57,10 @@ That creates `apps/snowball/` with its own `wrangler.jsonc` (Worker name `rww-sn
 
 | Site | What it is |
 |---|---|
-| [apps/realestate](apps/realestate/) | Real Estate Tools: market map, toolkit, Triple X planner, calculator. Copied from wealthbuilders-tools by `npm run sync:realestate`; edit them there. |
-| [apps/seotools](apps/seotools/) | SEO Tools hub, starting with Page Inspector at `/page-inspector/`. The one site with a Worker script: `/api/fetch` fetches pages for the browser to analyze. |
+| [apps/home](apps/home/) | Home page: tools, case studies, and a live Core Web Vitals panel. |
+| [apps/seotools](apps/seotools/) | SEO Tools: Page Inspector, Local Business Schema Builder, and Redirect Mapper. The one site with a Worker script: `/api/fetch` fetches pages for Page Inspector. |
+| [apps/realestate](apps/realestate/) | Real Estate Tools: market map, toolkit, Triple X planner. Copied from wealthbuilders-tools by `npm run sync:realestate`; edit them there. The old calculator is retired: `/calculator/` redirects to the toolkit. |
+| [apps/components](apps/components/) | Component Library: accordion, tabs, dialog, CTA card. Build with `npm run build:components` before the pages exist. |
 
 ## Run locally
 
@@ -67,10 +72,15 @@ Any static server works, for example `npx serve apps/home/public`. To run it the
 npm install            # once, for Playwright
 npm test               # unit tests for every site, plus test/site-polish.test.js (titles, canonicals, share images, icons on every page)
 npm run test:e2e:home  # home page in a real browser, with the production CSP applied
+npm run test:e2e:case-studies  # the three case study pages in a real browser
 npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at a fixture page
+npm run test:e2e:schema-builder  # Local Business Schema Builder in a real browser
+npm run test:e2e:redirects # Redirect Mapper in a real browser
 npm run test:realestate   # every real estate page in a real browser, with the production CSP applied
+npm run build:components && npm run test:e2e:components  # Component Library keyboard, reflow and forced colors
 npm run test:a11y         # axe-core accessibility scan of every page, light and dark mode (WCAG 2.2 AA)
-SITE=home npm run test:lighthouse   # Lighthouse scores and Core Web Vitals limits (home, seotools or realestate)
+npm run copy-check        # flags AI writing tells in page text
+SITE=home npm run test:lighthouse   # Lighthouse scores and Core Web Vitals limits (home, seotools, realestate or components)
 ```
 
 CI runs all of these on every pull request.
