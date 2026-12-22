@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-21: The home 404 page had no Content-Security-Policy
+- **Symptom:** A missing path on ryanwallworkshop.com returned the custom 404 with HSTS and the other security headers, but no Content-Security-Policy. The home page itself sent one. The SEO Tools, real estate, and Component Library 404s already sent theirs.
+- **Found by:** Comparing live 404 responses across the four sites. Home `_headers` set the policy only on `/` and a few named pages, so a path that matched none of those got the `/*` headers and nothing else.
+- **Cause:** The policy was attached to `/` so the home page's Web Worker was allowed. Unknown paths never matched that rule.
+- **Fix:** The home policy now sits on `/*`. Case study pages and the article template detach that policy and set their own, because Cloudflare joins a header when two matching rules both set it. The home, case study, and article browser tests read the policy from the new lines.
+- **Limit:** The live 404 keeps the old headers until this change is merged and the home Worker deploys.
+
 ### 2026-12-09: AI writing tells in the case study copy got past review
 - **Symptom:** Two case studies still had lines that read like a chatbot wrote them: "The solution? Stop streamlining. Start removing." and "The real question became..." in the speed study, and "The solution? One index." in the database study.
 - **Found by:** The new copy check (`npm run copy-check`, CI job "Copy check"). Its first run on `main` listed those 4 hits across 13 pages, with file and line. The real estate pages came back clean.
