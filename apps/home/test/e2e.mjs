@@ -407,6 +407,7 @@ await check('works with JavaScript off', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   assert.equal(await page.textContent('h1'), 'I\'m Ryan. I\u00a0build things for the web.');
   assert.equal(await page.getAttribute('#project-grid .card-link', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
+  assert.equal(await page.locator('text=The first tools are still on the bench').count(), 0, 'no empty-state line once tools are listed');
   assert.ok(await page.$eval('#palette-open', (b) => b.hidden), 'palette button stays hidden without JS');
   assert.ok(await page.$eval('#theme-toggle', (b) => b.hidden), 'theme button stays hidden without JS');
   assert.equal(await page.locator('[data-details]:visible, [data-xray-toggle]:visible').count(), 0, 'no buttons that would do nothing');

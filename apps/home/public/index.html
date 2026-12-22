@@ -87,6 +87,32 @@
             "position": 3,
             "item": {
               "@type": "WebApplication",
+              "name": "Local Business Schema Builder",
+              "url": "https://seotools.ryanwallworkshop.com/local-business-schema/",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "@type": "WebApplication",
+              "name": "Redirect Mapper",
+              "url": "https://seotools.ryanwallworkshop.com/redirect-mapper/",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "item": {
+              "@type": "WebApplication",
               "name": "Stewardship Toolkit",
               "url": "https://realestate.ryanwallworkshop.com/toolkit/",
               "applicationCategory": "FinanceApplication",
@@ -97,7 +123,7 @@
           },
           {
             "@type": "ListItem",
-            "position": 4,
+            "position": 6,
             "item": {
               "@type": "WebApplication",
               "name": "Triple X Factor planner",
@@ -110,7 +136,7 @@
           },
           {
             "@type": "ListItem",
-            "position": 5,
+            "position": 7,
             "item": {
               "@type": "WebApplication",
               "name": "Component Library",
@@ -265,6 +291,48 @@
           </template>
         </li>
         <li class="card">
+          <img class="card-shot" src="/shots/schema.webp" alt="" width="960" height="600" loading="lazy">
+          <div class="card-main">
+            <p class="card-kicker">Technical SEO</p>
+            <h3><a class="card-link" href="https://seotools.ryanwallworkshop.com/local-business-schema/" data-piece="schema">Local Business Schema Builder</a></h3>
+            <p>Fill in a contractor's details and copy LocalBusiness JSON-LD. The checks run as you type and name the Google or schema.org rule behind each one.</p>
+          </div>
+          <ul class="tags" aria-label="Built with">
+            <li>CompressionStream</li><li>&lt;dialog&gt;</li><li>localStorage</li>
+          </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>The form writes the markup.</strong> You fill in the business, and the page builds LocalBusiness JSON-LD from that, including hours, service area and coordinates.</li>
+              <li><strong>Each check names its source.</strong> Required Google fields are marked Fix, recommended ones Check. schema.org type errors are separate, and common practice is labeled as a habit.</li>
+              <li><strong>It can load markup already on a site.</strong> Paste a script tag and it fills the form, using the same JSON-LD parser as Page Inspector.</li>
+              <li><strong>The data stays in the browser.</strong> The form saves on this device. Share links put the data after the #, which browsers do not send to servers.</li>
+            </ul>
+          </template>
+        </li>
+        <li class="card">
+          <img class="card-shot" src="/shots/redirects.webp" alt="" width="960" height="600" loading="lazy">
+          <div class="card-main">
+            <p class="card-kicker">Technical SEO</p>
+            <h3><a class="card-link" href="https://seotools.ryanwallworkshop.com/redirect-mapper/" data-piece="redirects">Redirect Mapper</a></h3>
+            <p>Paste the old and new URL lists from a site migration. It pairs them, scores each pair, and writes redirects for Apache, Nginx, Cloudflare or the WordPress Redirection plugin.</p>
+          </div>
+          <ul class="tags" aria-label="Built with">
+            <li>Web Worker</li><li>Inverted index</li><li>Fuzzy search</li>
+          </ul>
+          <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+          <template class="card-notes">
+            <h3>How it's built</h3>
+            <ul>
+              <li><strong>Matching runs off the main thread.</strong> A Web Worker pairs the lists, so a few thousand URLs do not freeze the page while it scores them.</li>
+              <li><strong>It looks up likely pairs first.</strong> An inverted index finds URLs that share words, then a fuzzy score ranks those pairs so you can fix the weak ones by hand.</li>
+              <li><strong>One map, several exports.</strong> The same rows write .htaccess, Nginx, Cloudflare redirects, the WordPress Redirection plugin, or a CSV.</li>
+              <li><strong>The lists stay in this browser.</strong> Nothing is uploaded. Sample lists are there if you want to try it first.</li>
+            </ul>
+          </template>
+        </li>
+        <li class="card">
           <img class="card-shot" src="/shots/toolkit.webp" alt="" width="960" height="600" loading="lazy">
           <div class="card-main">
             <p class="card-kicker">Real estate</p>
@@ -327,7 +395,6 @@
           </template>
         </li>
       </ul>
-      <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
     </section>
 
     <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
