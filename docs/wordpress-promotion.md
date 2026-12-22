@@ -83,12 +83,15 @@ A backup you've never restored is a guess. Restore one on staging now and then, 
 
 **The fix.** A composite index on `wp_postmeta` covering `meta_key` and `meta_value`. An index is a sorted lookup table that lets the database jump to the matching rows instead of reading all of them, like a book index versus reading the whole book. "Composite" means it sorts on both columns together, which matches what the query asks for. `meta_value` is a `LONGTEXT` column, so MySQL can only index the start of it, a set number of characters. That's enough to narrow the search.
 
+This is the index from the case study. Another site should size the prefixes to its own data and its MySQL version's index limits.
+
 ```sql
--- Prefix lengths are an example. Size them to your data and your MySQL version's index limits.
-ALTER TABLE wp_postmeta ADD INDEX meta_key_value (meta_key(191), meta_value(100));
+ALTER TABLE wp_postmeta
+  ADD INDEX idx_meta_key_value
+  (meta_key(191), meta_value(191));
 
 -- The undo. Dropping an index deletes no data.
-ALTER TABLE wp_postmeta DROP INDEX meta_key_value;
+ALTER TABLE wp_postmeta DROP INDEX idx_meta_key_value;
 ```
 
 **The scare.** The first try on staging looked like it had wiped the site's calls to action: the page still had room for them, but the content didn't show. That's what a backup is for. I stopped, restored staging from the backup, and rebuilt it carefully, checking the CTAs as I went.
