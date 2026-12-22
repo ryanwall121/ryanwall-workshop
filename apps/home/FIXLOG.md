@@ -2,6 +2,13 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-21: Each deploy could turn the workers.dev address back on
+- **Symptom:** The first Workers Builds log warned that `workers_dev` was not set in `wrangler.jsonc`. The `*.workers.dev` address had been switched off in the dashboard, but Wrangler treats a missing setting as on, so the next deploy could bring back a second public copy of the site. Home and the site template still omitted the setting after that warning. The other sites already set it.
+- **Found by:** Reading the build log after the first deploy, then checking the configs again on 2026-12-21. Open PR #2 had the same change and was never merged.
+- **Cause:** The dashboard toggle and the config file disagreed, and on deploy the config file wins.
+- **Fix:** Added `"workers_dev": false` and `"preview_urls": false` to `apps/home/wrangler.jsonc` and to `apps/_template/wrangler.jsonc`, so new sites start with the same setting. Checked with `wrangler deploy --dry-run`. This is a repo change only. It does not edit the Cloudflare dashboard.
+- **Lesson:** Settings that live in the repo should be set in the repo, not only in a dashboard.
+
 ### 2026-12-09: AI writing tells in the case study copy got past review
 - **Symptom:** Two case studies still had lines that read like a chatbot wrote them: "The solution? Stop streamlining. Start removing." and "The real question became..." in the speed study, and "The solution? One index." in the database study.
 - **Found by:** The new copy check (`npm run copy-check`, CI job "Copy check"). Its first run on `main` listed those 4 hits across 13 pages, with file and line. The real estate pages came back clean.
