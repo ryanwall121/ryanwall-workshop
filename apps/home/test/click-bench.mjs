@@ -50,6 +50,9 @@ function parseHeaders(text) {
     if (!/^\s/.test(line)) {
       const re = new RegExp(`^${line.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
       rules.push({ re, headers: [] });
+    } else if (/^\s+!\s+/.test(line)) {
+      // Detach: drop a header set by a rule that sorts earlier, same as Cloudflare.
+      rules.at(-1)?.headers.push([line.trim().slice(1).trim().toLowerCase(), null]);
     } else {
       const i = line.indexOf(':');
       rules.at(-1)?.headers.push([line.slice(0, i).trim().toLowerCase(), line.slice(i + 1).trim()]);
@@ -64,7 +67,10 @@ function headersFor(rules, path) {
   const set = {};
   for (const { re, headers } of rules) {
     if (!re.test(path)) continue;
-    for (const [k, v] of headers) set[k] = set[k] ? `${set[k]}, ${v}` : v;
+    for (const [k, v] of headers) {
+      if (v === null) delete set[k];
+      else set[k] = set[k] ? `${set[k]}, ${v}` : v;
+    }
   }
   return { 'cache-control': 'public, max-age=0, must-revalidate', ...set };
 }

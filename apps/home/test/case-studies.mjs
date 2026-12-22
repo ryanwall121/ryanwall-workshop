@@ -18,7 +18,7 @@ await mkdir(shots, { recursive: true });
 const headers = await readFile(join(pub, '_headers'), 'utf8');
 const cspFor = (path) => {
   const esc = path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-  return headers.match(new RegExp(`^${esc}\\r?\\n\\s+Content-Security-Policy: (.+)$`, 'm'))?.[1];
+  return headers.match(new RegExp(`^${esc}\\r?\\n(?:\\s+! Content-Security-Policy\\r?\\n)?\\s+Content-Security-Policy: (.+)$`, 'm'))?.[1];
 };
 const pages = ['/case-studies/', '/case-studies/slow-database-query/', '/case-studies/homepage-speed/', '/case-studies/white-screen/'];
 for (const p of pages) assert.ok(cspFor(p), `_headers should set a CSP for ${p}`);
