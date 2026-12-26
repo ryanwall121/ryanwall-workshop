@@ -25,10 +25,22 @@ request here if anything changed. Merging that one updates the live site.
 The token can only read one repo. The workflow's own token (made fresh for each run) is what writes the
 branch and opens the pull request, and it only reaches this repo.
 
+## Without the token
+
+Until the token is added, the Monday run skips with a note ("Sync skipped") instead of failing,
+so it doesn't send a failure email. Sync by hand from a clone of both repos side by side:
+
+```
+node scripts/sync-realestate.mjs ../wealthbuilders-tools
+```
+
+then open a pull request with the result.
+
 ## Deploying
 
-Merging to main deploys only if the `rww-realestate` Worker is connected to Workers Builds (root
-`apps/realestate`, deploy command `npx wrangler deploy`), like the home page. Until then, deploy by hand:
+The `rww-realestate` Worker is connected to Workers Builds, so merging a change under `apps/realestate`
+to main deploys it (the "Workers Builds: rww-realestate" check on the merge commit shows the result).
+To deploy by hand instead:
 
 ```
 npx wrangler deploy --config apps/realestate/wrangler.jsonc

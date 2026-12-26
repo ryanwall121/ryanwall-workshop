@@ -24,10 +24,20 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Without the token the run can't read the private repo. It then skips with a note instead of
+      # failing, so a missing token doesn't send a failure email every Monday.
+      HAS_TOKEN: ${{ secrets.WEALTHBUILDERS_TOOLS_TOKEN != '' }}
     steps:
+      - name: No token yet
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice title=Sync skipped::WEALTHBUILDERS_TOOLS_TOKEN is not set, so this run can't read wealthbuilders-tools. Sync by hand (apps/realestate/SYNC.md) or add the token."
+
       - uses: actions/checkout@v5
+        if: env.HAS_TOKEN == 'true'
 
       - name: Check out wealthbuilders-tools (private, read-only token)
+        if: env.HAS_TOKEN == 'true'
         uses: actions/checkout@v5
         with:
           repository: ryanwall121/wealthbuilders-tools
@@ -37,13 +47,16 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-node@v5
+        if: env.HAS_TOKEN == 'true'
         with:
           node-version: '22'
 
       - name: Sync
+        if: env.HAS_TOKEN == 'true'
         run: node scripts/sync-realestate.mjs wealthbuilders-tools
 
       - name: Anything changed?
+        if: env.HAS_TOKEN == 'true'
         id: diff
         run: |
           git add -A apps/realestate
