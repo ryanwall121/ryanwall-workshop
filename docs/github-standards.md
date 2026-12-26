@@ -85,6 +85,8 @@ Every push to `main` deploys, so every push to `main` is a release. `.github/wor
 
 ## Rolling back
 
+After every release, [release health](release-health.md) checks the live sites. If a release breaks a target, that run goes red and opens a pull request reverting the release, so step 2 below is already written. Deciding whether to roll back stays with a person.
+
 Two steps, fast first:
 
 1. **Stop the bleeding (seconds).** Cloudflare keeps every deployed version of each Worker. Dashboard: Workers & Pages, pick the site, Deployments, then Rollback on the last good version. Or from a terminal: `npx wrangler rollback --name <worker-name>`.

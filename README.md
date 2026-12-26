@@ -27,20 +27,23 @@ scripts/
   make-icons.mjs        favicon set and manifest for every site, from the RW mark in icons/
   make-share-images.mjs 1200x630 link preview images (og.png) for each page
   copy-check/           flags AI writing tells in page text (npm run copy-check); allow.json for false positives
+  release-health/       live-site check after each release (npm run health); targets in slo.json
 docs/
   cloudflare-setup.md   dashboard steps for the home page and each new site
   site-polish.md        what every page should have (icons, share cards, SEO tags) and why
   github-standards.md   branches, pull requests, CI checks, release tags, rollback
   wordpress-promotion.md  moving WordPress changes local > dev > staging > production, with a real case study
+  release-health.md     checking the live sites after every release: the four golden signals, targets, the revert PR
 .github/
   workflows/ci.yml      tests, browser tests, copy check, accessibility scan and Lighthouse on every pull request
   workflows/release.yml tags every deploy to main (v2026.12.09) and writes release notes
+  workflows/release-health.yml  after each release: checks the live sites, saves the results, opens a revert PR if a page fails
   pull_request_template.md, CODEOWNERS, rulesets/main.json (branch rules to import in Settings)
 ```
 
 ## How changes ship
 
-Branch, pull request, green checks, squash merge. Every merge to `main` deploys and gets a dated release tag. Details in [docs/github-standards.md](docs/github-standards.md).
+Branch, pull request, green checks, squash merge. Every merge to `main` deploys and gets a dated release tag, and then release health checks the live sites. Details in [docs/github-standards.md](docs/github-standards.md) and [docs/release-health.md](docs/release-health.md).
 
 ## Add a sample site
 
@@ -71,6 +74,9 @@ npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at
 npm run test:realestate   # every real estate page in a real browser, with the production CSP applied
 npm run test:a11y         # axe-core accessibility scan of every page, light and dark mode (WCAG 2.2 AA)
 SITE=home npm run test:lighthouse   # Lighthouse scores and Core Web Vitals limits (home, seotools or realestate)
+npm run test:e2e:release-health    # the release health collector catches planted errors, shifts and slow scripts
+npm run health:local      # every page the release health check watches loads with no errors
+npm run health            # the live sites against scripts/release-health/slo.json (after a deploy)
 ```
 
 CI runs all of these on every pull request.
