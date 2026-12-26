@@ -1,5 +1,13 @@
 # Fix log: Real Estate Tools
 
+### 2026-12-26: Weekly sync failed every Monday, and the map's dark mode fix kept coming undone
+- **Problem 1:** The "Sync real estate tools" workflow failed on Dec 15 and Dec 21 with "Input required and not supplied: token". The read-only token for wealthbuilders-tools was never added, so every run failed and sent a failure email.
+- **Fix:** The workflow checks for the token first. Without it, the run skips with a "Sync skipped" note and passes. With it, nothing changes.
+- **Problem 2:** The dark mode dropdown fix lived only in this copy, so each sync from upstream reverted it (Dec 9 had to put it back by hand). It is now merged upstream (wealthbuilders-tools PRs 7 and 9), so syncs keep it.
+- **Also synced:** wealthbuilders-tools PR 10, which loads the map's side-panel data one state at a time (`data/st/<ST>.json`; `cities.json` and `trend.json` are gone). Its own compare test matched 149 of 149 checks against the old page.
+- **Sync glitch:** a Windows checkout of wealthbuilders-tools has CRLF line endings, and the head and site-bar regexes only expected `\n`, so the inserted block ended up glued to `<title>` and `<body>`. Both regexes accept `\r\n` now.
+- **Rollback:** pages before the contrast fixes are in wealthbuilders-tools `versions/map/pre-contrast-2026-12-26/` and `versions/triple-x/pre-contrast-2026-12-26/`; the map before the state split is in `versions/map/state-split-2026-12-10/`. This site's last good release tag works too.
+
 ### 2026-12-09: The new accessibility scan failed three spots on its first run
 - **Found by:** `npm run test:a11y` (axe-core, WCAG 2.2 AA), the day it was added to CI. It checks every page in light and dark mode.
 - **Problems:** The "First X / Second X / Third X" labels on Triple X were brand gold `#d79c62` on white, a 2.4:1 contrast ratio. Small text needs 4.5:1. On the housing map in dark mode, the two "Color the map by" dropdowns were navy text on a near-black card, 1.8:1. Nobody had looked at those dropdowns in dark mode.

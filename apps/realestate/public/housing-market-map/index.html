@@ -263,7 +263,7 @@ function msLabels(){const n=ACT.size,m=MSB(n),out=[null,null,null,null,null];
   if(n>=5&&!out[4])out[4]='Misses 4+';return out;}
 const NUM=['zero','one','two','three','four','five','six'];
 function allTests(){return DEF()?'all five tests':ACT.size===1?'the checked test':`all ${NUM[ACT.size]} checked tests`;}
-function rescore(){for(const d of Object.values(DATA.metros))score(d);if(CDATA)for(const d of Object.values(CDATA.counties))score(d);for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);if(CITIES)for(const d of Object.values(CITIES.cities))score(d,DATA.metros[d.u]);}
+function rescore(){for(const d of Object.values(DATA.metros))score(d);if(CDATA)for(const d of Object.values(CDATA.counties))score(d);for(const [u,z] of Object.entries(ZDATA))for(const d of Object.values(z))score(d,DATA.metros[u]);for(const d of Object.values(CITIES.cities))score(d,DATA.metros[d.u]);}
 function testsUI(){const el=$('#tests');el.hidden=lay!=='ms';
   el.innerHTML='<span class="mute">Tests that count:</span>'+Object.keys(PASS).map(k=>`<label title="${PASSL[k]}"><input type="checkbox" data-t="${k}"${ACT.has(k)?' checked':''}> ${TSHORT[k]}</label>`).join('');}
 function setTests(k,v){if(!v&&ACT.size===1&&ACT.has(k)){testsUI();return;}v?ACT.add(k):ACT.delete(k);if(lay==='ms'){on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.asc;}rescore();testsUI();seg();legend();recolor();kpis();crumbCount();limit=50;renderTable();
@@ -393,12 +393,17 @@ function panelMetro(id){
   if(geo==='m'&&!ZDATA[id])warm(zfile(id));
   const d=D()[id],name=nm(id);
   if(!d){$('#panel').innerHTML=`<h2>${esc(name)}</h2><p class="mute">Redfin and Census data could not be matched for this area, so it is not rated.</p>`;return;}
-  const isC=geo==='c';
-  const nav=isC?pnav({zips:'zipsc:'+id,hash:'county-'+id}):pnav({zips:zipMode?null:'zips:'+id,zipsNote:'Showing zip codes',cities:'cities',citiesLabel:'Cities',hash:'metro-'+id});
-  $('#panel').innerHTML=crumbs([[d.n,null]])+head(d,d.n).replace('<h2>','<h2 class="t">')+nav+details(d,false)+
-   (geo==='m'?'<div id="trend"></div><div id="cities"></div>':'');
-  if(geo==='m'){loadCities().then(()=>cityList(id));loadTrend().then(()=>trendBox(id));}
-  if(isC)loadPL().then(()=>{if(!cMetro(id)){const b=$('#panel .pnav .act');if(b&&cur===id){b.disabled=true;b.textContent='No zip map (rural)';}}});
+  const isC=geo==='c',sts=stFor(id);
+  // county "View by zip code" opens the metro in d.u (set by the pipeline); rural counties have none
+  const nav=isC?pnav({zips:d.u?'zipsc:'+id:null,zipsNote:'No zip map (rural)',hash:'county-'+id}):pnav({zips:zipMode?null:'zips:'+id,zipsNote:'Showing zip codes',cities:'cities',citiesLabel:'Cities',hash:'metro-'+id});
+  const top=crumbs([[d.n,null]])+head(d,d.n).replace('<h2>','<h2 class="t">')+nav;
+  // the rest of the panel needs this state's file; show the header now and fill in when it arrives
+  if(!stReady(sts.slice(0,1))){$('#panel').innerHTML=top+'<p class="mute" id="pload">Loading details…</p>';
+    loadSts(sts).then(()=>{if(cur!==id||D()[id]!==d||!$('#pload'))return;if(stReady(sts.slice(0,1)))panelMetro(id);else $('#pload').textContent='Could not load details. Tap the area again to retry.';});
+    if(isC)loadPL();return;}
+  $('#panel').innerHTML=top+details(d,false)+(geo==='m'?'<div id="trend"></div><div id="cities"></div>':'');
+  if(geo==='m'){trendBox(id);loadSts(sts).then(()=>{if(cur===id)cityList(id);});}
+  if(isC)loadPL(); // town labels on the county map come from places.json
 }
 function zipPanel(z){const v=ZDATA[cur][z];if(!v)return;
   const town=PLD?.zn?.[z],gid=town&&CBN?CBN[(town+', '+((DATA.metros[cur]?.n||'').match(/, ([A-Z]{2})/)||[])[1]).toLowerCase()]:null;
@@ -442,8 +447,20 @@ async function openZips(id){
   if(PENDC&&await pendCity()){PENDZ=null;return;}
   if(PENDZ){const z=PENDZ;PENDZ=null;if(ZDATA[id]?.[z])zipPanel(z);else $('#panel').insertAdjacentHTML('afterbegin',`<p class="mute">Zip ${esc(z)} doesn't have enough data to rate. Here is its metro.</p>`);}
 }
-let TR=null,TP=null;
-function loadTrend(){if(!TP)TP=getJSON('data/trend.json').then(x=>{TR=x;}).catch(()=>{TP=null;});return TP;}
+// One state at a time: counties.json and metros.json hold what the national map and rankings need.
+// Panel-only fields, price trends and cities load per state from data/st/<ST>.json (pipeline/map/split_states.py).
+const TR={m:{},inc:{}},CITIES={cities:{}},CBN={},STF={};let STD={};
+const stOfName=n=>(n.split(', ')[1]||'').split('-')[0]; // a metro's panel data sits with the first state in its name
+// state files a panel needs: a county's own state; a metro's own state plus any other state its cities are in (cs)
+function stFor(id){if(geo==='c')return [DATA.meta.stf[id.slice(0,2)]];const d=DATA.metros[id];return d?(d.cs||[stOfName(d.n)]):[];}
+const stReady=sts=>sts.every(st=>!st||STD[st]);
+function mergeC(x){if(CDATA)for(const [f,v] of Object.entries(x.c||{}))if(CDATA.counties[f])Object.assign(CDATA.counties[f],v);}
+function loadSt(st){if(!st)return Promise.resolve();if(!STF[st])STF[st]=getJSON('data/st/'+st+'.json').then(x=>{
+  for(const [id,v] of Object.entries(x.m||{}))if(DATA.metros[id])Object.assign(DATA.metros[id],v);mergeC(x);
+  Object.assign(TR.m,x.t);Object.assign(TR.inc,x.ti);
+  for(const [k,d] of Object.entries(x.ci||{})){CITIES.cities[k]=d;score(d,DATA.metros[d.u]);CBN[d.n.toLowerCase()]=k;}
+  STD[st]=x;}).catch(()=>{delete STF[st];});return STF[st];}
+const loadSts=sts=>Promise.all(sts.map(loadSt));
 function trendBox(id){const el=$('#trend'),a=TR?.m[id];if(!el||!a){if(el)el.innerHTML='';return;}
   const W=300,H=120,pl=4,pr=4,pt=10,pb=18,v=a.filter(x=>x!=null),mx=Math.max(...v),mn=Math.min(...v),n=a.length,y0=2012;
   const X=i=>pl+i/(n-1)*(W-pl-pr),Y=x=>pt+(1-(x-mn)/((mx-mn)||1))*(H-pt-pb);
@@ -454,14 +471,12 @@ function trendBox(id){const el=$('#trend'),a=TR?.m[id];if(!el||!a){if(el)el.inne
   const k=v=>'$'+Math.round(v/10)+'K';
   el.innerHTML=`<h3>Price since 2012</h3><svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Median single-family sale price by month since 2012"><path d="${d}" fill="none" stroke="var(--navy)" stroke-width="1.6"/>${ticks}<text x="${W-2}" y="${pt}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${k(mx)}</text><text x="${W-2}" y="${H-pb-2}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${k(mn)}</text></svg>`+
    `<p class="mute" style="margin:2px 0 0;font-size:13px">Monthly median single-family sale price (Redfin). Gaps are months with under 10 sales.${rs.length?' Price to income: '+rs.map(r=>`${r[0]} <b>${r[1].toFixed(1)}</b>`).join(' → ')+'.':''}</p>`;}
-let CITIES=null,CP=null,CBN=null;
-function loadCities(){if(!CP)CP=getJSON('data/cities.json').then(x=>{CITIES=x;CBN={};for(const [k,d] of Object.entries(x.cities)){score(d,DATA.metros[d.u]);CBN[d.n.toLowerCase()]=k;}return x;}).catch(()=>{CP=null;});return CP;}
-function cityList(uid){const el=$('#cities');if(!el||!CITIES)return;
+function cityList(uid){const el=$('#cities');if(!el)return;
   const l=Object.entries(CITIES.cities).filter(([,d])=>d.u===uid).sort((a,b)=>(b[1].s??-1)-(a[1].s??-1)).slice(0,10);if(l.length<2){el.innerHTML='';return;}
   const c=(k,d)=>d[k]!=null?`<i class="sw" style="background:var(--c${L[k].b(d[k])})"></i>`:'';
   el.innerHTML=`<h3>Cities in this metro</h3><p class="mute" style="margin:0 0 4px;font-size:13px">Each city's own median price and income. Tap one to compare.</p><table class="ct"><thead><tr><th>City</th><th class="n">Price to income</th><th class="n">1% deal odds</th></tr></thead><tbody>${l.map(([k,d])=>`<tr data-c="${esc(k)}"><td>${esc(d.n.replace(/, [A-Z]{2}$/,''))}</td><td class="n">${c('r',d)}${d.r==null?'–':d.r.toFixed(1)}</td><td class="n">${c('dp',d)}${d.dp==null?'–':d.dp.toFixed(2)+'%'}</td></tr>`).join('')}</tbody></table>`;
   el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)cityPanel(tr.dataset.c);};}
-function cityPanel(k){const d=CITIES?.cities[k];if(!d)return;const mu=d.u&&MAP.units[d.u]?d.u:null,cz=PLD?.p.find(p=>(p[0]+', '+p[1]).toLowerCase()===d.n.toLowerCase())?.[2];
+function cityPanel(k){const d=CITIES.cities[k];if(!d)return;const mu=d.u&&MAP.units[d.u]?d.u:null,cz=PLD?.p.find(p=>(p[0]+', '+p[1]).toLowerCase()===d.n.toLowerCase())?.[2];
   $('#panel').innerHTML=crumbs([...(mu?[[MAP.units[mu].n,'metro:'+mu]]:[]),[d.n,null]])+(val(d)==null?`<h2>${esc(d.n)}</h2><div class="big">${d.r==null?'n/a':L.r.f(d.r)}</div><div class="mute">price to income${d.r==null?'':' · '+esc(L.r.labels[L.r.b(d.r)])}${lay!=='r'?` · ${esc(ly.t.toLowerCase())} isn't available for cities`:''}</div>${d.pop!=null?`<div class="popl">Population <b>${d.pop.toLocaleString('en-US')}</b> <span class="mute">· ${esc(SRC(d.pops)||'Census ACS')}</span></div>`:''}`:head(d,d.n))+'<!--NAV-->'+checks(d)+
   `<h3>Affordability</h3><dl>${row('r',d)}${kv('Median sale price',money(d.p))}${kv('Price vs a year ago',pct(d.y))}${kv('Homes sold',d.s==null?'n/a':d.s.toLocaleString('en-US')+(d.p12?' (12 months)':''))}${kv('Price month',d.p12?esc(monthName(d.p12))+' to '+esc(monthName(d.pm)):esc(monthName(d.pm)))}${kv('Median household income',money(d.i))}${kv('Income source',esc(SRC(d.is)))}</dl>`+
   `<h3>Cash flow</h3><dl>${row('dp',d)}${kv('Typical monthly rent',money(d.g))}</dl><h3>Costs</h3><dl>${row('t',d)}</dl>`+
@@ -471,7 +486,7 @@ let PENDC=null,PENDZ=null,PL=null,PLD=null,LB=null;
 const zn=z=>PLD?.zn?.[z]?`${z} · ${PLD.zn[z]}`:z;
 function loadPL(){if(!PL)PL=getJSON('data/places.json',true).then(x=>{x.k=x.p.map(p=>p[0].toLowerCase());PLD=x;
   LB=x.p.filter(p=>p[5]!=null).sort((a,b)=>b[7]-a[7]);labels();if(zipMode)crumbCount();return x;}).catch(()=>{PL=null;return null;});return PL;}
-async function pendCity(){const n=PENDC;PENDC=null;if(!n)return false;await loadCities();if(CBN?.[n]){cityPanel(CBN[n]);return true;}return false;}
+async function pendCity(){const n=PENDC;PENDC=null;if(!n)return false;await loadSt(n.slice(-2).toUpperCase());if(CBN?.[n]){cityPanel(CBN[n]);return true;}return false;}
 function goZip(uid,z){if(zipMode&&cur===uid){pendCity().then(ok=>{if(!ok&&ZDATA?.[uid]?.[z])zipPanel(z);});return;}PENDZ=z;location.hash='m'+uid;}
 async function goPlace(c,uid,z){
   if(geo==='c'&&CDATA?.counties[c]){select(c);pendCity();return;}
@@ -486,7 +501,7 @@ const PUB='https://realestate.ryanwallworkshop.com/housing-market-map/';
 async function deep(h){let m;
   if(m=h.match(/^metro-(\w+)$/)){if(geo==='c')await setGeo('m');if(own(MAP.units,m[1]))select(m[1]);return true;}
   if(m=h.match(/^county-(\d{5})$/)){await setGeo('c');if(own(CDATA.counties,m[1]))select(m[1]);return true;}
-  if(m=h.match(/^city-(\d{7})$/)){await loadCities();const d=own(CITIES.cities,m[1])?CITIES.cities[m[1]]:null;if(!d)return true;if(geo==='c')await setGeo('m');if(d.u&&MAP.units[d.u])select(d.u);cityPanel(m[1]);return true;}
+  if(m=h.match(/^city-(\d{7})$/)){await loadSt(DATA.meta.stf[m[1].slice(0,2)]);const d=own(CITIES.cities,m[1])?CITIES.cities[m[1]]:null;if(!d)return true;if(geo==='c')await setGeo('m');if(d.u&&MAP.units[d.u])select(d.u);cityPanel(m[1]);return true;}
   if(m=h.match(/^zip-(\d{5})$/)){const P=await loadPL();const u=own(P?.z,m[1])?P.z[m[1]]:null;if(u){if(geo==='c')await setGeo('m');goZip(u,m[1]);}return true;}
   return false;}
 const CALC='/toolkit/';
@@ -497,15 +512,14 @@ function pnav(o){const b=[];
   b.push(`<a class="act calc" href="${CALC}#${esc(o.hash)}" target="_blank" rel="noopener">Analyze a rental deal</a>`);
   b.push(`<button class="act share" data-h="${esc(o.hash)}">Copy link</button>`);
   return `<nav class="pnav" aria-label="Market actions">${b.join('')}</nav>`;}
-function cMetro(f){const p=PLD?.p.find(x=>x[3]===f&&x[4]&&MAP.units[x[4]]);return p?p[4]:null;}
 async function act(a){const [k,x,y]=a.split(':');
   if(k==='us'){if(zipMode)location.hash='';cur=null;for(const p of svg.querySelectorAll('.u.sel'))p.classList.remove('sel');setVB(HOME=[0,0,975,610],true);intro();return;}
   if(k==='metro'){if(geo==='c')await setGeo('m');if(zipMode&&cur!==x)location.hash='m'+x;else{if(!zipMode)select(x);else panelMetro(x);}return;}
   if(k==='county'){await setGeo('c');select(x);return;}
   if(k==='zips'){if(geo==='c')await setGeo('m');if(y)goZip(x,y);else location.hash='m'+x;return;}
-  if(k==='zipsc'){await loadPL();const u=cMetro(x);if(u){if(geo==='c')await setGeo('m');location.hash='m'+u;}return;}
+  if(k==='zipsc'){const u=CDATA?.counties[x]?.u;if(u){if(geo==='c')await setGeo('m');location.hash='m'+u;}return;}
   if(k==='cities'){$('#cities')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
-  if(k==='city'){await loadCities();cityPanel(x);return;}
+  if(k==='city'){await loadSt(DATA.meta.stf[x.slice(0,2)]);cityPanel(x);return;}
   if(k==='zip'){zipPanel(x);return;}}
 function route(){const h=location.hash.slice(1);if(/^(metro|county|city|zip)-/.test(h)&&DATA){if(zipMode&&!/^zip-/.test(h))closeZips();deep(h);return;}if(/^m\w+$/.test(h)&&DATA){if(geo==='c'){geo='c';setGeo('m').then(()=>openZips(h.slice(1)));return;}openZips(h.slice(1));}else if(zipMode)closeZips();}
 function setLayer(k){lay=k;ly=L[k];on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.asc;seg();legend();recolor();crumbCount();
@@ -513,7 +527,7 @@ function setLayer(k){lay=k;ly=L[k];on=new Set([0,1,2,3,4]);sortK=ly.k;sortD=ly.a
 
 async function setGeo(g){
   if(g===geo)return;
-  if(g==='c'&&!CDATA){$('#lnote').textContent='Loading counties…';try{[CDATA,CSHAPES]=await Promise.all([getJSON('data/counties.json',true),getJSON('data/countyshapes.json')]);for(const d of Object.values(CDATA.counties))score(d);}catch(e){$('#lnote').textContent='Could not load counties. Reload to try again.';return;}}
+  if(g==='c'&&!CDATA){$('#lnote').textContent='Loading counties…';try{[CDATA,CSHAPES]=await Promise.all([getJSON('data/counties.json',true),getJSON('data/countyshapes.json')]);for(const d of Object.values(CDATA.counties))score(d);for(const x of Object.values(STD))mergeC(x);}catch(e){$('#lnote').textContent='Could not load counties. Reload to try again.';return;}}
   if(zipMode)location.hash='';
   geo=g;cur=null;for(const b of document.querySelectorAll('#geo button'))b.setAttribute('aria-pressed',b.dataset.g===g);
   intro();
