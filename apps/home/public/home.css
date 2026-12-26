@@ -333,7 +333,7 @@ section[tabindex="-1"]:focus { outline: none; }
   src: url(/fonts/inter-tight-800-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
-:root { --display: "Inter Tight", var(--font); --lit: #e8643a; }
+:root { --display: "Inter Tight", var(--font); --slab-lit: #e8643a; }
 .hero h1, .section h2, .card-showcase h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; }
 
 /* ---------- Hero ---------- */
@@ -367,8 +367,8 @@ section[tabindex="-1"]:focus { outline: none; }
 .slab::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: #15171b; opacity: .28; transition: opacity .3s; pointer-events: none; }
 .slab.on { translate: 0 -1.25rem; }
 .slab.on::after { opacity: 0; }
-.slab.on img { outline-color: var(--lit); }
-.slab-wip img { filter: grayscale(1) contrast(.9); border: 2px dashed var(--lit); }
+.slab.on img { outline-color: var(--slab-lit); }
+.slab-wip img { filter: grayscale(1) contrast(.9); border: 2px dashed var(--slab-lit); }
 .slab-tag { position: absolute; right: 0; transform: translateY(-50%); z-index: 6; padding: .15rem .45rem; border-radius: 6px; background: var(--bg); font: 600 .8rem/1.2 var(--mono); color: var(--muted); white-space: nowrap; pointer-events: none; transition: color .3s; }
 .slab-tag::before { content: ""; display: inline-block; width: 1.1rem; height: 1px; margin-right: .5rem; vertical-align: middle; background: currentColor; }
 .slab-tag i { font-style: normal; color: var(--accent); margin-left: .35rem; }
