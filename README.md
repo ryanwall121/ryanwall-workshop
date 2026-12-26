@@ -73,6 +73,7 @@ Any static server works, for example `npx serve apps/home/public`. To run it the
 npm install            # once, for Playwright
 npm test               # unit tests for every site, plus test/site-polish.test.js (titles, canonicals, share images, icons on every page)
 npm run test:e2e:home  # home page in a real browser, with the production CSP applied
+npm run test:e2e:game  # Just One More Script, played start to finish from the keyboard
 npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at a fixture page
 npm run test:realestate   # every real estate page in a real browser, with the production CSP applied
 npm run test:a11y         # axe-core accessibility scan of every page, light and dark mode (WCAG 2.2 AA)

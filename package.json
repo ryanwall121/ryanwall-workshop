@@ -12,6 +12,7 @@
     "test:e2e:home": "node apps/home/test/e2e.mjs",
     "bench:click": "node apps/home/test/click-bench.mjs",
     "test:e2e:case-studies": "node apps/home/test/case-studies.mjs",
+    "test:e2e:game": "node apps/home/test/game.e2e.mjs",
     "test:e2e:seotools": "node apps/seotools/test/e2e.mjs",
     "test:e2e:schema-builder": "node apps/seotools/test/schema-builder.e2e.mjs",
     "test:e2e:redirects": "node apps/seotools/test/redirect-e2e.mjs",
@@ -29,7 +30,7 @@
     "lint:js": "eslint .",
     "lint:css": "stylelint \"apps/**/*.css\"",
     "typecheck": "tsc -p tsconfig.json",
-    "test:cross-browser": "npm run build:components && npm run test:e2e:components && npm run test:e2e:home && npm run test:e2e:case-studies && npm run test:e2e:seotools",
+    "test:cross-browser": "npm run build:components && npm run test:e2e:components && npm run test:e2e:home && npm run test:e2e:case-studies && npm run test:e2e:game && npm run test:e2e:seotools",
     "test:visual:components": "node apps/components/test/visual.mjs"
   },
   "devDependencies": {

@@ -1,6 +1,10 @@
 # Plan: the Core Web Vitals Game
 
-**Status:** plan only. Nothing is built yet. Working title; Ryan picks the name.
+**Status:** first version built as **Just One More Script**, at `/playground/just-one-more-script/` (`apps/home/public/playground/just-one-more-script/`). The rules and math are in `model.js` with unit tests in `apps/home/test/game.test.js`; a solver in `apps/home/test/game-solver.mjs` proves every round has a passing answer, and the browser test plays a full game from the keyboard.
+
+Defaults picked for the open questions below, all easy to change: the name above; a deadpan tone; its own page under `/playground/` so no other page loads any of it; and made-up requests only, from a made-up food pantry. The share card is a copy-the-result button for now, not a picture.
+
+Changes from the plan: two fixes per request instead of open-ended, because three made it too easy; the 10 fixes are preload, lazy-load, reserve space, defer, compress, load after interaction, click to load, decide on the server, split the long task and push back.
 
 ## The pitch
 
