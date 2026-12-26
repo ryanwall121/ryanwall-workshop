@@ -8,7 +8,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { launch, browserName } from '../../../test/browser.mjs';
+import { launch, browserName, isToolNoise } from '../../../test/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -51,7 +51,7 @@ async function open(path, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const page = await context.newPage();
   const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !isToolNoise(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   // Files outside public/ (shared /styles.css on the live host) are not served here; ignore those 404s only.
   page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));

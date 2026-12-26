@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { isToolNoise } from '../../../test/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -33,7 +34,7 @@ async function open(opts = {}) {
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && !isToolNoise(m.text()) && errors.push(m.text()));
   await page.route('https://ryanwallworkshop.com/**', async (r) => {
     const file = new URL(r.request().url()).pathname.slice(1);
     try { await r.fulfill({ body: await readFile(join(home, file)), contentType: types[extname(file)] || 'text/plain' }); }

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve, types } from '../../../test/serve.mjs';
+import { isToolNoise } from '../../../test/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const home = join(here, '..', '..', 'home', 'public');
@@ -16,7 +17,7 @@ const context = await browser.newContext({ reducedMotion: 'reduce', permissions:
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('console', (m) => m.type() === 'error' && !isToolNoise(m.text()) && errors.push(m.text()));
 // The shared stylesheet lives on the home page; serve it from the repo instead of the network.
 await context.route('https://ryanwallworkshop.com/**', async (r) => {
   const file = new URL(r.request().url()).pathname.slice(1);

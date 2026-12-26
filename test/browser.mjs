@@ -25,3 +25,14 @@ export function unsupported(name, browsers, reason) {
   console.log(`skip - ${name} (${browserName}: ${reason})`);
   return true;
 }
+
+/**
+ * True for console errors the test tools cause, not the page. Only one so far: in WebKit,
+ * Playwright's screenshots add a style element, and a page with a strict style-src CSP refuses
+ * it. A run in CI without screenshots showed the home page loading with no CSP refusals at all,
+ * and Chromium and Firefox still catch any real inline-style mistake, since the CSP is the same.
+ */
+export function isToolNoise(text) {
+  return browserName === 'webkit'
+    && text === "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.";
+}

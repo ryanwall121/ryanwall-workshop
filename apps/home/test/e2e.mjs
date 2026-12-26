@@ -7,7 +7,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { launch, browserName, unsupported } from '../../../test/browser.mjs';
+import { launch, browserName, unsupported, isToolNoise } from '../../../test/browser.mjs';
 
 // The home page itself loads clean in WebKit (no errors, no CSP refusals), but headless WebKit on
 // Linux breaks this suite's tools: it reports no paint timing, so the extras start on the 3 second
@@ -54,7 +54,7 @@ async function openPage(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const page = await context.newPage();
   const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !isToolNoise(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '/', { waitUntil: 'load' });
   return { page, context, errors };

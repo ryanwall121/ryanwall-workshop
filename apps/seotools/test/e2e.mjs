@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { launch, browserName } from '../../../test/browser.mjs';
+import { launch, browserName, isToolNoise } from '../../../test/browser.mjs';
 import { handleFetch } from '../src/worker.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -47,7 +47,7 @@ const page = await browser.newPage({ reducedMotion: 'reduce' });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 // Chrome logs every 4xx response as a console error; the blocked-URL step expects a 400, so skip those.
-page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()));
+page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && !isToolNoise(m.text()) && errors.push(m.text()));
 // The shared stylesheet and favicon live on the home page; serve them from the repo instead of the network.
 const home = join(here, '..', '..', 'home', 'public');
 await page.route('https://ryanwallworkshop.com/**', async (r) => {
