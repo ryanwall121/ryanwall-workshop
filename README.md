@@ -32,8 +32,14 @@ docs/
   site-polish.md        what every page should have (icons, share cards, SEO tags) and why
   github-standards.md   branches, pull requests, CI checks, release tags, rollback
   wordpress-promotion.md  moving WordPress changes local > dev > staging > production, with a real case study
+  incidents/            blameless write-ups of real outages (the Aug 2026 white screens)
+  runbooks/             what to do, in order, when a page breaks or a third-party script misbehaves
+  decisions/            short records of why the site is built the way it is
+  plans/                ideas written up before they're built (the Core Web Vitals game)
 .github/
   workflows/ci.yml      tests, browser tests, copy check, accessibility scan and Lighthouse on every pull request
+  workflows/visual-baselines.yml  approves a new look for the Component Library's visual tests
+  dependabot.yml        weekly, grouped dependency updates
   workflows/release.yml tags every deploy to main (v2026.12.09) and writes release notes
   pull_request_template.md, CODEOWNERS, rulesets/main.json (branch rules to import in Settings)
 ```
@@ -71,6 +77,9 @@ npm run test:e2e:seotools # Page Inspector in a real browser, fetcher pointed at
 npm run test:realestate   # every real estate page in a real browser, with the production CSP applied
 npm run test:a11y         # axe-core accessibility scan of every page, light and dark mode (WCAG 2.2 AA)
 SITE=home npm run test:lighthouse   # Lighthouse scores and Core Web Vitals limits (home, seotools or realestate)
+npm run lint              # ESLint, Stylelint and a TypeScript check of the JSDoc types
+npm run test:visual:components  # screenshots of the Component Library compared with approved pictures
+PW_BROWSER=firefox npm run test:cross-browser   # the browser tests again in Firefox (or webkit)
 ```
 
 CI runs all of these on every pull request.

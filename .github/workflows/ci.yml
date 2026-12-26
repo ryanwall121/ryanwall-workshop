@@ -86,10 +86,6 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Probe the home page in WebKit (temporary)
-        if: matrix.browser == 'webkit'
-        run: node test/webkit-probe.mjs || true
-        env: { PW_BROWSER: webkit }
       - run: npm run test:cross-browser
       - name: Keep screenshots if something failed
         if: failure()

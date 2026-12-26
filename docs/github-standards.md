@@ -59,6 +59,9 @@ On a team, the `main` ruleset would require one approving review and a code owne
 | Browser tests | Each site in real Chromium (Playwright) with the production Content-Security-Policy applied | Pages that break in a browser, CSP mistakes, layout shift, keyboard focus bugs |
 | Accessibility scan | `npm run test:a11y`: axe-core on every page, in light and dark mode, against WCAG 2.2 A and AA | Low contrast, missing labels, bad ARIA, missing alt text |
 | Copy check | `npm run copy-check`: reads the visible text of every page (plus titles, meta descriptions and alt text) and lists em dashes, banned words like "leverage" and "seamless", "not X, it's Y" lines and other AI writing tells. It reports with file and line and never edits a page. False positives go in `scripts/copy-check/allow.json` with a reason | Copy that reads like a chatbot wrote it |
+| Lint | ESLint for bugs (unused code, `==` slips, accidental globals), Stylelint for CSS mistakes, and `tsc` checking the JSDoc types in the shared modules. Rules that only argue about style are off; see [docs/decisions/0006-lint-for-bugs-not-style.md](decisions/0006-lint-for-bugs-not-style.md) | Typos in variable and custom property names, dead code, wrong argument types |
+| Visual regression | Screenshots of each Component Library demo in light, dark, a 320 px screen and Windows high contrast, compared pixel by pixel with approved pictures. To approve a new look, run "Update visual baselines" on the branch | Unplanned changes to how a component looks |
+| Cross-browser | The browser tests again in Firefox and WebKit (the engine behind Safari) | Code that only works in Chrome |
 | Lighthouse | Each page 3 times on a simulated mid-range phone; the middle run counts | Slow pages, layout shift, SEO and best-practice regressions |
 
 The Lighthouse bar (in `lighthouserc.cjs`):
@@ -74,6 +77,8 @@ Writing down a known problem is better than quietly lowering the bar for everyon
 
 - **The accessibility scan found three real contrast problems on day one** and they were fixed in the same PR: gold labels on the Triple X page (2.4:1, needs 4.5:1) and two dropdowns on the housing map in dark mode (1.8:1).
 - **The housing map and Triple X pages fail the speed bar.** On a simulated phone the map shifts its layout after load (CLS about 0.49) and the Triple X chart does too (about 0.26). For those two pages only, the speed checks warn instead of fail, and they still have to pass accessibility, best practices and SEO. Each gets its own fix PR, and when it lands, the exception comes out of `lighthouserc.cjs`.
+
+- **The home page's browser tests skip WebKit** (added 2026-12-26). The page loads clean in WebKit: no script errors and no CSP refusals. The problem is the test setup. Headless WebKit on Linux reports no paint timing, so the page's extras wait for their 3 second fallback; a view transition can stall rendering, after which every step times out; and Playwright's screenshots add a style that the page's CSP refuses. The Component Library, case studies and SEO tools run in WebKit, and Firefox runs everything. The fix is a ready signal the tests can wait on and a way to run the theme switch without a view transition in tests, in its own PR.
 
 ## Releases and tags
 
@@ -110,7 +115,8 @@ The check names in the ruleset have to match the job names in `ci.yml` exactly. 
 npm ci
 npm test
 npm run test:e2e:home && npm run test:e2e:seotools && npm run test:realestate
-npm run build:components && npm run test:e2e:components
+npm run build:components && npm run test:e2e:components && npm run test:visual:components
+npm run lint
 npm run test:a11y
 SITE=home npm run test:lighthouse     # or seotools, realestate, components (build it first)
 ```
