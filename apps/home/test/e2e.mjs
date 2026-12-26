@@ -7,7 +7,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launch, browserName } from '../../../test/browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -35,7 +35,8 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 
-const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+const browser = await launch();
+console.log(`# browser: ${browserName}`);
 let failed = 0;
 async function check(name, fn) {
   try { await fn(); console.log(`ok - ${name}`); }
@@ -435,6 +436,16 @@ await check('sticky header: stays on top, shrinks after the hero, content below 
   await page.waitForTimeout(200);
   const gap = await page.evaluate(() => document.getElementById('about').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom);
   assert.ok(gap >= 0, `#about starts below the header (gap ${gap}px)`);
+  await context.close();
+});
+
+await check('card edge glow stays off until a mouse comes near (and never lights on touch screens)', async () => {
+  // --lit was also the name of a color on :root, so opacity: var(--lit, 0) read a color, went invalid,
+  // and every card glowed at full strength until a mouse moved. Found by Stylelint.
+  const { page, context } = await openPage();
+  await page.waitForTimeout(300);
+  const before = await page.$$eval('.tool-grid .card', (cs) => cs.map((c) => getComputedStyle(c, '::before').opacity));
+  assert.ok(before.length > 0 && before.every((o) => o === '0'), `glow opacity before any pointer: ${before.join(', ')}`);
   await context.close();
 });
 

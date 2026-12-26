@@ -1,0 +1,15 @@
+# Dependabot opens a weekly PR when a dev dependency or a GitHub Action has an update.
+# The sites themselves ship no npm packages, so these are test and build tools only.
+# Updates are grouped into one PR per ecosystem so CI runs once, not once per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      dev-tools: { patterns: ['*'] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions: { patterns: ['*'] }

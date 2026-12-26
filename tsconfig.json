@@ -1,0 +1,25 @@
+{
+  // Type-checks plain JavaScript through its JSDoc comments, in loose mode (no "strict") for now. No build step and nothing is emitted:
+  // the files ship exactly as written. Run with `npm run typecheck` (CI's "Lint" job runs it too).
+  // Covers the shared components and the pure modules other code depends on. Add files as they get typed.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "skipLibCheck": true,
+    "strict": false,
+    "types": []
+  },
+  "include": [
+    "types.d.ts",
+    "apps/components/src/components/*.js",
+    "apps/home/public/js/vitals.js",
+    "apps/home/public/js/fuzzy.js",
+    "apps/home/public/js/field-math.js",
+    "apps/seotools/public/redirect-mapper/js/fuzzy.js"
+  ]
+}

@@ -27,6 +27,7 @@
           { "context": "Browser tests" },
           { "context": "Accessibility scan" },
           { "context": "Copy check" },
+          { "context": "Lint" },
           { "context": "Lighthouse (home)" },
           { "context": "Lighthouse (seotools)" },
           { "context": "Lighthouse (realestate)" },

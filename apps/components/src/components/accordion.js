@@ -25,7 +25,7 @@ export class RwAccordion extends HTMLElement {
   connectedCallback() {
     // connectedCallback runs again if the element is moved in the DOM; only wire up once.
     if (this.buttons) return;
-    this.buttons = [...this.querySelectorAll(':scope > :is(h2, h3, h4, h5, h6) > button')];
+    this.buttons = /** @type {HTMLButtonElement[]} */ ([...this.querySelectorAll(':scope > :is(h2, h3, h4, h5, h6) > button')]);
     const useRegions = this.buttons.length <= MAX_REGIONS;
 
     for (const button of this.buttons) {
@@ -50,7 +50,7 @@ export class RwAccordion extends HTMLElement {
 
   // One listener object for both events keeps add/remove simple.
   handleEvent(event) {
-    const button = event.target.closest('button');
+    const button = /** @type {Element} */ (event.target).closest('button');
     if (!this.buttons.includes(button)) return;
     if (event.type === 'click') {
       this.toggle(button, button.getAttribute('aria-expanded') !== 'true');

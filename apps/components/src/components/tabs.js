@@ -25,10 +25,10 @@ import { nextIndex } from './keys.js';
 export class RwTabs extends HTMLElement {
   connectedCallback() {
     if (this.tabs) return;
-    const list = this.querySelector(':scope > [data-tabs-list]');
+    const list = /** @type {HTMLElement | null} */ (this.querySelector(':scope > [data-tabs-list]'));
     if (!list) return;
-    this.tabs = [...list.querySelectorAll(':scope > button')];
-    this.panels = [...this.querySelectorAll(':scope > [data-tabs-panel]')];
+    this.tabs = /** @type {HTMLButtonElement[]} */ ([...list.querySelectorAll(':scope > button')]);
+    this.panels = /** @type {HTMLElement[]} */ ([...this.querySelectorAll(':scope > [data-tabs-panel]')]);
 
     list.setAttribute('role', 'tablist');
     if (this.hasAttribute('label') && !list.hasAttribute('aria-labelledby')) {
@@ -52,14 +52,14 @@ export class RwTabs extends HTMLElement {
     this.select(start, { focus: false });
 
     list.addEventListener('click', (e) => {
-      const i = this.tabs.indexOf(e.target.closest('[role="tab"]'));
+      const i = this.tabs.indexOf(/** @type {HTMLButtonElement} */ (/** @type {Element} */ (e.target).closest('[role="tab"]')));
       if (i >= 0) this.select(i);
     });
     list.addEventListener('keydown', (e) => {
       // In right-to-left languages the row is mirrored, so the arrow keys swap meaning.
       const rtl = getComputedStyle(this).direction === 'rtl';
       const keys = rtl ? { prev: 'ArrowRight', next: 'ArrowLeft' } : { prev: 'ArrowLeft', next: 'ArrowRight' };
-      const i = nextIndex(e.key, this.tabs.indexOf(e.target), this.tabs.length, keys);
+      const i = nextIndex(e.key, this.tabs.indexOf(/** @type {HTMLButtonElement} */ (e.target)), this.tabs.length, keys);
       if (i === null) return;
       e.preventDefault();
       this.select(i);

@@ -1,6 +1,6 @@
 // Scenes for "Fixing intermittent white screens on a WordPress site". Each function draws one scene at progress p (0 to 1).
 // The engine that plays each scene once when it comes into view is in ../case-study.js.
-import { segN, seg, ease, fmt, scenes, q, run } from '../case-study.js';
+import { segN, seg, scenes, q, run } from '../case-study.js';
 
 const R = {};
 const all = (s, sel) => [...s.vis.querySelectorAll(sel)];

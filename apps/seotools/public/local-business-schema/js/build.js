@@ -17,6 +17,7 @@ export function emptyState() {
 
 const lines = (text) => [...new Set(String(text ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean))];
 // NUL is stripped so typed text can never look like a RawNumber marker (see below).
+// eslint-disable-next-line no-control-regex -- stripping NUL is the point
 const clean = (s) => String(s ?? '').replace(/\u0000/g, '').trim();
 const METERS_PER_MILE = 1609.344;
 

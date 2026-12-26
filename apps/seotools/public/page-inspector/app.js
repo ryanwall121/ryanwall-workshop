@@ -118,7 +118,7 @@ async function inspect(url) {
 
 // ---------- Rendering ----------
 
-function render({ url, facts, result, data, previous, changes }) {
+function render({ facts, result, data, previous, changes }) {
   intro.hidden = true;
   results.replaceChildren(...[
     summaryCard(result, data, facts),

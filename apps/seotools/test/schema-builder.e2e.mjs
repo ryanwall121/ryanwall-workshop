@@ -56,7 +56,7 @@ try {
   await page.fill('#f-sameAs', 'https://www.facebook.com/summit-hvac');
   await settle();
 
-  let doc = await json();
+  const doc = await json();
   assert.equal(doc['@type'], 'HVACBusiness');
   assert.equal(doc.name, 'Summit Heating & Air');
   assert.equal(doc.openingHoursSpecification.length, 1, 'Mon to Sat share one spec');

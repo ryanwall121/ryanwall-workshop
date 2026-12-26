@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launch, browserName } from '../../../test/browser.mjs';
 import { handleFetch } from '../src/worker.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -40,7 +40,8 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL });
+const browser = await launch();
+console.log(`# browser: ${browserName}`);
 // Reduced motion skips the score animation, so the ring shows its final number right away.
 const page = await browser.newPage({ reducedMotion: 'reduce' });
 const errors = [];

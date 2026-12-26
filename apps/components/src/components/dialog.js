@@ -26,6 +26,7 @@ import { ensureId } from './ids.js';
 export class RwDialog extends HTMLElement {
   connectedCallback() {
     if (this.dialog) return;
+    /** @type {HTMLDialogElement | null} */
     this.dialog = this.querySelector(':scope > dialog');
     if (!this.dialog) return;
     const heading = this.dialog.querySelector('h1, h2, h3, h4, h5, h6');
@@ -34,8 +35,10 @@ export class RwDialog extends HTMLElement {
     }
 
     this.addEventListener('click', (e) => {
-      if (e.target.closest('[data-dialog-open]')) this.open(e.target.closest('[data-dialog-open]'));
-      else if (e.target.closest('[data-dialog-close]')) this.close();
+      const target = /** @type {Element} */ (e.target);
+      const opener = /** @type {HTMLElement | null} */ (target.closest('[data-dialog-open]'));
+      if (opener) this.open(opener);
+      else if (target.closest('[data-dialog-close]')) this.close();
       // A click on the backdrop lands on the <dialog> element itself, outside its content box.
       else if (e.target === this.dialog && this.clickedOutside(e)) this.close();
     });
@@ -43,9 +46,11 @@ export class RwDialog extends HTMLElement {
     this.dialog.addEventListener('close', () => this.restore());
   }
 
+  /** @param {Element | null} [trigger] where focus goes back to on close */
   open(trigger = document.activeElement) {
     if (this.dialog.open) return;
-    this.trigger = trigger;
+    /** @type {HTMLElement | null} */
+    this.trigger = /** @type {HTMLElement | null} */ (trigger);
     document.documentElement.classList.add('rw-dialog-open');
     this.dialog.showModal();
   }

@@ -1,6 +1,6 @@
 // Scenes for "Speeding up a 12-second WordPress homepage". Each function draws one scene at progress p (0 to 1).
 // The engine that feeds p from the scroll position is in ../case-study.js.
-import { reduce, clamp, segN, seg, ease, lerp, fmt, col, scenes, q, run } from '../case-study.js';
+import { reduce, segN, seg, ease, lerp, fmt, col, scenes, q, run } from '../case-study.js';
 
 const R = {};
 

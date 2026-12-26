@@ -6,14 +6,15 @@ import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launch, browserName } from '../../../test/browser.mjs';
 import { serve, types } from '../../../test/serve.mjs';
 import { savedHtml } from './wp-save.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const home = join(here, '..', '..', 'home', 'public');
 const { server, base } = await serve(join(here, '..', 'public'));
-const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+const browser = await launch();
+console.log(`# browser: ${browserName}`);
 const errors = [];
 
 async function open(path, options = {}) {
