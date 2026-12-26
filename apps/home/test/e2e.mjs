@@ -68,18 +68,27 @@ await check('loads with no console errors or CSP violations, dot field runs in a
 
 await check('metrics panel measures this page, INP appears after a click', async () => {
   const { page, context, errors } = await openPage();
+  // Not every browser reports every metric (Firefox has no layout-shift entries, for one). Where a
+  // browser can't measure something, the panel has to say so instead of waiting forever.
+  const has = await page.evaluate(() => PerformanceObserver.supportedEntryTypes);
+  const entryFor = { FCP: 'paint', LCP: 'largest-contentful-paint', CLS: 'layout-shift', INP: 'event' };
+  const expected = (m) => (m === 'TTFB' || has.includes(entryFor[m]) ? 'measured' : 'unsupported');
   for (const m of ['TTFB', 'FCP', 'LCP', 'CLS']) {
-    await page.waitForSelector(`[data-metric="${m}"][data-state="measured"]`, { timeout: 5000 });
+    await page.waitForSelector(`[data-metric="${m}"][data-state="${expected(m)}"]`, { timeout: 5000 });
   }
-  assert.equal(await page.textContent('[data-metric="INP"] .m-rating'), 'Click something');
-  await page.click('#hood-title');
-  await page.waitForSelector('[data-metric="INP"][data-state="measured"]', { timeout: 5000 });
+  if (expected('INP') === 'measured') {
+    assert.equal(await page.textContent('[data-metric="INP"] .m-rating'), 'Click something');
+    await page.click('#hood-title');
+    await page.waitForSelector('[data-metric="INP"][data-state="measured"]', { timeout: 5000 });
+  } else {
+    assert.equal(await page.textContent('[data-metric="INP"] .m-rating'), 'Not reported by this browser');
+  }
   assert.match(await page.textContent('[data-weight]'), /^\d+ requests, .+ over the wire, .+ of it JavaScript/);
   // The marker slides with transform (no layout work), not left.
   assert.match(await page.$eval('[data-metric="LCP"] .m-marker', (el) => getComputedStyle(el).transitionProperty), /^transform$/);
   assert.notEqual(await page.$eval('[data-metric="LCP"] .m-marker', (el) => getComputedStyle(el).transform), 'none');
   // A static page that jumps around would be embarrassing given the section's claims.
-  assert.equal(await page.textContent('[data-metric="CLS"] .m-value'), '0');
+  if (expected('CLS') === 'measured') assert.equal(await page.textContent('[data-metric="CLS"] .m-value'), '0');
   await page.locator('#under-the-hood').screenshot({ path: join(shots, 'metrics.png') });
   assert.deepEqual(errors, []);
   await context.close();
@@ -326,7 +335,8 @@ await check('accessibility X-ray: this page passes, and a planted bug is caught'
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: join(shots, 'xray.png') });
   await page.click('.xr-panel >> text=Plant a bug');
-  await page.waitForTimeout(100);
+  // The panel redraws on the next animation frame; wait for it instead of a fixed time.
+  await page.waitForFunction(() => !/^No problems found/.test(document.querySelector('[data-issues]').textContent), null, { timeout: 3000 });
   const issues = await page.textContent('[data-issues]');
   assert.match(issues, /A button has no name/);
   assert.match(issues, /Heading jumps from H3 to H5 \("Tools"\)/);

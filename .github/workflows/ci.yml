@@ -48,6 +48,8 @@ jobs:
       - run: npm run test:realestate
       - run: npm run build:components
       - run: npm run test:e2e:components
+      # Screenshots of each component compared with the approved ones in apps/components/test/visual/
+      - run: npm run test:visual:components
       - name: Keep screenshots if something failed
         if: failure()
         uses: actions/upload-artifact@v4

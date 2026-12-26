@@ -1,0 +1,38 @@
+name: Update visual baselines
+
+# Approves the Component Library's current look: takes fresh screenshots on GitHub's Linux runner
+# (the same machine the checks run on, so fonts and anti-aliasing match) and commits them to the
+# branch you pick. Run it after a change that's meant to look different, then review the pictures
+# in the pull request before merging. See apps/components/test/visual.mjs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Save new baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Refuse to run on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "::error::Run this on a branch, so the new pictures go through a pull request."
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:components
+      - run: npm run test:visual:components -- --update
+      - name: Commit the pictures to this branch
+        run: |
+          git add apps/components/test/visual
+          if git diff --cached --quiet; then echo "No visual changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update visual baselines for the Component Library"
+          git push

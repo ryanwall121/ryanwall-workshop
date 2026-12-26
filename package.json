@@ -29,14 +29,17 @@
     "lint:js": "eslint .",
     "lint:css": "stylelint \"apps/**/*.css\"",
     "typecheck": "tsc -p tsconfig.json",
-    "test:cross-browser": "npm run build:components && npm run test:e2e:components && npm run test:e2e:home && npm run test:e2e:case-studies && npm run test:e2e:seotools"
+    "test:cross-browser": "npm run build:components && npm run test:e2e:components && npm run test:e2e:home && npm run test:e2e:case-studies && npm run test:e2e:seotools",
+    "test:visual:components": "node apps/components/test/visual.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
+    "pixelmatch": "^8.0.0",
     "playwright": "^1.63.0",
+    "pngjs": "^7.0.0",
     "stylelint": "^18.3.0",
     "stylelint-config-recommended": "^19.1.0",
     "typescript": "^7.1.2",
