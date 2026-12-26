@@ -1,0 +1,40 @@
+{
+  "_about": "Release health targets. Read by scripts/release-health/check.mjs after every deploy. See docs/release-health.md before changing a number: loosening one needs its own PR that says why.",
+  "sites": {
+    "home": "https://ryanwallworkshop.com",
+    "seotools": "https://seotools.ryanwallworkshop.com",
+    "realestate": "https://realestate.ryanwallworkshop.com",
+    "components": "https://components.ryanwallworkshop.com"
+  },
+  "pages": [
+    { "site": "home", "path": "/" },
+    { "site": "home", "path": "/case-studies/homepage-speed/" },
+    { "site": "seotools", "path": "/" },
+    { "site": "seotools", "path": "/page-inspector/" },
+    { "site": "realestate", "path": "/" },
+    { "site": "realestate", "path": "/housing-market-map/", "knownSlow": true },
+    { "site": "components", "path": "/" },
+    { "site": "components", "path": "/accordion/" }
+  ],
+  "runs": 3,
+  "limits": {
+    "ttfbMs": 800,
+    "lcpMs": 2500,
+    "cls": 0.1,
+    "longTaskMs": 200,
+    "jsErrors": 0,
+    "failedRequests": 0,
+    "cspViolations": 0,
+    "pageKB": 1000,
+    "scriptKB": 200,
+    "requests": 60
+  },
+  "regression": {
+    "_about": "A release also fails if a page got this much worse than the release before it, by both the percent and the amount.",
+    "lcpMs": { "percent": 25, "amount": 300 },
+    "ttfbMs": { "percent": 50, "amount": 200 },
+    "pageKB": { "percent": 20, "amount": 50 },
+    "scriptKB": { "percent": 20, "amount": 20 },
+    "requests": { "percent": 25, "amount": 5 }
+  }
+}

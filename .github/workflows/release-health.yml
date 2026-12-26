@@ -1,0 +1,119 @@
+name: Release health
+
+# After every release, check the live sites against the targets in scripts/release-health/slo.json
+# and against the release before. If a page fails, open a pull request that reverts the release, so
+# rolling back is one review and one merge. Nothing is reverted or deployed without a person merging.
+# See docs/release-health.md.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:        # "Run workflow" on the Actions tab checks what's live now, against the latest release.
+
+permissions:
+  contents: write           # upload results to the release, push the revert branch
+  pull-requests: write      # open the revert PR
+  actions: write            # start CI on the revert PR (GitHub doesn't for PRs opened with this token)
+
+concurrency:
+  group: release-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check live sites
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v5
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Find this release and the one before
+        id: tags
+        run: |
+          tag=$(git tag --points-at HEAD --list 'v*' | sort -V | tail -1)
+          if [ -z "$tag" ]; then tag=$(git describe --tags --abbrev=0 --match 'v*'); fi
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2>/dev/null || true)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "prev=$prev" >> "$GITHUB_OUTPUT"
+          echo "This release: $tag. Before it: ${prev:-none}."
+
+      - name: Wait for Cloudflare to serve this release
+        run: node scripts/release-health/wait-for-deploy.mjs ${{ steps.tags.outputs.prev && format('--since {0}', steps.tags.outputs.prev) || '' }}
+
+      - name: Get the previous release's results
+        id: baseline
+        if: steps.tags.outputs.prev != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline"
+          if gh release download "${{ steps.tags.outputs.prev }}" -p release-health.json -D "$RUNNER_TEMP/baseline" 2>/dev/null; then
+            echo "file=$RUNNER_TEMP/baseline/release-health.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "No results saved on ${{ steps.tags.outputs.prev }}, so only the fixed limits apply this time."
+          fi
+
+      - name: Check the live sites
+        id: check
+        run: |
+          set +e
+          node scripts/release-health/check.mjs --tag "${{ steps.tags.outputs.tag }}" --previous-tag "${{ steps.tags.outputs.prev }}" \
+            ${{ steps.baseline.outputs.file && format('--baseline {0}', steps.baseline.outputs.file) || '' }}
+          code=$?
+          cat test-results/release-health/summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "healthy=$([ $code -eq 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Save the results on the release
+        run: |
+          cp test-results/release-health/results.json "$RUNNER_TEMP/release-health.json"
+          gh release upload "${{ steps.tags.outputs.tag }}" "$RUNNER_TEMP/release-health.json" --clobber
+          body=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${{ steps.tags.outputs.tag }}" --jq .body | sed '/^### Release health/,$d')
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${{ steps.tags.outputs.tag }}" --jq .id)
+          printf '%s\n\n%s\n' "$body" "$(cat test-results/release-health/summary.md)" > "$RUNNER_TEMP/body.md"
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/$id" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+
+      - name: Open a revert pull request
+        if: steps.check.outputs.healthy == 'no' && github.event_name == 'workflow_run'
+        run: |
+          tag="${{ steps.tags.outputs.tag }}"
+          branch="revert/$tag"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then echo "A revert branch for $tag already exists."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          # A release can hold more than one merged PR. Revert them newest first, back to the previous tag.
+          range="${{ steps.tags.outputs.prev }}..HEAD"
+          [ -n "${{ steps.tags.outputs.prev }}" ] || range="HEAD~1..HEAD"
+          git revert --no-edit $(git rev-list "$range")
+          git push origin "$branch"
+          {
+            echo "Release health found a problem on the live site after **$tag**, so this PR undoes that release."
+            echo
+            echo "**Nothing has been rolled back yet.** To stop it now, roll back in Cloudflare first (docs/github-standards.md, \"Rolling back\"). Merge this so the next deploy doesn't bring the problem back. If the problem isn't the code (a vendor outage, a slow CDN), close this and say why."
+            echo
+            cat test-results/release-health/summary.md
+          } > "$RUNNER_TEMP/pr.md"
+          gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Revert $tag: release health past its limits" \
+            -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/pr.md" --jq .html_url
+          gh workflow run ci.yml --ref "$branch"
+
+      - name: Fail the run when the release isn't healthy
+        if: steps.check.outputs.healthy == 'no'
+        run: |
+          echo "::error::Release ${{ steps.tags.outputs.tag }} is past its release health limits. See the summary above."
+          exit 1
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: release-health, path: test-results/release-health/, retention-days: 30 }
