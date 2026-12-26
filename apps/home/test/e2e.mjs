@@ -295,7 +295,7 @@ await check('tag explainers: a tag opens its note, Esc closes it and focus retur
     requestAnimationFrame(() => requestAnimationFrame(() => r(el.getBoundingClientRect().y === y)));
   }));
   const [t, b] = [await tip.boundingBox(), await tag.boundingBox()];
-  assert.ok(Math.abs(t.y + t.height - b.y) < 20 || Math.abs(t.y - (b.y + b.height)) < 20, `note is next to the tag (${t.y}, ${b.y})`);
+  assert.ok(Math.abs(t.y + t.height - b.y) < 20 || Math.abs(t.y - (b.y + b.height)) < 20, `note is next to the tag (note top ${t.y}, height ${t.height}; tag top ${b.y}, height ${b.height})`);
   await page.screenshot({ caret: "initial", path: join(shots, 'tag-note.png') });
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.tip:popover-open').count(), 0);

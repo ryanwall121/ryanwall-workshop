@@ -90,6 +90,11 @@ for (const path of pages.slice(1)) {
     const { page, context, errors } = await open(path);
     await scrollThrough(page);
     // Chapter bar follows the reader: the last chapter is current at the bottom.
+    // The bar updates from an IntersectionObserver, which can report a frame or two after the scroll.
+    await page.waitForFunction(() => {
+      const as = [...document.querySelectorAll('.chap a')];
+      return as.findIndex((a) => a.getAttribute('aria-current') === 'step') === as.length - 1;
+    }, null, { timeout: 3000 }).catch(() => {});
     const current = await page.$$eval('.chap a', (as) => as.findIndex((a) => a.getAttribute('aria-current') === 'step'));
     const count = await page.$$eval('.chap a', (as) => as.length);
     assert.equal(current, count - 1, 'last chapter should be current at the bottom');

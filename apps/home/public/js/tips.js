@@ -44,8 +44,27 @@ export function startTips(root = document) {
     tip.style.setProperty('position-anchor', `--${id}`);
     li.replaceChildren(btn, tip);
     li.classList.add('has-tip');
-    if (!anchored) tip.addEventListener('toggle', (e) => { if (e.newState === 'open') place(tip, btn); });
+    if (!anchored) follow(tip, btn);
   }
+}
+
+/**
+ * Without anchor positioning the note is placed once, in fixed coordinates, so it has to be
+ * placed again whenever the tag moves: while the page scrolls (also the smooth scroll that a
+ * click can start) and when the window changes size. Found by the Firefox run of the e2e test.
+ */
+function follow(tip, btn) {
+  const again = () => place(tip, btn);
+  tip.addEventListener('toggle', (e) => {
+    if (e.newState === 'open') {
+      again();
+      addEventListener('scroll', again, { passive: true, capture: true });
+      addEventListener('resize', again, { passive: true });
+    } else {
+      removeEventListener('scroll', again, { capture: true });
+      removeEventListener('resize', again);
+    }
+  });
 }
 
 /** Fallback for browsers without anchor positioning: above the tag if it fits, else below. */
