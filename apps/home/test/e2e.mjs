@@ -61,7 +61,7 @@ await check('loads with no console errors or CSP violations, dot field runs in a
   await page.mouse.move(900, 260);
   await page.mouse.move(920, 280, { steps: 8 });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: join(shots, 'hero.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'hero.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -89,7 +89,7 @@ await check('metrics panel measures this page, INP appears after a click', async
   assert.notEqual(await page.$eval('[data-metric="LCP"] .m-marker', (el) => getComputedStyle(el).transform), 'none');
   // A static page that jumps around would be embarrassing given the section's claims.
   if (expected('CLS') === 'measured') assert.equal(await page.textContent('[data-metric="CLS"] .m-value'), '0');
-  await page.locator('#under-the-hood').screenshot({ path: join(shots, 'metrics.png') });
+  await page.locator('#under-the-hood').screenshot({ caret: "initial", path: join(shots, 'metrics.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -108,7 +108,7 @@ await check('command palette: Ctrl+K, fuzzy search, arrows, Enter, Esc, "/"', as
   const first = page.locator('#palette-list [role="option"]').first();
   assert.equal(await first.locator('.cmd-label').textContent(), 'Page Inspector');
   assert.equal(await first.locator('mark').allTextContents().then((a) => a.join('')), 'Insp');
-  await page.screenshot({ path: join(shots, 'palette.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'palette.png') });
 
   await page.keyboard.press('Escape');
   assert.equal(await page.$eval('#palette', (d) => d.open), false);
@@ -189,7 +189,7 @@ await check('polish: below-the-fold blocks rise in, on-screen ones never hide, n
 
   // The grain overlay must never catch clicks.
   assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::after').pointerEvents), 'none');
-  await page.screenshot({ path: join(shots, 'polish-hood.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'polish-hood.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -201,10 +201,10 @@ async function dotsReact(page) {
   const clip = { x: 820, y: 140, width: 280, height: 260 };
   await page.mouse.move(10, 790);
   await page.waitForTimeout(400);
-  const before = await page.screenshot({ clip });
+  const before = await page.screenshot({ caret: "initial", clip });
   await page.mouse.move(960, 270, { steps: 8 });
   await page.waitForTimeout(600);
-  return !before.equals(await page.screenshot({ clip }));
+  return !before.equals(await page.screenshot({ caret: "initial", clip }));
 }
 
 await check('dots react to the pointer', async () => {
@@ -245,7 +245,7 @@ await check('dark mode and a phone-sized screen', async () => {
   assert.equal(await page.$eval('#project-grid .card', (el) => getComputedStyle(el).transform), 'none', 'card stays put on a touch screen');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.equal(overflow, 0, 'no sideways scrolling');
-  await page.screenshot({ path: join(shots, 'phone-dark.png'), fullPage: true });
+  await page.screenshot({ caret: "initial", path: join(shots, 'phone-dark.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -267,7 +267,7 @@ await check('theme switch: wipes to dark, remembers it, and the next visit start
     assert.equal(await page.getAttribute('html', 'data-theme'), 'dark', 'site-theme.js set it before first paint');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(22, 24, 29)');
   } finally { delayMain = 0; }
-  await page.screenshot({ path: join(shots, 'theme-dark.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'theme-dark.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -282,7 +282,7 @@ await check('tag explainers: a tag opens its note, Esc closes it and focus retur
   // It sits next to its tag, not in a corner of the screen.
   const [t, b] = [await tip.boundingBox(), await tag.boundingBox()];
   assert.ok(Math.abs(t.y + t.height - b.y) < 20 || Math.abs(t.y - (b.y + b.height)) < 20, `note is next to the tag (${t.y}, ${b.y})`);
-  await page.screenshot({ path: join(shots, 'tag-note.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'tag-note.png') });
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.tip:popover-open').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'IndexedDB');
@@ -301,7 +301,7 @@ await check('"How it\'s built": the card opens into a dialog with its notes, Esc
   assert.equal(await page.evaluate(() => document.activeElement.id), 'sheet-title', 'focus lands on the title');
   assert.match(await page.textContent('#tool-sheet'), /A locked-down fetcher/);
   assert.equal(await page.getAttribute('[data-sheet-open]', 'href'), 'https://seotools.ryanwallworkshop.com/page-inspector/');
-  await page.screenshot({ path: join(shots, 'how-its-built.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'how-its-built.png') });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(600);
   assert.equal(await page.$eval('#tool-sheet', (d) => d.open), false);
@@ -320,7 +320,7 @@ await check('scroll story: the step in the middle of the screen lights its part 
   await page.waitForTimeout(500);
   assert.equal(await page.$eval('[data-step].on', (el) => el.dataset.step), '3');
   assert.deepEqual(await page.$$eval('#story .lit', (els) => els.map((e) => e.id).sort()), ['st-canvas', 'st-w2', 'st-worker']);
-  await page.screenshot({ path: join(shots, 'story.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'story.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -333,14 +333,14 @@ await check('accessibility X-ray: this page passes, and a planted bug is caught'
   assert.ok(await page.locator('.xr-land').count() >= 5, 'landmarks are drawn');
   assert.ok(await page.locator('.xr-stop').count() >= 10, 'tab stops are numbered');
   await page.evaluate(() => scrollTo(0, 0));
-  await page.screenshot({ path: join(shots, 'xray.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'xray.png') });
   await page.click('.xr-panel >> text=Plant a bug');
   // The panel redraws on the next animation frame; wait for it instead of a fixed time.
   await page.waitForFunction(() => !/^No problems found/.test(document.querySelector('[data-issues]').textContent), null, { timeout: 3000 });
   const issues = await page.textContent('[data-issues]');
   assert.match(issues, /A button has no name/);
   assert.match(issues, /Heading jumps from H3 to H5 \("Tools"\)/);
-  await page.screenshot({ path: join(shots, 'xray-bug.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'xray-bug.png') });
   await page.click('.xr-panel >> text=Close');
   assert.equal(await page.locator('.xr-layer, .xr-panel').count(), 0);
   assert.equal(await page.$eval('#tools-title', (h) => h.tagName), 'H2', 'closing puts the page back');
@@ -382,7 +382,7 @@ await check('first screen: headline, the stack and the shelf, pointing lights a 
   assert.ok(await page.$eval('.slab[data-piece="inspector"]', (el) => el.classList.contains('on')));
   assert.equal(await page.$$eval('.slab.on', (els) => els.length), 1);
   await page.waitForTimeout(900); // let the slabs finish landing
-  await page.screenshot({ path: join(shots, 'stack.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'stack.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -400,7 +400,7 @@ await check('clicking a slab zooms into its screen, then opens the tool', async 
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); // the middle of the tilted slab
   await page.waitForSelector('.zoom-shot', { timeout: 1000 });
   await page.waitForTimeout(300);
-  await page.screenshot({ path: join(shots, 'zoom.png') });
+  await page.screenshot({ caret: "initial", path: join(shots, 'zoom.png') });
   await page.waitForURL('https://realestate.ryanwallworkshop.com/housing-market-map/', { timeout: 3000 });
   assert.deepEqual(errors, []);
   await context.close();
