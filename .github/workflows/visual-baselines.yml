@@ -4,8 +4,12 @@ name: Update visual baselines
 # (the same machine the checks run on, so fonts and anti-aliasing match) and commits them to the
 # branch you pick. Run it after a change that's meant to look different, then review the pictures
 # in the pull request before merging. See apps/components/test/visual.mjs.
+# Two ways to start it: the Run workflow button (once this file is on main), or a push to a
+# branch whose commit message contains [update baselines].
 on:
   workflow_dispatch:
+  push:
+    branches-ignore: [main]
 
 permissions:
   contents: write
@@ -13,6 +17,7 @@ permissions:
 jobs:
   update:
     name: Save new baselines
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[update baselines]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

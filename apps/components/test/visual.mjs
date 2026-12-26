@@ -7,7 +7,8 @@
 //   npm run test:visual:components -- --update   approve the current look as the new baseline
 //
 // Fonts and anti-aliasing differ between machines, so baselines are made on CI's Linux runner:
-// Actions, "Update visual baselines", Run workflow on your branch. It commits the new pictures there.
+// Actions, "Update visual baselines", Run workflow on your branch (or push a commit whose message has
+// [update baselines] in it). It commits the new pictures there.
 // Needs a build first: npm run build:components
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
