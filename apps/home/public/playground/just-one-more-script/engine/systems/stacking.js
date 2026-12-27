@@ -1,7 +1,7 @@
 // Stacking: a fix used on a page is spent for that page. Lazy-load the carousel, and when the
 // next LCP problem lands on the homepage, lazy-loading is greyed out there. Pushing back and
 // removing a vendor are exempt: they take the thing away, so there's nothing to stack on.
-const EXEMPT = new Set(['pushBack', 'removeVendor']);
+const EXEMPT = new Set(['pushBack', 'removeVendor', 'a11yFix']);
 
 export const stacking = {
   id: 'stacking',

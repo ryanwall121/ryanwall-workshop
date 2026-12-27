@@ -88,9 +88,8 @@ test('Take them to lunch lifts the rule on this request for this sprint', () => 
   assert.equal(act(g, { type: 'fix', itemId: 'carousel', fixId: 'lazy' }).goodwill, 100);
 });
 
-test('phase 4 balance: neither dev more than 15 points ahead at small or mid', () => {
-  for (const company of ['small', 'mid']) {
-    const rates = ['coder', 'marketer'].map((dev) => winRate((s) => fresh(company, dev, {}, s), 'careless', 100).rate);
-    assert.ok(Math.abs(rates[0] - rates[1]) <= 0.15, `${company}: ${rates.join(' vs ')}`);
-  }
+// The careless win-rate targets now live in game-phase7.test.js, measured on the full game
+// with the deck; company numbers were retuned for it. Here: the strong player still gets through.
+test('phase 4 balance: the strong player gets through as either dev', () => {
+  for (const dev of ['coder', 'marketer']) assert.equal(winRate((s) => fresh('mid', dev, {}, s), 'strong', 8).rate, 1, dev);
 });

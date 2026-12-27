@@ -1,7 +1,8 @@
 // Just One More Script: the page around the engine. The rules live in engine/, with no DOM.
 // Each screen part is in ui/. Systems that need their own panel register it in ui/panels.js.
-import { newGame, act, nextSprint, current, measure, sprintsIn, resultLine } from './engine/core.js';
+import { act, nextSprint, current, measure, sprintsIn, resultLine } from './engine/core.js';
 import { byId, OWNERS } from './engine/requests.js';
+import { dealQuarter } from './engine/solver.js';
 import { PAGES } from './engine/vitals.js';
 import { $, el, field, announce } from './ui/dom.js';
 import { drawMeters } from './ui/meters.js';
@@ -68,7 +69,7 @@ function start(ev) {
   ev?.preventDefault();
   choices = readSetup(/** @type {HTMLFormElement} */ ($('setup')));
   saveChoices(choices);
-  game = makeGame(newGame, choices);
+  game = makeGame(dealQuarter, choices);
   before = measure(game.items);
   show('board');
   draw();

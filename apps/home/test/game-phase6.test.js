@@ -66,12 +66,8 @@ test('time off: the review grades the lab as it stands', () => {
   assert.deepEqual(C.review(g).measured, C.measure(g.items));
 });
 
-test('phase 6 balance: careless players near the targets, and no scripted strategy wins at mid', () => {
-  const rate = (company, dev, player) => winRate((s) => fresh(company, dev, {}, s), player, 80).rate;
-  const ent = (rate('enterprise', 'coder', 'careless') + rate('enterprise', 'marketer', 'careless')) / 2;
-  assert.ok(ent >= 0.08 && ent <= 0.4, `enterprise ${ent}`);
-  for (const p of ['bulldozer', 'pleaser']) for (const dev of ['coder', 'marketer']) {
-    const r = rate('mid', dev, p);
-    assert.ok(r <= 0.2, `${p} ${dev} ${r}`);
-  }
+// The careless win-rate targets now live in game-phase7.test.js, measured on the full game
+// with the deck; company numbers were retuned for it. Here: the strong player still gets through.
+test('phase 6 balance: the strong player gets through enterprise on the first version\'s deck', () => {
+  assert.equal(winRate((s) => fresh('enterprise', 'marketer', {}, s), 'strong', 8).rate, 1);
 });

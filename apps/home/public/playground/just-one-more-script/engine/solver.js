@@ -5,7 +5,7 @@
 // careless: picks a reasonable-looking fix at random, rarely investigates, and settles any
 //           argument by flipping a coin. Most people play like this at first, which makes it the
 //           player the win rate targets are set for.
-import { options, act, measure, nextSprint, won, review, describesItem } from './core.js';
+import { options, act, measure, nextSprint, won, review, describesItem, newGame } from './core.js';
 import { rate, LINES } from './vitals.js';
 import { FIXES } from './fixes.js';
 import { next as nextRandom } from './rng.js';
@@ -26,6 +26,7 @@ export function score(g) {
   // Spent fixes are gone for that page, so a good player doesn't use two where one does.
   if (g.spent) for (const list of Object.values(g.spent)) s += list.length * 2;
   s += (g.debt || 0) * 15;
+  s += (g.a11y || []).filter((x) => !x.fixed).length * 40;
   if (g.stakeholders) for (const st of Object.values(g.stakeholders)) s -= st.goodwill * 4;
   if (g.phase === 'review') s += won(g) ? -5000 : 5000;
   return s;
@@ -34,14 +35,14 @@ export function score(g) {
 const moves = (g) => options(g).filter((o) => o.ok && o.type !== 'ship');
 
 /** The strong player's next move in this sprint, or null to ship. */
-export function bestMove(g) {
+export function bestMove(g, depth = 2) {
   const base = score(g);
   let best = null, bestScore = base - 0.001;
   for (const o of moves(g)) {
     const a = act(g, o);
     if (a === g) continue;
     let s = score(a);
-    for (const o2 of moves(a).slice(0, 40)) {
+    if (depth > 1) for (const o2 of moves(a).slice(0, 40)) {
       const b = act(a, o2);
       if (b !== a) s = Math.min(s, score(b));
     }
@@ -51,10 +52,10 @@ export function bestMove(g) {
 }
 
 /** Plays one sprint with the strong player and ships it. Moves made go into log, if given. */
-export function playSprint(g, log) {
+export function playSprint(g, log, depth = 2) {
   let x = g;
   for (let i = 0; i < 30 && (x.phase === 'sprint' || x.phase === 'negotiation'); i++) {
-    const m = bestMove(x);
+    const m = bestMove(x, depth);
     if (!m) break;
     const y = act(x, m);
     if (y === x) break;
@@ -65,13 +66,13 @@ export function playSprint(g, log) {
 }
 
 /** Plays a whole quarter with the strong player. With record, also returns the moves per sprint. */
-export function playStrong(g, { record = false } = {}) {
+export function playStrong(g, { record = false, depth = 2 } = {}) {
   let x = g;
   const sprints = [];
   while (x.phase !== 'review') {
     if (x.phase === 'result') { x = nextSprint(x); continue; }
     const log = [];
-    x = playSprint(x, log);
+    x = playSprint(x, log, depth);
     sprints.push(log);
   }
   return record ? { game: x, sprints } : x;
@@ -110,6 +111,16 @@ export function playCareless(g, seed = 1, style = STYLES.careless) {
       continue;
     }
     if (fixed >= style.perSprint) { x = act(x, { type: 'ship' }); continue; }
+    // They remember their power-up now and then.
+    const power = options(x).find((o) => o.type === 'power' && o.ok);
+    if (power && !x.triedPower?.[x.sprint]) {
+      const tried = { ...(x.triedPower || {}), [x.sprint]: true };
+      x = coin() < 0.2 ? { ...act(x, power), triedPower: tried } : { ...x, triedPower: tried };
+      continue;
+    }
+    // What an audit found is on a list in front of them, so they get to it about half the time.
+    const a11y = options(x).find((o) => o.fixId === 'a11yFix' && o.ok);
+    if (a11y && coin() < 0.5) { x = act(x, a11y); fixed++; continue; }
     // A careless player looks at the meters, not the cause: any fix whose hint names a metric
     // that isn't green on that fix's page looks reasonable.
     const m = measure(x.items);
@@ -139,6 +150,18 @@ export function playCareless(g, seed = 1, style = STYLES.careless) {
     if (y === x) x = act(x, { type: 'ship' }); else { x = y; fixed++; }
   }
   return x;
+}
+
+/**
+ * Deals a quarter the player can get through. With the deck on, the strong player (looking one
+ * step ahead, to stay quick) plays each deal first, and a deal it can't win is dealt again, up
+ * to 20 times. Deals stay seeded, so the daily quarter is the same for everyone.
+ */
+export function dealQuarter(opts = {}) {
+  let g = newGame(opts);
+  if (!g.features.deck) return g;
+  for (let t = 1; t < 20 && !won(playStrong(g, { depth: 1 })); t++) g = newGame({ ...opts, dealTry: t });
+  return g;
 }
 
 /** Plays with the strong player, or by name with the careless player in one of its styles. */

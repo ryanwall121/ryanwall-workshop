@@ -13,6 +13,8 @@ export const FEATURES = {
   hidden: { on: true, phase: 5, label: 'Hidden consequences', note: 'Some fixes come back later. Each one has a tell.' },
   debt: { on: true, phase: 5, label: 'Tech debt', note: 'Quick hacks add debt. Too much and things break.' },
   time: { on: true, phase: 6, label: 'Time pressure', note: 'Graded on field data that lags behind. Meetings, fire drills, banking and crunch.' },
+  deck: { on: true, phase: 7, label: 'Request deck', note: '30 requests, 8 to 12 dealt a quarter, easy ones first. Off: the first version\'s eight.' },
+  tips: { on: true, phase: 7, label: 'Review tip', note: 'The review ends with one thing to try next run.' },
 };
 
 /** The switches as plain true or false, with any overrides applied. */

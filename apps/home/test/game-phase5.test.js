@@ -75,8 +75,8 @@ test('at 8 debt, a past fix breaks and comes out at the start of a sprint', () =
   assert.match(g.events.join(' '), /Tech debt: "Lazy-load the images" on the hero carousel broke/);
 });
 
-// Casual players do better as the Marketing Dev at mid (people are the coder's weak layer).
-test('phase 5 balance: both devs within 25 points of each other at mid', () => {
-  const rates = ['coder', 'marketer'].map((dev) => winRate((s) => fresh('mid', dev, {}, s), 'careless', 100).rate);
-  assert.ok(Math.abs(rates[0] - rates[1]) <= 0.25, rates.join(' vs '));
+// The careless win-rate targets now live in game-phase7.test.js, measured on the full game
+// with the deck; company numbers were retuned for it. Here: the strong player still gets through.
+test('phase 5 balance: the strong player gets through mid with hidden consequences and debt on', () => {
+  for (const dev of ['coder', 'marketer']) assert.equal(winRate((s) => fresh('mid', dev, {}, s), 'strong', 8).rate, 1, dev);
 });

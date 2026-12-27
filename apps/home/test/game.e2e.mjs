@@ -8,8 +8,8 @@ import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { launch, browserName, isToolNoise } from '../../../test/browser.mjs';
-import { newGame, resultLine, review } from '../public/playground/just-one-more-script/engine/core.js';
-import { playStrong } from '../public/playground/just-one-more-script/engine/solver.js';
+import { resultLine, review } from '../public/playground/just-one-more-script/engine/core.js';
+import { playStrong, dealQuarter } from '../public/playground/just-one-more-script/engine/solver.js';
 import { FIXES } from '../public/playground/just-one-more-script/engine/fixes.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -43,8 +43,10 @@ async function check(name, fn) {
   catch (err) { failed++; console.log(`not ok - ${name}\n  ${err.message.split('\n').join('\n  ')}`); }
 }
 
-async function openGame(options = {}, hash = '') {
+// Most checks pin the first version's eight requests (deck off), so they know what lands when.
+async function openGame(options = {}, hash = '', { deck = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+  if (!deck) await context.addInitScript(() => { if (!localStorage.getItem('just-one-more-script')) localStorage.setItem('just-one-more-script', JSON.stringify({ features: { deck: false } })); });
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' && !isToolNoise(m.text())) errors.push(m.text()); });
@@ -71,8 +73,8 @@ await check('loads with no console errors or CSP violations, and starts from the
 });
 
 await check('a full quarter, played with the keyboard, ends with the same review as the engine', async () => {
-  const { game: expected, sprints } = playStrong(newGame({ seed: SEED }), { record: true });
-  const { page, context, errors } = await openGame({}, `#seed-${SEED}`);
+  const { game: expected, sprints } = playStrong(dealQuarter({ seed: SEED }), { record: true });
+  const { page, context, errors } = await openGame({}, `#seed-${SEED}`, { deck: true });
   await page.click('#start');
   for (const [n, moves] of sprints.entries()) {
     await page.waitForFunction((want) => document.querySelector('[data-field="round"]').textContent.startsWith(`Sprint ${want} `), n + 1);
@@ -223,12 +225,34 @@ await check('enterprise: seven people, meetings eat a point, the meters show lag
   await page.check('input[name="company"][value="enterprise"]');
   await page.click('#start');
   assert.equal(await page.locator('#people .person').count(), 7);
-  assert.match(await page.textContent('#hud'), /Points left\s*6/);
+  assert.match(await page.textContent('#hud'), /Points left\s*5/);
   assert.match(await page.textContent('.meter[data-page="home"][data-metric="LCP"]'), /Field: /);
   assert.equal(await page.locator('#sprint-actions [data-action="crunch"]').count(), 1);
   await page.click('#sprint-actions [data-action="crunch"]');
-  assert.match(await page.textContent('#hud'), /Points left\s*8/);
+  assert.match(await page.textContent('#hud'), /Points left\s*7/);
   await page.screenshot({ caret: 'initial', path: join(shots, 'enterprise.png'), fullPage: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('the deck: a daily quarter, the Accessibility Specialist\'s audit, and a review that ends with a tip', async () => {
+  const { page, context, errors } = await openGame({}, '', { deck: true });
+  await page.check('input[name="company"][value="mid"]');
+  await page.check('input[name="dev"][value="a11y"]');
+  await page.check('input[name="daily"]');
+  await page.click('#start');
+  assert.match(await page.textContent('#hud'), /Sprint\s*1 of 10/);
+  await page.click('#sprint-actions [data-action="power"]');
+  assert.equal(await page.locator('#sprint-actions [data-action="power"]').count(), 0, 'once a quarter');
+  for (let i = 0; i < 10; i++) {
+    await page.click('#ship');
+    if (await page.isVisible('#end')) break;
+    await page.click('#next');
+  }
+  await page.waitForSelector('#end:not([hidden])');
+  assert.match(await page.textContent('#review'), /Next run: /);
+  assert.match(await page.textContent('#announce'), /daily quarter for \d{4}-\d{2}-\d{2}/);
+  await page.screenshot({ caret: 'initial', path: join(shots, 'daily-review.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 });

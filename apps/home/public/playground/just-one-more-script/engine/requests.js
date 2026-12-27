@@ -9,6 +9,8 @@
 // hidden: fixes that come back later (systems/hidden.js). Each has a tell, shown on the request
 //         at companies whose tier reaches it: in (sprints until it flips), by (who it upsets),
 //         revert (the fix comes back out), theirs/yours (goodwill it costs), text (what happened)
+// a11y:   an accessibility problem the Accessibility Specialist's audit finds
+// hard:   a rare hard card, dealt outside the ramp
 import { BLANK } from './vitals.js';
 
 /** The pages before anyone asks for anything. Their fixes work on the whole page. */
@@ -22,6 +24,7 @@ export const BASES = [
 export const REQUESTS = [
   {
     id: 'carousel', page: 'home', owner: 'marketing', level: 2, tags: ['brand'],
+    a11y: 'the slides advance on their own with no pause button',
     label: 'Hero carousel', ask: 'Five slides in the hero, auto-advancing. The homepage needs more energy.',
     why: 'Every department wants to be on the homepage. Five slides means five departments are happy.',
     start: { ...BLANK, scriptKb: 90, imgKb: 1200, eagerKb: 960, hero: 240, mainThread: 120, inp: 40, shift: 0.09 },
@@ -32,6 +35,7 @@ export const REQUESTS = [
   },
   {
     id: 'cookies', page: 'home', owner: 'legal', level: 1, tags: ['consent'],
+    a11y: 'the banner buttons have no labels a screen reader can read',
     label: 'Cookie banner', ask: 'A cookie banner, loaded first thing in the head, pushing the page down so nobody misses it.',
     why: 'It has to show before any tracking runs. That part is real.',
     start: { ...BLANK, scriptKb: 40, blockingMs: 400, shift: 0.12, overlayable: true },
@@ -44,6 +48,7 @@ export const REQUESTS = [
   },
   {
     id: 'popup', page: 'home', owner: 'fundraising', level: 1, tags: ['fundraising'],
+    a11y: 'the pop-up traps keyboard focus',
     label: 'Donation pop-up', ask: 'A donation pop-up after three seconds. Year-end giving is 30% of the budget.',
     why: 'The number is real. The pop-up builds its whole form in one go when it opens.',
     start: { ...BLANK, scriptKb: 30, mainThread: 80, inp: 130 },
@@ -97,6 +102,7 @@ export const REQUESTS = [
   },
   {
     id: 'video', page: 'home', owner: 'comms', level: 2, tags: ['video'],
+    a11y: 'the video has no captions',
     label: 'Video embed', ask: 'The new video, embedded above the fold. It\'s only four minutes.',
     why: 'The player loads its own scripts and a preview image before anyone presses play.',
     start: { ...BLANK, scriptKb: 800, imgKb: 100, eagerKb: 400, mainThread: 350, inp: 30 },
@@ -106,12 +112,199 @@ export const REQUESTS = [
     ],
     notes: { facade: 'A picture of the video, with a play button. It loads when pressed.' },
   },
+
+  // Donate page
+  {
+    id: 'donateWidget', page: 'donate', owner: 'fundraising', level: 1, tags: ['fundraising', 'donate'],
+    a11y: 'the form fields have no labels',
+    label: 'New donation form', ask: 'Swap our form for the vendor\'s donation widget. It does recurring gifts.',
+    why: 'Recurring gifts are real money. The widget builds itself after the page loads.',
+    start: { ...BLANK, scriptKb: 180, mainThread: 280, inp: 130, shift: 0.08 },
+    fixes: ['reserve', 'split', 'worker', 'smallerLib', 'hackTimeout', 'pushBack'], pushCost: 40,
+  },
+  {
+    id: 'matchBanner', page: 'donate', owner: 'fundraising', level: 1, tags: ['fundraising', 'campaign'],
+    label: 'Gift match banner', ask: 'A banner that says gifts are matched this week, added once the page loads.',
+    why: 'Matches raise more. The banner pushes the form down when it appears.',
+    start: { ...BLANK, scriptKb: 15, shift: 0.15, overlayable: true },
+    fixes: ['reserve', 'overlay', 'hackImportant', 'pushBack'], pushCost: 45,
+  },
+  {
+    id: 'liveChat', page: 'donate', owner: 'comms', level: 1, tags: ['content'],
+    label: 'Live chat bubble', ask: 'A live chat bubble on the donate page, in case donors have questions.',
+    why: 'Nobody staffs it after 5 PM. It loads its whole app on every visit.',
+    start: { ...BLANK, scriptKb: 350, mainThread: 310, inp: 70 },
+    fixes: ['later', 'facade', 'smallerLib', 'pushBack'], pushCost: 25,
+    notes: { facade: 'A chat icon. The chat app loads when someone presses it.' },
+  },
+  {
+    id: 'sessionReplay', page: 'donate', owner: 'analytics', level: 2, tags: ['tracking'],
+    label: 'Session recording', ask: 'A session recording script on the donate page, to see where donors drop off.',
+    why: 'Watching people use the form helps. Recording every mouse move costs the people using it.',
+    start: { ...BLANK, scriptKb: 120, mainThread: 420, inp: 110 },
+    fixes: ['later', 'worker', 'split', 'removeVendor', 'hackTimeout', 'pushBack'], pushCost: 30,
+    hidden: [
+      { fix: 'later', tier: 2, in: 2, by: 'analytics', theirs: 2, yours: 3, tell: 'Avery is studying where donors drop off.', text: 'Avery found the recordings miss the first tap, which is where people drop off' },
+    ],
+  },
+  {
+    id: 'impactVideo', page: 'donate', owner: 'comms', level: 2, tags: ['video'],
+    a11y: 'the video autoplays with no pause button',
+    label: 'Impact video background', ask: 'A looping video of our programs behind the donate form. People give when they see it.',
+    why: 'It is moving footage. It is also 2.4 MB that starts downloading before the form.',
+    start: { ...BLANK, scriptKb: 200, imgKb: 2400, eagerKb: 3360, mainThread: 110 },
+    fixes: ['facade', 'lazy', 'compress', 'pushBack'], pushCost: 35,
+    notes: { lazy: 'The video waits until the form is ready.', compress: 'A shorter loop at a sane bitrate.' },
+  },
+  {
+    id: 'brandFonts', page: 'donate', owner: 'marketing', level: 1, tags: ['brand'],
+    label: 'New brand fonts', ask: 'The new brand fonts on the donate page. All four weights, and the italics.',
+    why: 'The brand refresh was expensive. The text jumps when the fonts arrive.',
+    start: { ...BLANK, imgKb: 160, eagerKb: 220, shift: 0.17, fontShift: 0.17 },
+    fixes: ['fontMetrics', 'compress', 'hackImportant', 'pushBack'], pushCost: 30,
+    notes: { compress: 'Subset to the letters the page uses, two weights only.' },
+  },
+  {
+    id: 'suggestedAmounts', page: 'donate', owner: 'fundraising', level: 2, tags: ['fundraising'],
+    label: 'Suggested amounts', ask: 'Suggested gift amounts fetched for each visitor before the form shows.',
+    why: 'Tailored asks raise more. The form waits for the answer, then jumps.',
+    start: { ...BLANK, lcpDelay: 2240, shift: 0.17, reserveTo: 0.02, mainThread: 60 },
+    fixes: ['edge', 'reserve', 'hackHide', 'pushBack'], pushCost: 40,
+    notes: { reserve: 'The form keeps its place. A little still moves when the amounts land.' },
+  },
+  {
+    id: 'captcha', page: 'donate', owner: 'legal', level: 2, tags: ['security'],
+    a11y: 'the puzzle has no audio option',
+    label: 'Bot check on the form', ask: 'A bot check on the donate form. Someone is testing stolen cards on it.',
+    why: 'That part is real and bad. The check loads half a megabyte up front.',
+    start: { ...BLANK, scriptKb: 450, mainThread: 360, inp: 80 },
+    fixes: ['later', 'smallerLib', 'worker', 'pushBack'], pushCost: 80,
+    notes: { later: 'It loads when someone starts typing in the form.' },
+  },
+  {
+    id: 'receipt', page: 'donate', owner: 'fundraising', level: 1, tags: ['fundraising'],
+    label: 'Instant PDF receipt', ask: 'Build a PDF receipt in the browser the moment someone presses Give.',
+    why: 'Donors like receipts. The Give button freezes while the PDF builds.',
+    start: { ...BLANK, scriptKb: 60, inp: 530 },
+    fixes: ['worker', 'split', 'debounce', 'hackTimeout', 'pushBack'], pushCost: 35,
+  },
+  {
+    id: 'tribute', page: 'donate', owner: 'fundraising', level: 1, tags: ['fundraising'],
+    label: 'Tribute gift fields', ask: 'Fields for gifts in someone\'s honor, with a nice date picker.',
+    why: 'The date picker library is bigger than the rest of the form.',
+    start: { ...BLANK, scriptKb: 140, mainThread: 130, inp: 100 },
+    fixes: ['smallerLib', 'later', 'deadCode', 'pushBack'], pushCost: 25,
+  },
+  {
+    id: 'testimonials', page: 'donate', owner: 'marketing', level: 2, tags: ['brand'],
+    a11y: 'the stories advance on their own',
+    label: 'Donor testimonials', ask: 'A carousel of donor stories, with photos, above the form.',
+    why: 'Stories work. The photos load first and push the form down.',
+    start: { ...BLANK, scriptKb: 120, imgKb: 500, eagerKb: 700, shift: 0.17, mainThread: 110 },
+    fixes: ['lazy', 'reserve', 'compress', 'smallerLib', 'pushBack'], pushCost: 30,
+  },
+  // Homepage
+  {
+    id: 'ticker', page: 'home', owner: 'comms', level: 1, tags: ['content'],
+    a11y: 'the ticker scrolls with no way to pause it',
+    label: 'News ticker', ask: 'A scrolling news ticker at the top of the homepage.',
+    why: 'The news is good. The ticker moves the whole page when it starts.',
+    start: { ...BLANK, scriptKb: 20, mainThread: 210, inp: 80, shift: 0.07 },
+    fixes: ['reserve', 'split', 'later', 'hackTimeout', 'pushBack'], pushCost: 20,
+  },
+  {
+    id: 'eventMap', page: 'home', owner: 'content', level: 2, tags: ['content'],
+    label: 'Events map', ask: 'An interactive map of every event this year, right on the homepage.',
+    why: 'Maps are great. This one loads its whole library before anyone looks at it.',
+    start: { ...BLANK, scriptKb: 600, imgKb: 300, mainThread: 700, inp: 60 },
+    fixes: ['facade', 'smallerLib', 'later', 'pushBack'], pushCost: 30,
+    notes: { facade: 'A picture of the map. The real one loads when someone presses it.' },
+  },
+  {
+    id: 'socialFeed', page: 'home', owner: 'marketing', level: 2, tags: ['brand'],
+    a11y: 'the photos have no alt text',
+    label: 'Social feed', ask: 'Our latest posts in a live social feed on the homepage.',
+    why: 'Fresh content for free. The embed loads nine photos and its own app.',
+    start: { ...BLANK, scriptKb: 400, imgKb: 900, eagerKb: 1260, mainThread: 280, shift: 0.1 },
+    fixes: ['facade', 'lazy', 'reserve', 'compress', 'pushBack'], pushCost: 25,
+  },
+  {
+    id: 'chatbot', page: 'home', owner: 'personalization', level: 2, tags: ['personalization'],
+    a11y: 'the chat can\'t be closed from the keyboard',
+    label: 'Helper chatbot', ask: 'A helper chatbot on the homepage that answers questions about our programs.',
+    why: 'The board saw a demo. It loads half a megabyte to say hello.',
+    start: { ...BLANK, scriptKb: 500, mainThread: 630, inp: 80 },
+    fixes: ['later', 'facade', 'smallerLib', 'removeVendor', 'pushBack'], pushCost: 40,
+  },
+  {
+    id: 'heroVideo', page: 'home', owner: 'marketing', level: 3, tags: ['brand', 'video'],
+    a11y: 'the video autoplays with no pause button',
+    label: 'Hero video', ask: 'Replace the hero image with a full-screen video. The agency says it\'s the future.',
+    why: 'The video is the biggest thing on the page, and the browser finds it late.',
+    start: { ...BLANK, scriptKb: 60, imgKb: 1500, hero: 1500, discovery: 600, mainThread: 80, compressTo: 0.15 },
+    fixes: ['compress', 'imageCdn', 'modern', 'preload', 'pushBack'], pushCost: 45,
+    notes: { compress: 'A 15 second loop at a sane bitrate, with a poster frame.', preload: 'The poster frame is found right away.' },
+    hidden: [
+      { fix: 'compress', tier: 3, in: 1, by: 'cmo', theirs: 2, yours: 4, tell: 'Jordan is showing the hero video at the gala.', text: 'Jordan played the hero video on the gala screen and it looked compressed' },
+    ],
+  },
+  {
+    id: 'megaMenu', page: 'home', owner: 'marketing', level: 1, tags: ['brand'],
+    a11y: 'the menu only opens on hover',
+    label: 'Mega menu', ask: 'A mega menu with every page on the site, opened on hover.',
+    why: 'Every team wants a link. Every hover runs a lot of code.',
+    start: { ...BLANK, scriptKb: 90, mainThread: 170, inp: 150 },
+    fixes: ['split', 'debounce', 'smallerLib', 'deadCode', 'pushBack'], pushCost: 25,
+  },
+  {
+    id: 'countdown', page: 'home', owner: 'fundraising', level: 1, tags: ['fundraising', 'campaign'],
+    a11y: 'the countdown changes every second and a screen reader reads every change',
+    label: 'Giving day countdown', ask: 'A countdown to giving day, above the hero.',
+    why: 'Urgency works. The countdown appears late and shoves the hero down.',
+    start: { ...BLANK, scriptKb: 10, mainThread: 40, shift: 0.18, overlayable: true },
+    fixes: ['reserve', 'overlay', 'hackImportant', 'pushBack'], pushCost: 40,
+  },
+  {
+    id: 'translate', page: 'home', owner: 'comms', level: 2, tags: ['content'],
+    label: 'Translation widget', ask: 'A translation widget so the homepage works in five languages.',
+    why: 'The audience is real. The widget rewrites the page after it loads.',
+    start: { ...BLANK, scriptKb: 150, lcpDelay: 1540, shift: 0.15, mainThread: 250, inp: 40 },
+    fixes: ['edge', 'later', 'reserve', 'hackHide', 'pushBack'], pushCost: 35,
+    notes: { edge: 'The server sends each language ready-made.' },
+  },
+  {
+    id: 'tagManager', page: 'home', owner: 'analytics', level: 3, tags: ['tracking'],
+    label: 'Tag manager', ask: 'A tag manager in the head, so marketing can add tags without a developer.',
+    why: 'It has fourteen tags in it already, and it blocks the first paint.',
+    start: { ...BLANK, scriptKb: 500, blockingMs: 420, mainThread: 560, inp: 110 },
+    fixes: ['defer', 'later', 'removeVendor', 'worker', 'split', 'pushBack'], pushCost: 35,
+    hidden: [
+      { fix: 'defer', tier: 2, in: 2, by: 'analytics', theirs: 2, yours: 3, tell: 'Avery is reconciling ad spend with the agency.', text: 'The agency\'s numbers came in low, and Avery traced it to the deferred tags' },
+    ],
+  },
+  // Rare hard cards, outside the ramp
+  {
+    id: 'nephew', page: 'home', owner: 'founder', level: 3, hard: true, tags: ['brand'],
+    label: 'The page builder homepage', ask: 'The founder\'s nephew built a new homepage in a page builder, and it\'s live.',
+    why: 'He meant well. It ships every widget the builder has, on every visit.',
+    start: { ...BLANK, scriptKb: 900, imgKb: 1400, eagerKb: 1200, blockingMs: 500, mainThread: 450, inp: 100, shift: 0.16, reserveTo: 0.04 },
+    fixes: ['deadCode', 'defer', 'compress', 'lazy', 'reserve', 'split', 'smallerLib', 'pushBack'], pushCost: 60,
+    notes: { pushBack: 'You have a gentle talk with the founder about family and staging sites.' },
+  },
+  {
+    id: 'spaRebuild', page: 'donate', owner: 'fundraising', level: 3, hard: true, tags: ['fundraising'],
+    label: 'The single-page app', ask: 'The agency rebuilt the donate page as a single-page app. It launched an hour ago.',
+    why: 'The page is blank until a megabyte of JavaScript runs.',
+    start: { ...BLANK, scriptKb: 1000, blockingMs: 400, lcpDelay: 1600, mainThread: 420, inp: 120 },
+    fixes: ['edge', 'defer', 'split', 'smallerLib', 'deadCode', 'worker', 'pushBack'], pushCost: 70,
+    notes: { edge: 'The server renders the first screen, and the app takes over after.' },
+  },
 ];
 
 /** The first version's eight requests, in its order. Used when the shuffled deck is off. */
 export const CLASSIC = ['carousel', 'cookies', 'popup', 'pixels', 'photo', 'headline', 'abtest', 'video'];
 
 /** Who each owner is, for display. Companies with stakeholders add their own people on top. */
-export const OWNERS = { marketing: 'Marketing', legal: 'Legal', fundraising: 'Fundraising', analytics: 'Analytics', content: 'Content', personalization: 'Personalization', optimization: 'Optimization', comms: 'Communications' };
+export const OWNERS = { marketing: 'Marketing', legal: 'Legal', fundraising: 'Fundraising', analytics: 'Analytics', content: 'Content', personalization: 'Personalization', optimization: 'Optimization', comms: 'Communications', founder: 'Leadership' };
 
 export const byId = Object.fromEntries(REQUESTS.map((r) => [r.id, r]));

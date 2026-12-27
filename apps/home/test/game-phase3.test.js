@@ -63,9 +63,8 @@ test('descriptions show for the first sprints at mid, all quarter at small', () 
   assert.equal(C.describes(small), true);
 });
 
-test('phase 3 balance: careless players near the small and mid targets', () => {
-  const small = winRate((s) => fresh('small', {}, s), 'careless', 120).rate;
-  const mid = winRate((s) => fresh('mid', {}, s), 'careless', 120).rate;
-  assert.ok(small >= 0.5, `small ${small}`);
-  assert.ok(mid >= 0.3 && mid <= 0.7, `mid ${mid}`);
+// The careless win-rate targets now live in game-phase7.test.js, measured on the full game
+// with the deck; company numbers were retuned for it. Here: the strong player still gets through.
+test('phase 3 balance: the strong player gets through every small and mid quarter', () => {
+  for (const company of ['small', 'mid']) assert.equal(winRate((s) => fresh(company, {}, s), 'strong', 10).rate, 1, company);
 });

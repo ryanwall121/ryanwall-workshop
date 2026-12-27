@@ -9,6 +9,8 @@ import { peoplePanel } from './people.js';
 import { negotiationPanel } from './negotiation.js';
 import { DEVS } from '../engine/devs.js';
 import { tellsFor } from '../engine/systems/hidden.js';
+import { auditLines } from '../engine/systems/devs.js';
+import { dailySeed } from '../engine/rng.js';
 import { DEBT } from '../engine/systems/debt.js';
 import { timeFor, fieldNow } from '../engine/systems/time.js';
 import { rate } from '../engine/vitals.js';
@@ -34,7 +36,8 @@ export const TELLS = {
     return OWNERS[req.owner];
   },
   // Phase 5: the tells of any hidden consequences on this request.
-  lines: (g, item) => (g.features.hidden ? tellsFor(g, item) : []),
+  // Phase 7: what the Accessibility Specialist's audit found.
+  lines: (g, item) => [...(g.features.hidden ? tellsFor(g, item) : []), ...(g.features.devs ? auditLines(g, item) : [])],
 };
 
 // Phase 3: pick a company.
@@ -49,19 +52,26 @@ SETUP_FIELDS.push({
   options: Object.entries(DEVS).filter(([k]) => k !== 'average').map(([value, d]) => ({ value, label: d.label, note: d.note })),
 });
 
+// Phase 7: the daily quarter, the same deal for everyone today.
+SETUP_FIELDS.push({
+  id: 'daily', legend: 'Daily quarter', feature: 'deck', type: 'checkbox',
+  options: [{ value: 'on', label: 'Play today\'s quarter', note: 'The same deal for everyone today, so you can compare results.' }],
+});
+
 /** Builds a game from the start screen's choices. Systems with setup fields read them here. */
 export function makeGame(newGame, choices) {
   return newGame({ ...gameOptions(choices), features: choices.features, seed: seedFor(choices) });
 }
 
 /** Options that setup fields add to a new game (company, dev...). Phases add to this list. */
-export const OPTIONS = [(c) => ({ company: c.company }), (c) => ({ dev: c.dev })];
+export const OPTIONS = [(c) => ({ company: c.company }), (c) => ({ dev: c.dev }), (c) => ({ daily: !!c.daily && c.features?.deck !== false })];
 const gameOptions = (choices) => Object.assign({}, ...OPTIONS.map((f) => f(choices)));
 
 /** A #seed-123 in the address replays one exact quarter (the tests use it). Otherwise random. */
 export function seedFor(choices) {
   const m = /^#seed-(\d+)$/.exec(location.hash);
   if (m) return Number(m[1]);
+  if (choices.daily && choices.features?.deck !== false) return dailySeed();
   return choices.seed ?? Math.floor(Math.random() * 1e9);
 }
 

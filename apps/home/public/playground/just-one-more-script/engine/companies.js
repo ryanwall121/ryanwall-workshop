@@ -7,6 +7,7 @@
 // notice:     chance a stakeholder notices a visible change in their area
 // describe:   sprints with full fix descriptions (Infinity: all quarter)
 // fakes:      fake fixes offered per request    hardOdds: chance of one rare hard card a quarter
+// mix:        share of the middle of the quarter dealt from medium and hard requests
 // hidden:     which hidden consequences are in play (0 none, 2 some, 3 all)
 export const COMPANIES = {
   small: {
@@ -15,7 +16,7 @@ export const COMPANIES = {
   },
   mid: {
     label: 'Mid: a growing nonprofit', note: 'Three people with opinions and one rule each.',
-    sprints: 10, points: 7, people: ['marketing', 'legal', 'analytics'], notice: 0.25, describe: 6, fakes: 1, hardOdds: 1 / 3, hidden: 2,
+    sprints: 10, points: 4, people: ['marketing', 'legal', 'analytics'], notice: 0.35, describe: 3, fakes: 1, mix: 0.75, hardOdds: 1 / 2, hidden: 2,
     directives: [
       { by: 'marketing', on: 'brand', forbids: ['lazy', 'compress', 'imageCdn', 'pushBack'], resistance: 2, text: 'Every slide loads right away, at full quality. Brand standards.' },
       { by: 'legal', on: 'consent', forbids: ['defer', 'overlay', 'hackHide', 'pushBack'], resistance: 3, text: 'The cookie banner loads first and sits at the top.' },
@@ -24,7 +25,7 @@ export const COMPANIES = {
   },
   enterprise: {
     label: 'Enterprise: an established org', note: 'Seven people, a CMO with a rule nobody can move, meetings, and two sprints of field lag.',
-    sprints: 12, points: 7, people: ['cmo', 'marketing', 'legal', 'analytics', 'content', 'fundraising', 'comms'], notice: 0.5, describe: 1, fakes: 2, hardOdds: 0.8, hidden: 3,
+    sprints: 12, points: 6, people: ['cmo', 'marketing', 'legal', 'analytics', 'content', 'fundraising', 'comms'], notice: 0.5, describe: 1, fakes: 2, mix: 1, hardOdds: 0.8, hidden: 3,
     directives: [
       { by: 'cmo', on: 'brand', forbids: ['lazy', 'compress', 'imageCdn', 'pushBack'], fixed: true, text: 'The campaign hero ships exactly as the agency delivered it. Non-negotiable.' },
       { by: 'legal', on: 'consent', forbids: ['defer', 'overlay', 'hackHide', 'pushBack'], resistance: 3, text: 'The cookie banner loads first and sits at the top.' },

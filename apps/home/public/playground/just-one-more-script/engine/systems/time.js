@@ -91,6 +91,7 @@ export const time = {
     if (!lag) return r;
     const lab = measure(g.items);
     const field = fieldAtEnd(g);
+    if (!field) return r;
     const late = Object.keys(lab).some((p) => Object.keys(lab[p]).some((k) => lab[p][k] < field[p][k]));
     r.lines.push({ title: 'Field data', items: [`Graded on what real visitors saw, ${lag} ${lag === 1 ? 'sprint' : 'sprints'} behind the lab.${late ? ' Your last fixes hadn\'t reached them yet.' : ''}`] });
     if (late) r.late = true;

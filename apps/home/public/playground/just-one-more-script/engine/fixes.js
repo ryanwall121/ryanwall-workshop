@@ -45,6 +45,9 @@ export const FIXES = {
   removeVendor: { name: 'Remove it entirely', cost: 3, hint: 'Affects everything', visible: true, desc: 'Gone. The vendor contract and whoever signed it may have feelings.', apply: (s) => ({ ...s, removed: true }), anyPage: true },
   pushBack: { name: 'Push back', cost: 1, hint: 'Costs goodwill', visible: true, desc: 'You talk them out of it. It never ships, and they remember.', apply: (s) => ({ ...s, removed: true }), anyPage: true },
 
+  // Only offered once the Accessibility Specialist's audit finds a problem
+  a11yFix: { name: 'Fix the accessibility problem', cost: 1, hint: 'Needed for the review', desc: 'Labels, a pause button, keyboard focus: whatever the audit found. The vitals don\'t move.', apply: (s) => s },
+
   // Quick hacks: they work now and cost later
   hackTimeout: { name: 'Wrap it in a setTimeout', cost: 1, hint: 'Affects INP', debt: 2, desc: 'Pushes the work a little later. Taps get faster, and it adds tech debt and a small shift.', apply: (s) => ({ ...s, mainThread: Math.round(s.mainThread * 0.3), inp: Math.round(s.inp * 0.5), shift: s.shift + 0.03 }) },
   hackHide: { name: 'Hide it until it\'s ready', cost: 1, hint: 'Affects CLS', debt: 1, desc: 'Nothing moves because nothing shows. LCP waits a little, and it adds tech debt.', apply: (s) => ({ ...s, shift: 0, lcpDelay: (s.lcpDelay || 0) + 250 }) },

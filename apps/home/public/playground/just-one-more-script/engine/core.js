@@ -23,6 +23,8 @@ export function newGame(opts = {}) {
     company: features.companies ? opts.company || 'small' : 'small',
     dev: opts.dev || 'average',
     seed: opts.seed ?? 1,
+    dealTry: opts.dealTry || 0,
+    daily: !!opts.daily,
     rng: (opts.seed ?? 1) >>> 0,
     deck: [...CLASSIC],
     sprint: -1,
@@ -220,7 +222,8 @@ export function resultLine(g) {
   const r = review(g);
   const grade = { promoted: 'promoted', kept: 'kept on', reorganized: 'reorganized' }[r.grade];
   const why = r.cause === 'goodwill' ? 'ran out of goodwill' : r.cause === 'time' ? 'fixes landed too late to count' : r.vitals === 2 ? 'every vital green' : r.vitals === 1 ? 'nothing failing' : 'vitals failing';
-  return `Just One More Script: ${grade} after ${g.history.length} sprints, ${why}, ${Math.max(0, g.goodwill)} goodwill left.`;
+  const day = g.daily ? ` on the daily quarter for ${String(g.seed).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')}` : '';
+  return `Just One More Script${day}: ${grade} after ${g.history.length} sprints, ${why}, ${Math.max(0, g.goodwill)} goodwill left.`;
 }
 
 export { measure, PAGES };

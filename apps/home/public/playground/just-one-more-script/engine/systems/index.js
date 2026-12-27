@@ -1,5 +1,6 @@
 // The systems, in the order their hooks run. Each one is a module of its own and switches off
 // with its flag in features.js. To walk one back for good, remove it from this list.
+import { deck } from './deck.js';
 import { sprintPoints } from './sprint-points.js';
 import { fakeFixes } from './fake-fixes.js';
 import { stacking } from './stacking.js';
@@ -11,5 +12,6 @@ import { devs } from './devs.js';
 import { hidden } from './hidden.js';
 import { debt } from './debt.js';
 import { time } from './time.js';
+import { reviewTip } from './review-tip.js';
 
-export const SYSTEMS = [companies, devs, sprintPoints, fakeFixes, stacking, investigate, stakeholders, negotiation, hidden, debt, time];
+export const SYSTEMS = [deck, companies, devs, sprintPoints, fakeFixes, stacking, investigate, stakeholders, negotiation, hidden, debt, time, reviewTip];
