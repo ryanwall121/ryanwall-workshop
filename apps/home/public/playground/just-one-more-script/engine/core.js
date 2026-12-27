@@ -162,7 +162,7 @@ export function ship(g) {
   if (g.phase !== 'sprint') return g;
   const lab = measure(g.items);
   const red = redVitals(lab);
-  let out = { ...g, history: [...g.history, { sprint: g.sprint, request: g.deck[g.sprint], lab, red, green: allGreen(lab) }] };
+  let out = { ...g, history: [...g.history, { sprint: g.sprint, request: g.deck[g.sprint], lab, red, green: allGreen(lab), left: g.points }] };
   // Shipping a failing page costs goodwill: someone upstairs sees it in Search Console.
   if (red.length) out = spendGoodwill(out, RED_SHIP_COST, `Shipped with ${red.join(' and ')} failing`);
   out = reduce(out, 'shipped');
@@ -204,7 +204,12 @@ export function review(g) {
   r.score = vitals + goodwill + r.extra.reduce((t, e) => t + e.points, 0);
   if (g.ended === 'goodwill') { r.grade = 'reorganized'; r.cause = 'goodwill'; return r; }
   r.grade = vitals === 2 && r.score >= 4 ? 'promoted' : vitals >= 1 && r.score >= 2 ? 'kept' : 'reorganized';
-  if (r.grade === 'reorganized') r.cause = r.cause || (vitals === 0 ? 'vitals' : goodwill === 0 ? 'goodwill' : 'vitals');
+  if (r.grade === 'reorganized') {
+    // A loss counts as time when the lab numbers would have passed but the field hadn't caught up.
+    const labVitals = Object.values(measure(g.items)).flatMap((v) => VITALS.map((k) => rate(k, v[k])));
+    const lateOnly = r.late && vitals === 0 && !labVitals.includes('poor');
+    r.cause = r.cause || (lateOnly ? 'time' : vitals === 0 ? 'vitals' : goodwill === 0 ? 'goodwill' : 'vitals');
+  }
   return r;
 }
 

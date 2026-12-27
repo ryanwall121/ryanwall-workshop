@@ -10,5 +10,6 @@ import { negotiation } from './negotiation.js';
 import { devs } from './devs.js';
 import { hidden } from './hidden.js';
 import { debt } from './debt.js';
+import { time } from './time.js';
 
-export const SYSTEMS = [companies, devs, sprintPoints, fakeFixes, stacking, investigate, stakeholders, negotiation, hidden, debt];
+export const SYSTEMS = [companies, devs, sprintPoints, fakeFixes, stacking, investigate, stakeholders, negotiation, hidden, debt, time];

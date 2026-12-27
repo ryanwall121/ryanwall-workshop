@@ -10,6 +10,9 @@ import { negotiationPanel } from './negotiation.js';
 import { DEVS } from '../engine/devs.js';
 import { tellsFor } from '../engine/systems/hidden.js';
 import { DEBT } from '../engine/systems/debt.js';
+import { timeFor, fieldNow } from '../engine/systems/time.js';
+import { rate } from '../engine/vitals.js';
+import { format, RATING_WORDS } from './dom.js';
 import { SETUP_FIELDS } from './setup.js';
 import { COMPANIES } from '../engine/companies.js';
 import { PEOPLE } from '../engine/stakeholders.js';
@@ -19,6 +22,9 @@ export const PANELS = [readoutsPanel, peoplePanel, negotiationPanel];
 export const HUD = [
   // Phase 5: tech debt, once there is some.
   (g) => (g.features.debt && g.debt ? [['Tech debt', `${g.debt}${g.debt >= DEBT.breaks ? ', breaking things' : g.debt >= DEBT.slow ? ', slowing fixes' : ''}`]] : []),
+  // Phase 6: banked points and this sprint's fire drill.
+  (g) => (g.features.time && g.bank ? [['Banked', '1 point']] : []),
+  (g) => (g.features.time && g.drill ? [['Fire drill', `-2 points`]] : []),
 ];
 export const TELLS = {
   // Who a request is from: the person, at a company that has them; the founder at the small one.
@@ -60,11 +66,13 @@ export function seedFor(choices) {
 }
 
 /** What real visitors see on a page, for the field readout. Time pressure makes it lag. */
-export function fieldFor() {
-  return undefined;
+export function fieldFor(g, page) {
+  return g.features.time && timeFor(g).lag ? fieldNow(g)[page] : undefined;
 }
 
-/** An extra line under a meter (the field number, once time pressure is on). */
-export function meterExtra() {
-  return '';
+/** An extra line under a meter: the field number, once time pressure is on at a company with lag. */
+export function meterExtra(g, page, k) {
+  if (!g.features.time || !timeFor(g).lag || k === 'weight') return '';
+  const v = fieldNow(g)[page][k];
+  return `Field: ${format(k, v)}, ${RATING_WORDS[rate(k, v)].toLowerCase()}`;
 }

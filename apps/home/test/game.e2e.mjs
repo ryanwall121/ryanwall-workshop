@@ -172,7 +172,7 @@ await check('the mid company has people with rules; with negotiation off, breaki
   assert.match(await page.textContent('.fix[data-item="carousel"][data-fix="lazy"]'), /Breaks Morgan's rule: -8 goodwill/);
   assert.match(await page.textContent('[data-field="from"]'), /Morgan \(Marketing\)/);
   await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
-  assert.match(await page.textContent('#hud'), /Goodwill\s*82/);
+  assert.match(await page.textContent('#hud'), /Goodwill\s*92/);
   assert.match(await page.textContent('#people'), /4 of 10/);
   await page.screenshot({ caret: 'initial', path: join(shots, 'mid-company.png'), fullPage: true });
   assert.deepEqual(errors, []);
@@ -214,6 +214,21 @@ await check('hidden consequences show a tell; a quick hack adds tech debt and a 
   assert.match(await page.textContent('#hud'), /Tech debt\s*1/);
   assert.equal(await page.locator('#sprint-actions [data-action="payDebt"]').count(), 1);
   await page.screenshot({ caret: 'initial', path: join(shots, 'hidden-and-debt.png'), fullPage: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('enterprise: seven people, meetings eat a point, the meters show lagging field numbers, crunch is there', async () => {
+  const { page, context, errors } = await openGame();
+  await page.check('input[name="company"][value="enterprise"]');
+  await page.click('#start');
+  assert.equal(await page.locator('#people .person').count(), 7);
+  assert.match(await page.textContent('#hud'), /Points left\s*6/);
+  assert.match(await page.textContent('.meter[data-page="home"][data-metric="LCP"]'), /Field: /);
+  assert.equal(await page.locator('#sprint-actions [data-action="crunch"]').count(), 1);
+  await page.click('#sprint-actions [data-action="crunch"]');
+  assert.match(await page.textContent('#hud'), /Points left\s*8/);
+  await page.screenshot({ caret: 'initial', path: join(shots, 'enterprise.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 });

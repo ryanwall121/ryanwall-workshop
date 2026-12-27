@@ -77,21 +77,39 @@ export function playStrong(g, { record = false } = {}) {
   return record ? { game: x, sprints } : x;
 }
 
+// Scripted players for the "no dominant strategy" check. Each must lose most runs at mid.
+// bulldozer:    fixes everything it can and overrules anyone in the way
+// pleaser:      never upsets anyone, and does one safe fix a sprint
+// investigator: investigates every item it can before it fixes anything
+export const STYLES = {
+  careless: { look: 0.25, lookAll: false, talk: 'random', stop: 0.15, perSprint: Infinity, safeOnly: false },
+  bulldozer: { look: 0, lookAll: false, talk: 'overrule', stop: 0, perSprint: Infinity, safeOnly: false },
+  pleaser: { look: 0, lookAll: false, talk: 'never', stop: 0, perSprint: 1, safeOnly: true },
+  investigator: { look: 1, lookAll: true, talk: 'random', stop: 0.15, perSprint: Infinity, safeOnly: false },
+};
+
 /** Plays a whole quarter like a careless player, using its own seed for its choices. */
-export function playCareless(g, seed = 1) {
-  let x = g, r = seed >>> 0;
+export function playCareless(g, seed = 1, style = STYLES.careless) {
+  let x = g, r = seed >>> 0, fixed = 0, sprint = -1;
   const coin = () => { let n; [r, n] = nextRandom(r); return n; };
   while (x.phase !== 'review') {
     if (x.phase === 'result') { x = nextSprint(x); continue; }
+    if (x.sprint !== sprint) { sprint = x.sprint; fixed = 0; }
     if (x.phase === 'negotiation') {
       const opts = options(x).filter((o) => o.ok);
-      x = act(x, opts[Math.floor(coin() * opts.length)]);
+      // The bulldozer doesn't argue at all; it overrules on the spot (the engine allows it).
+      x = act(x, style.talk === 'overrule' ? { type: 'overrule' } : opts[Math.floor(coin() * opts.length)]);
       continue;
     }
-    // Now and then they look into the new request first (a quarter of the time).
-    const look = options(x).find((o) => o.type === 'investigate' && o.ok && o.itemId === x.deck[x.sprint]);
-    if (look && !x.looked?.[x.sprint] && coin() < 0.25) { x = { ...act(x, look), looked: { ...(x.looked || {}), [x.sprint]: true } }; continue; }
-    if (look) x = { ...x, looked: { ...(x.looked || {}), [x.sprint]: true } };
+    // Now and then they look into the new request first.
+    const looks = options(x).filter((o) => o.type === 'investigate' && o.ok && (style.lookAll || o.itemId === x.deck[x.sprint]));
+    const look = looks.find((o) => !x.looked?.[`${x.sprint}:${o.itemId}`]);
+    if (look) {
+      const seen = { ...(x.looked || {}), [`${x.sprint}:${look.itemId}`]: true };
+      x = coin() < style.look ? { ...act(x, look), looked: seen } : { ...x, looked: seen };
+      continue;
+    }
+    if (fixed >= style.perSprint) { x = act(x, { type: 'ship' }); continue; }
     // A careless player looks at the meters, not the cause: any fix whose hint names a metric
     // that isn't green on that fix's page looks reasonable.
     const m = measure(x.items);
@@ -105,10 +123,10 @@ export function playCareless(g, seed = 1) {
     };
     const all = options(x).filter((o) => o.type === 'fix' && o.fixId !== 'pushBack' && o.fixId !== 'removeVendor' && looksRight(o));
     const pool = [
-      ...all.filter((o) => o.ok),
-      ...all.filter((o) => o.needs && o.cost + 1 <= x.points).map((h) => ({ type: 'negotiate', itemId: h.itemId, fixId: h.fixId })),
+      ...all.filter((o) => o.ok && !(style.safeOnly && o.warn)),
+      ...(style.talk === 'never' ? [] : all.filter((o) => o.needs && o.cost + 1 <= x.points).map((h) => ({ type: 'negotiate', itemId: h.itemId, fixId: h.fixId }))),
     ];
-    if (!pool.length || coin() < 0.15) { x = act(x, { type: 'ship' }); continue; }
+    if (!pool.length || coin() < style.stop) { x = act(x, { type: 'ship' }); continue; }
     // Red gets their attention first; otherwise they mostly look at the new request.
     const red = pool.filter((o) => {
       const item = x.items.find((i) => i.id === o.itemId);
@@ -118,9 +136,26 @@ export function playCareless(g, seed = 1) {
     const fresh = pool.filter((o) => o.itemId === x.deck[x.sprint]);
     const from = red.length && coin() < 0.4 ? red : fresh.length && coin() < 0.7 ? fresh : pool;
     const y = act(x, from[Math.floor(coin() * from.length)]);
-    x = y === x ? act(x, { type: 'ship' }) : y;
+    if (y === x) x = act(x, { type: 'ship' }); else { x = y; fixed++; }
   }
   return x;
+}
+
+/** Plays with the strong player, or by name with the careless player in one of its styles. */
+const play = (player, g, i) => (player === 'strong' ? playStrong(g) : playCareless(g, i * 7919, STYLES[player]));
+
+/** Slack: points the quarter offered, over points the strong player spent. Near 1, time is tight. */
+export function slack(g) {
+  let x = g, offered = 0, spent = 0;
+  while (x.phase !== 'review') {
+    if (x.phase === 'result') { x = nextSprint(x); continue; }
+    offered += x.points;
+    const before = x.points;
+    const y = playSprint(x);
+    spent += before - (y.history.length > x.history.length ? (y.history[y.history.length - 1].left ?? 0) : 0);
+    x = y;
+  }
+  return spent ? offered / spent : Infinity;
 }
 
 /** Win rate of a player over many quarters made by make(seed). */
@@ -128,7 +163,7 @@ export function winRate(make, player, runs = 200) {
   let wins = 0;
   const causes = { vitals: 0, goodwill: 0, time: 0 };
   for (let i = 1; i <= runs; i++) {
-    const end = player === 'strong' ? playStrong(make(i)) : playCareless(make(i), i * 7919);
+    const end = play(player, make(i), i);
     if (won(end)) wins++; else causes[review(end).cause || 'vitals']++;
   }
   return { rate: wins / runs, causes };

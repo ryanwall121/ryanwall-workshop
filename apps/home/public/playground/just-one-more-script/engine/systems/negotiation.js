@@ -30,7 +30,8 @@ export function effectOf(g, card) {
   const n = g.negotiation;
   const cares = PEOPLE[n.by].cares;
   if (card.appeals.includes('any')) return dev(g).charisma >= 4 ? -1 : 0;
-  if (card.appeals.includes(cares)) return dev(g).charisma >= 5 ? -3 : -2;
+  // Charisma 5 makes any fitting card land harder; coding 5 does the same for findings.
+  if (card.appeals.includes(cares)) return dev(g).charisma >= 5 || (card.data && dev(g).coding >= 5) ? -3 : -2;
   return 1;
 }
 

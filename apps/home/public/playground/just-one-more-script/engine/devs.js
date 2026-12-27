@@ -4,8 +4,8 @@
 export const DEVS = {
   average: { label: 'Generalist', coding: 3, charisma: 3, goodwill: 100, power: null, note: 'No strengths, no weaknesses.' },
   coder: {
-    label: 'Great Coder', coding: 5, charisma: 2, goodwill: 90, power: 'narrow',
-    note: 'Sees every fix description all quarter. Fixes that cost 2 or more cost 1 less. Starts with less goodwill and gets one turn in an argument, so bring data.',
+    label: 'Great Coder', coding: 5, charisma: 2, goodwill: 100, power: 'narrow',
+    note: 'Sees every fix description all quarter. Fixes that cost 2 or more cost 1 less. Gets one turn in an argument, so bring data: findings land harder for them.',
     powerLabel: 'Narrow it down', powerNote: 'Once a quarter: hides the fake fixes and half the wrong ones on this request.',
   },
   marketer: {

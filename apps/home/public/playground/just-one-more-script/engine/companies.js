@@ -22,6 +22,18 @@ export const COMPANIES = {
       { by: 'analytics', on: 'tracking', forbids: ['removeVendor', 'later', 'pushBack'], resistance: 2, text: 'Every pixel fires from the first millisecond.' },
     ],
   },
+  enterprise: {
+    label: 'Enterprise: an established org', note: 'Seven people, a CMO with a rule nobody can move, meetings, and two sprints of field lag.',
+    sprints: 12, points: 7, people: ['cmo', 'marketing', 'legal', 'analytics', 'content', 'fundraising', 'comms'], notice: 0.5, describe: 1, fakes: 2, hardOdds: 0.8, hidden: 3,
+    directives: [
+      { by: 'cmo', on: 'brand', forbids: ['lazy', 'compress', 'imageCdn', 'pushBack'], fixed: true, text: 'The campaign hero ships exactly as the agency delivered it. Non-negotiable.' },
+      { by: 'legal', on: 'consent', forbids: ['defer', 'overlay', 'hackHide', 'pushBack'], resistance: 3, text: 'The cookie banner loads first and sits at the top.' },
+      { by: 'analytics', on: 'tracking', forbids: ['removeVendor', 'later', 'pushBack'], resistance: 3, text: 'Every pixel fires from the first millisecond.' },
+      { by: 'content', on: 'photo', forbids: ['compress', 'imageCdn'], resistance: 3, text: 'Photos go up at full resolution.' },
+      { by: 'comms', on: 'video', forbids: ['facade', 'pushBack'], resistance: 2, text: 'Videos autoplay. Views are the metric.' },
+      { by: 'fundraising', on: 'fundraising', forbids: ['later', 'hackTimeout', 'pushBack'], resistance: 2, text: 'The donation popup shows the moment the page opens.' },
+    ],
+  },
 };
 
 /** The directive a fix on an item would break, if any. */

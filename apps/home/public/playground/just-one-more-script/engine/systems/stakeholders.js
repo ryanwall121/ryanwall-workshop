@@ -67,7 +67,7 @@ export const stakeholders = {
   },
   review(g, r) {
     const lost = Object.entries(g.stakeholders || {}).filter(([, s]) => s.goodwill <= 0).map(([id]) => PEOPLE[id].name);
-    if (lost.length) r.extra.push({ label: `Lost the trust of ${lost.join(' and ')}`, points: -1 });
+    if (lost.length) r.extra.push({ label: `Lost the trust of ${lost.join(' and ')}`, points: -lost.length });
     return r;
   },
 };
