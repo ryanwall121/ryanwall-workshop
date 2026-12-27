@@ -12,7 +12,8 @@ of every site (`test/site-polish.test.js`), so a new page that forgets one fails
 | Canonical URL | Tells Google which URL is the real one for the page, and must match the sitemap | `<link rel="canonical">`, `sitemap.xml` |
 | Share card | The preview image and text in Slack, LinkedIn, X, iMessage | `og:*` and `twitter:card` tags, `og.png` (1200x630) from `npm run share-images` |
 | Structured data | JSON-LD that tells Google what the page is (a tool, a site, its author) | `<script type="application/ld+json">` |
-| 404 page | A real "not found" page that search engines are told to skip | `404.html` with `noindex` |
+| Sitemap | Every page, each with the date its content last changed. Update `lastmod` when you edit a page | `sitemap.xml` |
+| 404 page | A real "not found" page that search engines are told to skip, with the shared header and footer | `404.html` with `noindex` |
 | Security headers | Tell browsers what the page may load and do | `_headers` |
 
 ## The favicon
@@ -62,3 +63,8 @@ host's home page.
 ### 2026-12-13: A theme picked on the home page didn't carry over to the subdomains
 - **Problem:** The choice was saved in `localStorage`, which is separate for every subdomain, and the subdomain pages had no switch of their own.
 - **Fix:** `site-theme.js` keeps the choice in a cookie on `ryanwallworkshop.com` that every subdomain can read, and the shared header now has the switch. `npm run headers` copies the file into each site; the header test fails if a copy drifts or a page loads it after its stylesheets.
+
+### 2026-12-27: 404 pages had no way around the site
+- **Problem:** The five 404 pages were written before the shared header and footer, so they had neither, and they ignored a saved light or dark choice. The header test skipped them.
+- **Fix:** They carry the shared markers now, and `npm run headers` covers `apps/components/static` too. A test checks all of them.
+- **Also:** Sitemap dates were stale (the home page still said 2026-12-07) and the SEO Tools hub had none. The case studies showed a breadcrumb link but had no breadcrumb data.

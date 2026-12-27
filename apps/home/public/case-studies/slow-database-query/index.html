@@ -33,21 +33,49 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Fixing a slow WordPress database query",
-    "description": "How I traced a slow WordPress site to a Toolset query scanning 54,900 rows, fixed it with an index, and cut errors from 98.7% to under 1%.",
-    "url": "https://ryanwallworkshop.com/case-studies/slow-database-query/",
-    "image": "https://ryanwallworkshop.com/case-studies/slow-database-query/og.png",
-    "author": {
-      "@type": "Person",
-      "@id": "https://ryanwallworkshop.com/#ryan",
-      "name": "Ryan Wall",
-      "url": "https://ryanwallworkshop.com/"
-    },
-    "isPartOf": {
-      "@id": "https://ryanwallworkshop.com/#website"
-    },
-    "inLanguage": "en-US"
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Fixing a slow WordPress database query",
+        "description": "How I traced a slow WordPress site to a Toolset query scanning 54,900 rows, fixed it with an index, and cut errors from 98.7% to under 1%.",
+        "url": "https://ryanwallworkshop.com/case-studies/slow-database-query/",
+        "image": "https://ryanwallworkshop.com/case-studies/slow-database-query/og.png",
+        "author": {
+          "@type": "Person",
+          "@id": "https://ryanwallworkshop.com/#ryan",
+          "name": "Ryan Wall",
+          "url": "https://ryanwallworkshop.com/"
+        },
+        "isPartOf": {
+          "@id": "https://ryanwallworkshop.com/#website"
+        },
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ryanwallworkshop.com/case-studies/slow-database-query/#breadcrumbs",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://ryanwallworkshop.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Case studies",
+            "item": "https://ryanwallworkshop.com/case-studies/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Fixing a slow WordPress database query",
+            "item": "https://ryanwallworkshop.com/case-studies/slow-database-query/"
+          }
+        ]
+      }
+    ]
   }
   </script>
   <script src="/case-studies/slow-database-query/scenes.js" type="module"></script>

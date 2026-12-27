@@ -106,6 +106,10 @@ for (const site of sites) {
       test(`${site}/404.html: kept out of search`, () => {
         assert.match(html, /<meta name="robots" content="noindex">/);
       });
+      test(`${site}/404.html: has the site header and footer, so a dead link isn't a dead end`, () => {
+        assert.match(html, /<header class="site-header"/);
+        assert.match(html, /<footer class="site-footer"/);
+      });
       continue;
     }
 
@@ -134,6 +138,11 @@ for (const site of sites) {
       }
     });
   }
+
+  test(`${site}: every sitemap URL has a last-changed date`, () => {
+    const dates = [...sitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)];
+    assert.equal(dates.length, listed.length);
+  });
 
   test(`${site}: every sitemap URL has a page`, async () => {
     for (const url of listed) {
@@ -254,4 +263,19 @@ test('real estate site stays out of search results until WealthBuilders approves
   const headers = await readFile(join(apps, 'realestate', 'public', '_headers'), 'utf8');
   // Under the site-wide /* rule, so every page and file gets it.
   assert.match(headers, /^\/\*\r?\n(?:[ \t]+#.*\r?\n)*[ \t]+X-Robots-Tag: noindex\r?$/m);
+});
+
+test('case studies have breadcrumb data that ends on the page itself', async () => {
+  const dir = join(apps, 'home', 'public', 'case-studies');
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const html = await readFile(join(dir, e.name, 'index.html'), 'utf8');
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const crumbs = data['@graph'].find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement;
+    assert.deepEqual(crumbs?.map((c) => c.item), [
+      'https://ryanwallworkshop.com/',
+      'https://ryanwallworkshop.com/case-studies/',
+      `https://ryanwallworkshop.com/case-studies/${e.name}/`,
+    ], e.name);
+  }
 });

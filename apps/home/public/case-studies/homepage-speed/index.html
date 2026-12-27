@@ -33,21 +33,49 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Speeding up a 12-second WordPress homepage",
-    "description": "How I took the Focus on the Family homepage from a 12.2 second load to 1.69 by sorting the problems, rolling out carefully and reading the code.",
-    "url": "https://ryanwallworkshop.com/case-studies/homepage-speed/",
-    "image": "https://ryanwallworkshop.com/case-studies/homepage-speed/og.png",
-    "author": {
-      "@type": "Person",
-      "@id": "https://ryanwallworkshop.com/#ryan",
-      "name": "Ryan Wall",
-      "url": "https://ryanwallworkshop.com/"
-    },
-    "isPartOf": {
-      "@id": "https://ryanwallworkshop.com/#website"
-    },
-    "inLanguage": "en-US"
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Speeding up a 12-second WordPress homepage",
+        "description": "How I took the Focus on the Family homepage from a 12.2 second load to 1.69 by sorting the problems, rolling out carefully and reading the code.",
+        "url": "https://ryanwallworkshop.com/case-studies/homepage-speed/",
+        "image": "https://ryanwallworkshop.com/case-studies/homepage-speed/og.png",
+        "author": {
+          "@type": "Person",
+          "@id": "https://ryanwallworkshop.com/#ryan",
+          "name": "Ryan Wall",
+          "url": "https://ryanwallworkshop.com/"
+        },
+        "isPartOf": {
+          "@id": "https://ryanwallworkshop.com/#website"
+        },
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ryanwallworkshop.com/case-studies/homepage-speed/#breadcrumbs",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://ryanwallworkshop.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Case studies",
+            "item": "https://ryanwallworkshop.com/case-studies/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Speeding up a 12-second WordPress homepage",
+            "item": "https://ryanwallworkshop.com/case-studies/homepage-speed/"
+          }
+        ]
+      }
+    ]
   }
   </script>
   <script src="/case-studies/homepage-speed/scenes.js" type="module"></script>

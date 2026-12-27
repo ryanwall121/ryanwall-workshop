@@ -188,8 +188,11 @@ export async function listPages(appsDir) {
     }
   }
   for (const app of await readdir(appsDir)) {
-    const pub = join(appsDir, app, 'public');
-    try { await walk(pub, app, pub); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+    // static/ is the Component Library's source for files its build copies as they are (404.html).
+    for (const dir of ['public', 'static']) {
+      const pub = join(appsDir, app, dir);
+      try { await walk(pub, app, pub); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+    }
   }
   return pages;
 }
