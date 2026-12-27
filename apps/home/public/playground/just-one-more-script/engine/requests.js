@@ -11,6 +11,7 @@
 //         revert (the fix comes back out), theirs/yours (goodwill it costs), text (what happened)
 // a11y:   an accessibility problem the Accessibility Specialist's audit finds
 // hard:   a rare hard card, dealt outside the ramp
+// freeze: a deadline that freezes how the page looks for some sprints (systems/freezes.js)
 import { BLANK } from './vitals.js';
 
 /** The pages before anyone asks for anything. Their fixes work on the whole page. */
@@ -28,7 +29,7 @@ export const REQUESTS = [
     label: 'Hero carousel', ask: 'Five slides in the hero, auto-advancing. The homepage needs more energy.',
     why: 'Every department wants to be on the homepage. Five slides means five departments are happy.',
     start: { ...BLANK, scriptKb: 90, imgKb: 1200, eagerKb: 960, hero: 240, mainThread: 120, inp: 40, shift: 0.09 },
-    fixes: ['lazy', 'compress', 'imageCdn', 'modern', 'reserve', 'split', 'smallerLib', 'pushBack'], pushCost: 35,
+    fixes: ['lazy', 'compress', 'imageCdn', 'modern', 'fetchPriority', 'reserve', 'split', 'smallerLib', 'pushBack'], pushCost: 35,
     hidden: [
       { fix: 'lazy', tier: 3, in: 2, by: 'cmo', theirs: 2, yours: 6, tell: 'Jordan is presenting the homepage to the board this quarter.', text: 'Jordan clicked to slide three in the board meeting and it loaded slowly' },
     ],
@@ -242,7 +243,7 @@ export const REQUESTS = [
     label: 'Hero video', ask: 'Replace the hero image with a full-screen video. The agency says it\'s the future.',
     why: 'The video is the biggest thing on the page, and the browser finds it late.',
     start: { ...BLANK, scriptKb: 60, imgKb: 1500, hero: 1500, discovery: 600, mainThread: 80, compressTo: 0.15 },
-    fixes: ['compress', 'imageCdn', 'modern', 'preload', 'pushBack'], pushCost: 45,
+    fixes: ['compress', 'imageCdn', 'modern', 'preload', 'fetchPriority', 'pushBack'], pushCost: 45,
     notes: { compress: 'A 15 second loop at a sane bitrate, with a poster frame.', preload: 'The poster frame is found right away.' },
     hidden: [
       { fix: 'compress', tier: 3, in: 1, by: 'cmo', theirs: 2, yours: 4, tell: 'Jordan is showing the hero video at the gala.', text: 'Jordan played the hero video on the gala screen and it looked compressed' },
@@ -281,6 +282,91 @@ export const REQUESTS = [
     hidden: [
       { fix: 'defer', tier: 2, in: 2, by: 'analytics', theirs: 2, yours: 3, tell: 'Avery is reconciling ad spend with the agency.', text: 'The agency\'s numbers came in low, and Avery traced it to the deferred tags' },
     ],
+  },
+  // Launch freezes and more homepage and donate page problems (phase 8)
+  {
+    id: 'galaLaunch', page: 'home', owner: 'marketing', level: 2, tags: ['brand', 'campaign'],
+    freeze: { sprints: 2, text: 'Launch week for the gala campaign' },
+    label: 'Gala campaign takeover', ask: 'The gala campaign takes over the homepage, and leadership presents it on Friday. Nobody touches the look until then.',
+    why: 'The campaign image is big, and the browser finds it late.',
+    start: { ...BLANK, scriptKb: 40, imgKb: 500, hero: 500, discovery: 400, shift: 0.05 },
+    fixes: ['fetchPriority', 'preload', 'modern', 'compress', 'reserve', 'pushBack'], pushCost: 60,
+    hidden: [
+      { fix: 'compress', tier: 2, in: 1, by: 'marketing', theirs: 2, yours: 3, tell: 'Morgan is printing the campaign image for the gala.', text: 'Morgan pulled the campaign image off the site for the printer and found it compressed' },
+    ],
+  },
+  {
+    id: 'boardDemo', page: 'donate', owner: 'fundraising', level: 2, tags: ['fundraising'],
+    freeze: { sprints: 2, text: 'The board sees the donate page on Thursday' },
+    label: 'Giving thermometer', ask: 'A giving thermometer on the donate page. The board sees it Thursday, so nobody changes how the page looks before then.',
+    why: 'It animates on every scroll and pushes the form down when it loads.',
+    start: { ...BLANK, scriptKb: 160, mainThread: 260, inp: 70, shift: 0.07 },
+    fixes: ['reserve', 'split', 'worker', 'smallerLib', 'later', 'pushBack'], pushCost: 50,
+  },
+  {
+    id: 'tvSegment', page: 'home', owner: 'comms', level: 3, tags: ['content'],
+    freeze: { sprints: 1, text: 'Comms froze the homepage until the TV segment airs' },
+    label: 'TV segment tonight', ask: 'A TV segment mentions us tonight. Expect ten times the usual traffic, and don\'t change the homepage before it airs.',
+    why: 'The server slows to a crawl under the load.',
+    start: { ...BLANK, ttfb: 1400 },
+    fixes: ['cdnCache', 'criticalCss', 'pushBack'], pushCost: 80,
+    notes: { cdnCache: 'The homepage comes from servers near each visitor, so the spike never reaches yours.', pushBack: 'You ask the station to move the segment. They say no, then air it anyway.' },
+  },
+  {
+    id: 'iconFont', page: 'home', owner: 'marketing', level: 1, tags: ['brand'],
+    label: 'Icon font', ask: 'The new icon font, all 2,000 icons, for the twelve the homepage uses.',
+    why: 'The font blocks the paint, and the icons pop in as squares first.',
+    start: { ...BLANK, imgKb: 300, eagerKb: 300, blockingMs: 250, shift: 0.11, fontShift: 0.08 },
+    fixes: ['svgIcons', 'fontMetrics', 'compress', 'pushBack'], pushCost: 25,
+    notes: { compress: 'Subset to the twelve icons the page uses.' },
+  },
+  {
+    id: 'polyfills', page: 'donate', owner: 'fundraising', level: 2, tags: ['fundraising'],
+    label: 'Polyfill bundle', ask: 'The agency\'s new build adds polyfills for every browser back to 2012. For everyone.',
+    why: 'Almost nobody needs them, and everybody downloads them first.',
+    start: { ...BLANK, scriptKb: 320, blockingMs: 400, mainThread: 320, inp: 50 },
+    fixes: ['modernBuild', 'defer', 'deadCode', 'pushBack'], pushCost: 30,
+  },
+  {
+    id: 'storyPhotos', page: 'home', owner: 'content', level: 2, tags: ['photo', 'content'],
+    label: 'Stories section', ask: 'A new stories section on the homepage, with photos pasted straight from staff phones.',
+    why: 'The photos are 4,000 pixels wide and load before anything else.',
+    start: { ...BLANK, imgKb: 3200, eagerKb: 3200, shift: 0.1 },
+    fixes: ['lazy', 'compress', 'imageCdn', 'modern', 'reserve', 'pushBack'], pushCost: 25,
+  },
+  {
+    id: 'searchBox', page: 'home', owner: 'comms', level: 1, tags: ['content'],
+    label: 'Instant search', ask: 'Search results that update as you type, one request per keystroke.',
+    why: 'Every keystroke redraws the whole result list.',
+    start: { ...BLANK, scriptKb: 80, inp: 280, mainThread: 40 },
+    fixes: ['debounce', 'worker', 'split', 'pushBack'], pushCost: 20,
+  },
+  {
+    id: 'consentV2', page: 'home', owner: 'legal', level: 2, tags: ['consent'],
+    label: 'Consent manager, version two', ask: 'Consent manager version two, now covering 40 vendors, loaded first.',
+    why: 'Legal is right that it has to run first. It doesn\'t have to weigh this much.',
+    start: { ...BLANK, scriptKb: 260, blockingMs: 500, mainThread: 200, shift: 0.11, overlayable: true },
+    fixes: ['defer', 'overlay', 'smallerLib', 'later', 'pushBack'], pushCost: 70,
+    hidden: [
+      { fix: 'defer', tier: 2, in: 2, by: 'legal', revert: true, theirs: 3, yours: 3, tell: 'Lee is reviewing the consent logs for an audit.', text: 'Legal\'s audit found consent loading after two vendors and moved it back to the head' },
+    ],
+  },
+  {
+    id: 'mascot', page: 'home', owner: 'marketing', level: 2, tags: ['brand'],
+    a11y: 'the mascot animates with no way to stop it',
+    label: 'Animated mascot', ask: 'An animated mascot in the hero that waves at visitors.',
+    why: 'The animation library runs on every frame, even before anyone sees it.',
+    start: { ...BLANK, scriptKb: 250, mainThread: 380, inp: 60, lcpDelay: 400 },
+    fixes: ['smallerLib', 'later', 'facade', 'worker', 'pushBack'], pushCost: 35,
+    notes: { facade: 'A still frame. It waves once someone scrolls to it.' },
+  },
+  {
+    id: 'geoRedirect', page: 'donate', owner: 'fundraising', level: 1, tags: ['fundraising'],
+    label: 'Country redirect', ask: 'Send each visitor to their own country\'s donate page before it loads.',
+    why: 'Every visit now makes an extra round trip before the page starts.',
+    start: { ...BLANK, ttfb: 1100 },
+    fixes: ['cdnCache', 'edge', 'pushBack'], pushCost: 30,
+    notes: { cdnCache: 'The edge server picks the country and sends the right page in one trip.', edge: 'The page is rendered on the server now. The extra trip is still there.' },
   },
   // Rare hard cards, outside the ramp
   {

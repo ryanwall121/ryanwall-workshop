@@ -31,6 +31,7 @@ export function deal(n, seed, hardOdds = 0, mix = 0) {
 export const deck = {
   id: 'deck',
   init(g) {
+    if (g.fixedDeck) return { ...g, sprints: g.deck.length };
     const c = COMPANIES[g.company] || COMPANIES.small;
     const n = c.sprints;
     const ids = deal(n, (g.seed ^ Math.imul(g.dealTry || 0, 0x9e3779b1)) >>> 0, c.hardOdds, c.mix || 0);

@@ -26,7 +26,8 @@ export function newGame(opts = {}) {
     dealTry: opts.dealTry || 0,
     daily: !!opts.daily,
     rng: (opts.seed ?? 1) >>> 0,
-    deck: [...CLASSIC],
+    deck: opts.deckIds ? [...opts.deckIds] : [...CLASSIC],  // deckIds: a set deal, for tests
+    fixedDeck: !!opts.deckIds,
     sprint: -1,
     phase: 'sprint',
     points: 0,

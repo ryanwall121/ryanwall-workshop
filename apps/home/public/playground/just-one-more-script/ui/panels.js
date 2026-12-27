@@ -10,10 +10,11 @@ import { negotiationPanel } from './negotiation.js';
 import { DEVS } from '../engine/devs.js';
 import { tellsFor } from '../engine/systems/hidden.js';
 import { auditLines } from '../engine/systems/devs.js';
+import { freezeOn } from '../engine/systems/freezes.js';
 import { dailySeed } from '../engine/rng.js';
 import { DEBT } from '../engine/systems/debt.js';
 import { timeFor, fieldNow } from '../engine/systems/time.js';
-import { rate } from '../engine/vitals.js';
+import { rate, PAGES } from '../engine/vitals.js';
 import { format, RATING_WORDS } from './dom.js';
 import { SETUP_FIELDS } from './setup.js';
 import { COMPANIES } from '../engine/companies.js';
@@ -27,6 +28,8 @@ export const HUD = [
   // Phase 6: banked points and this sprint's fire drill.
   (g) => (g.features.time && g.bank ? [['Banked', '1 point']] : []),
   (g) => (g.features.time && g.drill ? [['Fire drill', `-2 points`]] : []),
+  // Phase 8: a launch freeze on either page.
+  (g) => (g.features.freezes ? Object.keys(PAGES).flatMap((p) => { const f = freezeOn(g, p); return f ? [[`${PAGES[p].short} frozen`, f.until > g.sprint ? `through sprint ${f.until + 1}` : 'this sprint']] : []; }) : []),
 ];
 export const TELLS = {
   // Who a request is from: the person, at a company that has them; the founder at the small one.

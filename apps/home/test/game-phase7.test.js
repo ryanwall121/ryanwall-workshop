@@ -15,8 +15,8 @@ const act = (g, a) => C.act(g, a);
 const ship = (g) => C.nextSprint(C.act(g, { type: 'ship' }));
 const subsets = (a, k) => (k === 0 ? [[]] : a.flatMap((x, i) => subsets(a.slice(i + 1), k - 1).map((s) => [x, ...s])));
 
-test('30 requests on both pages, and each one alone can be brought out of the red within a sprint', () => {
-  assert.equal(REQUESTS.length, 30);
+test('40 requests on both pages, and each one alone can be brought out of the red within a sprint', () => {
+  assert.equal(REQUESTS.length, 40);
   assert.ok(REQUESTS.filter((r) => r.page === 'donate').length >= 10);
   for (const r of REQUESTS) {
     const base = BASES.find((b) => b.page === r.page);
@@ -109,4 +109,19 @@ test('phase 7 balance: careless players near the targets, and the four devs clos
   }
   const ent = rate('enterprise', 'marketer', 30);
   assert.ok(ent >= 0.05 && ent <= 0.45, `enterprise ${ent}`);
+});
+
+test('a launch freeze blocks visible fixes on its page for its sprints, and invisible ones still work', () => {
+  let x = C.newGame({ seed: 1, company: 'small', dev: 'coder', deckIds: ['galaLaunch', 'iconFont', 'storyPhotos'] });
+  assert.deepEqual(x.deck.slice(0, 3), ['galaLaunch', 'iconFont', 'storyPhotos']);
+  const opt = (id, fix) => C.options(x).find((o) => o.itemId === id && o.fixId === fix);
+  assert.equal(opt('galaLaunch', 'compress').ok, false);
+  assert.match(opt('galaLaunch', 'compress').why, /Frozen: launch week for the gala campaign/);
+  assert.equal(opt('galaLaunch', 'modern').ok, true, 'not visible, so allowed');
+  assert.equal(opt('galaLaunch', 'pushBack').ok, true, 'pushing back is still allowed');
+  x = ship(x);
+  assert.equal(opt('iconFont', 'svgIcons').ok, false, 'still frozen the next sprint');
+  x = ship(x);
+  assert.equal(opt('storyPhotos', 'compress').ok, true, 'thawed');
+  assert.equal(C.options(C.newGame({ seed: 1, company: 'small', dev: 'coder', deckIds: ['galaLaunch'], features: { freezes: false } })).find((o) => o.fixId === 'compress' && o.itemId === 'galaLaunch').ok, true);
 });

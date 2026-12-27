@@ -25,6 +25,8 @@ export const FIXES = {
   lazy: { name: 'Lazy-load the images', cost: 1, hint: 'Affects weight and LCP', visible: true, desc: 'Images off the first screen wait until they scroll into view. On the hero image itself, this makes LCP worse.',
     apply: (s) => (s.eagerKb ? { ...s, imgKb: s.imgKb - s.eagerKb, eagerKb: 0 } : { ...s, lazyHero: true }),
     trap: (s) => !s.eagerKb && s.hero != null },
+  fetchPriority: { name: 'Mark the hero as high priority', cost: 1, hint: 'Affects LCP', desc: 'fetchpriority="high" on the hero, so the browser asks for it first and finds it sooner. Other images wait a little.',
+    apply: (s) => ({ ...s, discovery: Math.round(s.discovery * 0.3), eagerKb: Math.round(s.eagerKb * 0.6) }) },
   edge: { name: 'Decide it on the server', cost: 3, hint: 'Affects LCP and CLS', desc: 'The server picks the version before the page is sent, so nothing waits or swaps in the browser.', apply: (s) => ({ ...s, lcpDelay: 0, shift: 0, mainThread: 0, scriptKb: 0 }) },
 
   // Cumulative Layout Shift
@@ -41,6 +43,10 @@ export const FIXES = {
   // Weight and everything
   facade: { name: 'Click to load', cost: 2, hint: 'Affects weight and INP', visible: true, desc: 'A picture with a play button. The real thing loads when someone presses it.', apply: (s) => ({ ...s, scriptKb: 30, imgKb: 0, eagerKb: 0, mainThread: 0, inp: 0 }) },
   smallerLib: { name: 'Swap in a smaller library', cost: 2, hint: 'Affects weight and INP', desc: 'Same feature, a fraction of the JavaScript.', apply: (s) => ({ ...scale(s, 'scriptKb', 0.4), mainThread: Math.round(s.mainThread * 0.6), inp: Math.round(s.inp * 0.7) }) },
+  modernBuild: { name: 'Ship modern code to modern browsers', cost: 2, hint: 'Affects weight and INP', desc: 'Two builds: old browsers get the polyfills, everyone else gets the small one.',
+    apply: (s) => ({ ...scale(s, 'scriptKb', 0.35), mainThread: Math.round(s.mainThread * 0.4), blockingMs: Math.round(s.blockingMs * 0.3) }) },
+  svgIcons: { name: 'Swap the icon font for SVG icons', cost: 1, hint: 'Affects LCP and CLS', visible: true, desc: 'The few icons the page uses, inline as SVG. No font to download, nothing to swap in.',
+    apply: (s) => ({ ...s, imgKb: 0, eagerKb: 0, blockingMs: 0, shift: 0 }) },
   deadCode: { name: 'Remove the dead code', cost: 2, hint: 'Affects weight', desc: 'The parts nobody calls anymore come out.', apply: (s) => ({ ...scale(s, 'scriptKb', 0.7), mainThread: Math.round(s.mainThread * 0.8) }) },
   removeVendor: { name: 'Remove it entirely', cost: 3, hint: 'Affects everything', visible: true, desc: 'Gone. The vendor contract and whoever signed it may have feelings.', apply: (s) => ({ ...s, removed: true }), anyPage: true },
   pushBack: { name: 'Push back', cost: 1, hint: 'Costs goodwill', visible: true, desc: 'You talk them out of it. It never ships, and they remember.', apply: (s) => ({ ...s, removed: true }), anyPage: true },

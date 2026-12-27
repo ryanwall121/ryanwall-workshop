@@ -5,6 +5,7 @@ import { sprintPoints } from './sprint-points.js';
 import { fakeFixes } from './fake-fixes.js';
 import { stacking } from './stacking.js';
 import { investigate } from './investigate.js';
+import { freezes } from './freezes.js';
 import { companies } from './companies.js';
 import { stakeholders } from './stakeholders.js';
 import { negotiation } from './negotiation.js';
@@ -14,4 +15,4 @@ import { debt } from './debt.js';
 import { time } from './time.js';
 import { reviewTip } from './review-tip.js';
 
-export const SYSTEMS = [deck, companies, devs, sprintPoints, fakeFixes, stacking, investigate, stakeholders, negotiation, hidden, debt, time, reviewTip];
+export const SYSTEMS = [deck, companies, devs, sprintPoints, fakeFixes, stacking, investigate, freezes, stakeholders, negotiation, hidden, debt, time, reviewTip];

@@ -15,6 +15,7 @@ export const FEATURES = {
   time: { on: true, phase: 6, label: 'Time pressure', note: 'Graded on field data that lags behind. Meetings, fire drills, banking and crunch.' },
   deck: { on: true, phase: 7, label: 'Request deck', note: '30 requests, 8 to 12 dealt a quarter, easy ones first. Off: the first version\'s eight.' },
   tips: { on: true, phase: 7, label: 'Review tip', note: 'The review ends with one thing to try next run.' },
+  freezes: { on: true, phase: 8, label: 'Launch freezes', note: 'Some requests freeze how a page looks for a sprint or two. Invisible fixes only.' },
 };
 
 /** The switches as plain true or false, with any overrides applied. */
