@@ -251,7 +251,7 @@ await check('the deck: a daily quarter, the Accessibility Specialist\'s audit, a
   }
   await page.waitForSelector('#end:not([hidden])');
   assert.match(await page.textContent('#review'), /Next run: /);
-  assert.match(await page.textContent('#announce'), /daily quarter for \d{4}-\d{2}-\d{2}/);
+  await page.waitForFunction(() => /daily quarter for \d{4}-\d{2}-\d{2}/.test(document.getElementById('announce').textContent));
   await page.screenshot({ caret: 'initial', path: join(shots, 'daily-review.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
