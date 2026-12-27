@@ -6,6 +6,11 @@
   X-Frame-Options: SAMEORIGIN
   # Always Use HTTPS is on. One day, so this can be removed quickly if a host breaks.
   Strict-Transport-Security: max-age=86400
+  # Default policy for every path, including the 404 page. The home page also starts a
+  # Web Worker for the dot field, so worker-src is here. Case studies and the article
+  # template detach this and set their own policy, because Cloudflare joins a header
+  # that two matching rules both set.
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Short cache on CSS/JS since file names are not hashed; bump if you add hashing later
 /*.css
@@ -30,25 +35,28 @@
 /speculation-rules.json
   Content-Type: application/speculationrules+json
 
-# Scripts, workers and styles from this origin only. The JSON-LD block isn't executed, so CSP doesn't need to allow it.
 # Speculation-Rules: Chrome and Edge start fetching a tool's page when someone rests the pointer on
 # its link or presses it (see speculation-rules.json); other browsers ignore it. A header instead
-# of an inline <script>, so the script policy needs no inline exception. Keep it below the CSP line: the
-# tests read the CSP from the line right after "/".
+# of an inline <script>, so the script policy needs no inline exception. The CSP lives on /* so
+# unknown paths, including the 404 page, get it too.
 /
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Speculation-Rules: "/speculation-rules.json"
 
-# Case studies: same policy as the home page. Listed one by one because a /case-studies/* rule
-# is not guaranteed to cover the /case-studies/ index itself.
+# Case studies do not start a worker. Detach the /* policy first, or Cloudflare joins the two.
+# Listed one by one because a /case-studies/* rule is not guaranteed to cover the /case-studies/ index itself.
 /case-studies/
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /case-studies/slow-database-query/
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /case-studies/homepage-speed/
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /case-studies/white-screen/
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 # The article template loads the shared component library from its own host.
 /templates/article/
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://components.ryanwallworkshop.com; style-src 'self' https://components.ryanwallworkshop.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
