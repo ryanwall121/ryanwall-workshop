@@ -115,7 +115,9 @@ test('the strong player wins the classic quarter, promoted', () => {
   assert.equal(C.review(end).grade, 'promoted', C.resultLine(end));
 });
 
-test('phase 1 balance: a careless player wins about half the time', () => {
+// Phase 1 alone (no stacking, no people) is the easy end of the game. Since phase 3 the careless
+// player reads full descriptions when they show, which lifts this from about 50% to about 80%.
+test('phase 1 balance: a careless player wins most classic quarters, not all', () => {
   const { rate: r } = winRate((s) => fresh({}, s), 'careless', 150);
-  assert.ok(r >= 0.35 && r <= 0.75, `careless win rate ${r}`);
+  assert.ok(r >= 0.5 && r <= 0.92, `careless win rate ${r}`);
 });
