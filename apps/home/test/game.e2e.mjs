@@ -106,8 +106,8 @@ await check('a fix spends points, updates the meters and says what changed', asy
   await page.click('#start');
   await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
   assert.equal(await homeRating(page, 'LCP'), 'good');
-  await page.waitForFunction(() => /Home LCP 2\.20 s, good.*6 points left/.test(document.getElementById('announce').textContent));
-  assert.match(await page.textContent('#hud'), /Points left\s*6/);
+  await page.waitForFunction(() => /Home LCP 2\.20 s, good.*7 points left/.test(document.getElementById('announce').textContent));
+  assert.match(await page.textContent('#hud'), /Points left\s*7/);
   assert.match(await page.textContent('#fix-groups'), /Lazy-load the images: /, 'applied fixes are listed with their note');
   assert.deepEqual(errors, []);
   await context.close();
@@ -157,6 +157,22 @@ await check('investigate opens three readouts, and a spent fix says so', async (
   }
   assert.match(await page.textContent('.fix[data-item="photo"][data-fix="compress"]'), /Already used on this page/);
   assert.equal(await page.isDisabled('.fix[data-item="photo"][data-fix="compress"]'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('the mid company has people with rules, and breaking one warns first', async () => {
+  const { page, context, errors } = await openGame();
+  await page.check('input[name="company"][value="mid"]');
+  await page.click('#start');
+  assert.equal(await page.locator('#people .person').count(), 3);
+  assert.match(await page.textContent('#people'), /Morgan.*Rule: Every slide loads right away/s);
+  assert.match(await page.textContent('.fix[data-item="carousel"][data-fix="lazy"]'), /Breaks Morgan's rule: -8 goodwill/);
+  assert.match(await page.textContent('[data-field="from"]'), /Morgan \(Marketing\)/);
+  await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
+  assert.match(await page.textContent('#hud'), /Goodwill\s*92/);
+  assert.match(await page.textContent('#people'), /4 of 10/);
+  await page.screenshot({ caret: 'initial', path: join(shots, 'mid-company.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 });

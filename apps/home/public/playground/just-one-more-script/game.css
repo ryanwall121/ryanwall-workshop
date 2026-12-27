@@ -66,7 +66,7 @@
 @media (min-width: 900px) { .hud { grid-area: hud; } }
 
 .tells { margin-top: .75rem; }
-.tell { margin: .3rem 0 0; font-size: .9rem; color: var(--warn); font-weight: 600; }
+.tell { margin: .3rem 0 0; font-size: .9rem; color: var(--accent); font-weight: 600; }
 
 /* Meters: a table, metrics down, pages across */
 .meters { width: 100%; border-collapse: separate; border-spacing: 0 .35rem; }
@@ -90,7 +90,7 @@
 
 /* Held, hack and action buttons */
 .fix.held { border-style: dashed; }
-.fix.held small { color: var(--warn); }
+.fix.held small { color: var(--accent); }
 .fix.hack small::after { content: " Quick hack."; }
 .fix.action { background: var(--surface); }
 
@@ -101,6 +101,20 @@
 .panel h3 { font-size: 1rem; margin-top: .8rem; }
 .events { padding-left: 1.2rem; }
 .events li { margin-bottom: .3rem; }
+
+/* People */
+.people { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.person { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: .5rem .7rem; font-size: .9rem; }
+.person p { margin: 0; }
+.person-head { display: flex; flex-wrap: wrap; gap: .3rem; align-items: baseline; }
+.person .pips { margin-left: auto; font: 700 .85rem var(--mono); }
+.person.low .pips { color: var(--warn); }
+.person.lost { border-color: var(--bad); }
+.person.lost .pips { color: var(--bad); }
+.person .rule { color: var(--muted); font-size: .85rem; }
+#people { margin-top: 1rem; }
+.fix.warn { border-color: var(--warn); }
+.fix.warn small { color: var(--accent); }
 
 /* Sketches of each page */
 .sketches { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }

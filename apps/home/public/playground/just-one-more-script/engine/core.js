@@ -17,9 +17,10 @@ const reduce = (g, hook, ...args) => active(g).reduce((acc, s) => (s[hook] ? s[h
 
 /** A new quarter. opts: features (overrides), company, dev, seed. */
 export function newGame(opts = {}) {
+  const features = featureSet(opts.features);
   let g = {
-    features: featureSet(opts.features),
-    company: opts.company || 'small',
+    features,
+    company: features.companies ? opts.company || 'small' : 'small',
     dev: opts.dev || 'average',
     seed: opts.seed ?? 1,
     rng: (opts.seed ?? 1) >>> 0,
@@ -97,8 +98,9 @@ export function options(g) {
       const cost = costOf(g, item, fixId);
       let check = null;
       for (const s of active(g)) { check = s.check?.(g, item, fixId) || null; if (check) break; }
-      const ok = !check && cost <= g.points;
-      out.push({ type: 'fix', itemId: item.id, fixId, cost, ok, blocked: check?.blocked, needs: check?.needs, why: check?.why || (cost > g.points ? 'Not enough points' : '') });
+      const hold = check && !check.warn;
+      const ok = !hold && cost <= g.points;
+      out.push({ type: 'fix', itemId: item.id, fixId, cost, ok, blocked: check?.blocked, needs: check?.needs, warn: check?.warn, why: check?.why || (cost > g.points ? 'Not enough points' : '') });
     }
   }
   for (const s of active(g)) if (s.actions) out.push(...s.actions(g));

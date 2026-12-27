@@ -4,5 +4,7 @@ import { sprintPoints } from './sprint-points.js';
 import { fakeFixes } from './fake-fixes.js';
 import { stacking } from './stacking.js';
 import { investigate } from './investigate.js';
+import { companies } from './companies.js';
+import { stakeholders } from './stakeholders.js';
 
-export const SYSTEMS = [sprintPoints, fakeFixes, stacking, investigate];
+export const SYSTEMS = [companies, sprintPoints, fakeFixes, stacking, investigate, stakeholders];

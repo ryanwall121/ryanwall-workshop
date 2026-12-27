@@ -27,8 +27,8 @@ export function drawToolbox(root, extraRoot, g, onAct) {
       const li = el('li');
       if (o.type === 'fix') {
         const f = FIXES[o.fixId];
-        const note = o.blocked ? o.why : o.needs ? o.why : `${pts(o.cost)}. ${full ? f.desc : f.hint}`;
-        const b = button(f.name, `fix${o.needs ? ' held' : ''}${f.debt ? ' hack' : ''}`, () => onAct(o.needs ? { type: 'negotiate', itemId: o.itemId, fixId: o.fixId } : o), note);
+        const note = o.blocked || o.needs ? o.why : o.warn ? `${pts(o.cost)}. ${o.why}` : `${pts(o.cost)}. ${full ? f.desc : f.hint}`;
+        const b = button(f.name, `fix${o.needs ? ' held' : ''}${o.warn ? ' warn' : ''}${f.debt ? ' hack' : ''}`, () => onAct(o.needs ? { type: 'negotiate', itemId: o.itemId, fixId: o.fixId } : o), note);
         b.dataset.item = o.itemId;
         b.dataset.fix = o.fixId;
         b.disabled = o.needs ? o.cost + 1 > g.points : !o.ok;

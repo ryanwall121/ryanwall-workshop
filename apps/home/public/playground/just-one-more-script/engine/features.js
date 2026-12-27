@@ -6,6 +6,8 @@ export const FEATURES = {
   fakeFixes: { on: true, phase: 1, label: 'Fake fixes', note: 'Options that sound right and do little or harm.' },
   stacking: { on: true, phase: 2, label: 'Stacking', note: 'A fix used on a page is spent for that page.' },
   investigate: { on: true, phase: 2, label: 'Investigate', note: 'Spend a point to see three tool readouts.' },
+  companies: { on: true, phase: 3, label: 'Companies', note: 'Pick small or mid (enterprise comes later). Off: the small company only.' },
+  stakeholders: { on: true, phase: 3, label: 'Stakeholders', note: 'People who own things, with their own goodwill and rules.' },
 };
 
 /** The switches as plain true or false, with any overrides applied. */

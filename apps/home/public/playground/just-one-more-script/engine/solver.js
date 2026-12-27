@@ -5,7 +5,7 @@
 // careless: picks a reasonable-looking fix at random, never investigates, and settles any
 //           argument by flipping a coin. Most people play like this at first, which makes it the
 //           player the win rate targets are set for.
-import { options, act, measure, nextSprint, won, review } from './core.js';
+import { options, act, measure, nextSprint, won, review, describesItem } from './core.js';
 import { rate, LINES } from './vitals.js';
 import { FIXES } from './fixes.js';
 import { next as nextRandom } from './rng.js';
@@ -94,8 +94,10 @@ export function playCareless(g, seed = 1) {
     const sore = (page) => Object.keys(LINES).filter((k) => rate(k, m[page][k]) !== 'good').map((k) => (k === 'weight' ? 'weight' : k));
     const looksRight = (o) => {
       const item = x.items.find((i) => i.id === o.itemId);
-      const hint = FIXES[o.fixId].hint;
-      return sore(item.page).some((k) => hint.includes(k));
+      const fix = FIXES[o.fixId];
+      // When the full description shows, even a careless player skips a fix that says it does nothing.
+      if ((fix.fake || fix.trap?.(item.s)) && describesItem(x, item)) return false;
+      return sore(item.page).some((k) => fix.hint.includes(k));
     };
     const all = options(x).filter((o) => o.type === 'fix' && o.fixId !== 'pushBack' && o.fixId !== 'removeVendor' && looksRight(o));
     const pool = [

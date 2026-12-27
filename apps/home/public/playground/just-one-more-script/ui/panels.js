@@ -5,10 +5,28 @@
 // HUD:    (game) => [[label, value], ...]               extra numbers in the sprint header
 // TELLS:  from(game, request) / lines(game, item)       who a request is from, warnings on it
 import { readoutsPanel } from './readouts.js';
+import { peoplePanel } from './people.js';
+import { SETUP_FIELDS } from './setup.js';
+import { COMPANIES } from '../engine/companies.js';
+import { PEOPLE } from '../engine/stakeholders.js';
+import { OWNERS } from '../engine/requests.js';
 
-export const PANELS = [readoutsPanel];
+export const PANELS = [readoutsPanel, peoplePanel];
 export const HUD = [];
-export const TELLS = {};
+export const TELLS = {
+  // Who a request is from: the person, at a company that has them; the founder at the small one.
+  from(g, req) {
+    if (g.stakeholders?.[req.owner]) return `${PEOPLE[req.owner].name} (${OWNERS[req.owner]})`;
+    if (g.stakeholders?.founder) return `${PEOPLE.founder.name}, wearing the ${OWNERS[req.owner]} hat`;
+    return OWNERS[req.owner];
+  },
+};
+
+// Phase 3: pick a company.
+SETUP_FIELDS.push({
+  id: 'company', legend: 'Company', feature: 'companies',
+  options: Object.entries(COMPANIES).map(([value, c]) => ({ value, label: c.label, note: c.note })),
+});
 
 /** Builds a game from the start screen's choices. Systems with setup fields read them here. */
 export function makeGame(newGame, choices) {
@@ -16,7 +34,7 @@ export function makeGame(newGame, choices) {
 }
 
 /** Options that setup fields add to a new game (company, dev...). Phases add to this list. */
-export const OPTIONS = [];
+export const OPTIONS = [(c) => ({ company: c.company })];
 const gameOptions = (choices) => Object.assign({}, ...OPTIONS.map((f) => f(choices)));
 
 /** A #seed-123 in the address replays one exact quarter (the tests use it). Otherwise random. */

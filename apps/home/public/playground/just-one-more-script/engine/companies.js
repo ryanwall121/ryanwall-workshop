@@ -1,0 +1,30 @@
+// Companies are the difficulty. Same deck, same math; each adds people and rules on top.
+//
+// sprints/points: the quarter and the sprint budget (sprints only count once the deck is on)
+// people:     who works there (stakeholders.js)
+// directives: rules a stakeholder holds. A fix in `forbids` on an item tagged `on` breaks it.
+//             resistance is how hard they are to talk round; fixed means they can't be.
+// notice:     chance a stakeholder notices a visible change in their area
+// describe:   sprints with full fix descriptions (Infinity: all quarter)
+// fakes:      fake fixes offered per request    hardOdds: chance of one rare hard card a quarter
+export const COMPANIES = {
+  small: {
+    label: 'Small: a new startup', note: 'One founder, no rules, forgiving. Now and then, something unfair.',
+    sprints: 8, points: 8, people: ['founder'], directives: [], notice: 0, describe: Infinity, fakes: 1, hardOdds: 1 / 6,
+  },
+  mid: {
+    label: 'Mid: a growing nonprofit', note: 'Three people with opinions and one rule each.',
+    sprints: 10, points: 6, people: ['marketing', 'legal', 'analytics'], notice: 0.25, describe: 6, fakes: 1, hardOdds: 1 / 3,
+    directives: [
+      { by: 'marketing', on: 'brand', forbids: ['lazy', 'compress', 'imageCdn', 'pushBack'], resistance: 2, text: 'Every slide loads right away, at full quality. Brand standards.' },
+      { by: 'legal', on: 'consent', forbids: ['defer', 'overlay', 'hackHide', 'pushBack'], resistance: 3, text: 'The cookie banner loads first and sits at the top.' },
+      { by: 'analytics', on: 'tracking', forbids: ['removeVendor', 'later', 'pushBack'], resistance: 2, text: 'Every pixel fires from the first millisecond.' },
+    ],
+  },
+};
+
+/** The directive a fix on an item would break, if any. */
+export function directiveFor(g, item, fixId) {
+  const c = COMPANIES[g.company];
+  return c?.directives.find((d) => (item.def.tags || []).includes(d.on) && d.forbids.includes(fixId) && g.stakeholders?.[d.by]) || null;
+}

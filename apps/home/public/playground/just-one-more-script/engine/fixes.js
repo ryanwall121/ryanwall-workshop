@@ -7,6 +7,7 @@
 // visible: the change is visible to whoever owns the thing (stakeholders may notice)
 // debt:    tech debt a quick hack adds (only counts when the tech debt system is on)
 // fake:    sounds right, does little or harm (only offered when fake fixes are on)
+// trap:    when the description warns that this fix backfires on this item
 
 const scale = (s, k, r) => ({ ...s, [k]: Math.round((s[k] || 0) * r) });
 const images = (s, r) => ({ ...s, imgKb: Math.round(s.imgKb * r), eagerKb: Math.round(s.eagerKb * r), hero: s.hero == null ? null : Math.round(s.hero * r) });
@@ -22,7 +23,8 @@ export const FIXES = {
   imageCdn: { name: 'Resize on an image CDN', cost: 2, hint: 'Affects weight and LCP', visible: true, desc: 'An image service sends each device a copy at its own size. Takes some setup.', apply: (s) => images(s, s.compressTo ? s.compressTo * 1.6 : 0.5) },
   modern: { name: 'Serve WebP or AVIF', cost: 1, hint: 'Affects weight and LCP', desc: 'The same pictures in a newer format, about 30% smaller.', apply: (s) => images(s, 0.7) },
   lazy: { name: 'Lazy-load the images', cost: 1, hint: 'Affects weight and LCP', visible: true, desc: 'Images off the first screen wait until they scroll into view. On the hero image itself, this makes LCP worse.',
-    apply: (s) => (s.eagerKb ? { ...s, imgKb: s.imgKb - s.eagerKb, eagerKb: 0 } : { ...s, lazyHero: true }) },
+    apply: (s) => (s.eagerKb ? { ...s, imgKb: s.imgKb - s.eagerKb, eagerKb: 0 } : { ...s, lazyHero: true }),
+    trap: (s) => !s.eagerKb && s.hero != null },
   edge: { name: 'Decide it on the server', cost: 3, hint: 'Affects LCP and CLS', desc: 'The server picks the version before the page is sent, so nothing waits or swaps in the browser.', apply: (s) => ({ ...s, lcpDelay: 0, shift: 0, mainThread: 0, scriptKb: 0 }) },
 
   // Cumulative Layout Shift
