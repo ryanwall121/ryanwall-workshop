@@ -1,27 +1,47 @@
-// The toolbox: one group per item, the new request first, each fix a button with its cost and
-// either its full description or its hint. Actions that systems add (investigate, pay down debt)
+// The toolbox: one group per item, the new request open first and earlier ones folded, each fix
+// a button with its cost and either its full description or its hint. Actions that systems add (investigate, pay down debt)
 // sit with their item or under the toolbox.
 import { options, describesItem, current } from '../engine/core.js';
 import { FIXES } from '../engine/fixes.js';
-import { PAGES } from '../engine/vitals.js';
+import { PAGES, VITALS, measure, rate } from '../engine/vitals.js';
 import { el, button } from './dom.js';
 
 const pts = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
+
+// Earlier requests fold away so the page doesn't grow all quarter. The ones you open stay open
+// while you play, until a new quarter starts.
+const opened = new Set();
+let quarter = null;
 
 export function drawToolbox(root, extraRoot, g, onAct) {
   const opts = options(g);
   const now = current(g);
   const order = [now, ...g.items.filter((i) => i !== now).reverse()];
+  if (quarter !== g.seed) { opened.clear(); quarter = g.seed; }
+  const failing = Object.fromEntries(Object.entries(measure(g.items)).map(([p, v]) => [p, VITALS.some((k) => rate(k, v[k]) === 'poor')]));
   root.replaceChildren();
+  let earlier = null;
   for (const item of order) {
     if (!item || item.s.removed) continue;
     const full = describesItem(g, item);
     const mine = opts.filter((o) => o.itemId === item.id);
     if (!mine.length && !item.applied.length) continue;
-    const g1 = el('section', 'fix-group');
-    const h = el('h3', null, item.def.label);
-    h.append(el('span', 'tag', item === now ? 'new' : PAGES[item.page].short));
-    g1.append(h);
+    let g1;
+    if (item === now) {
+      g1 = el('section', 'fix-group');
+      const h = el('h3', null, item.def.label);
+      h.append(el('span', 'tag', 'new'));
+      g1.append(h);
+    } else {
+      if (!earlier) { earlier = el('h3', 'small earlier-title', 'Earlier requests'); root.append(earlier); }
+      g1 = /** @type {HTMLDetailsElement} */ (el('details', 'fix-group earlier'));
+      g1.open = opened.has(item.id);
+      g1.addEventListener('toggle', () => (g1.open ? opened.add(item.id) : opened.delete(item.id)));
+      const sum = el('summary', null, item.def.label);
+      sum.append(el('span', failing[item.page] ? 'tag bad' : 'tag', failing[item.page] ? `${PAGES[item.page].short}, failing` : PAGES[item.page].short));
+      sum.append(el('span', 'muted', item.applied.length ? ` ${item.applied.length} ${item.applied.length === 1 ? 'fix' : 'fixes'} on it` : ' as asked'));
+      g1.append(sum);
+    }
     const ul = el('ul', 'fixes');
     for (const o of mine) {
       const li = el('li');

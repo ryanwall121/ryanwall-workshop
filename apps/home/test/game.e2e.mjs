@@ -80,6 +80,11 @@ await check('a full quarter, played with the keyboard, ends with the same review
     await page.waitForFunction((want) => document.querySelector('[data-field="round"]').textContent.startsWith(`Sprint ${want} `), n + 1);
     for (const m of moves) {
       const sel = m.type === 'fix' ? `.fix[data-item="${m.itemId}"][data-fix="${m.fixId}"]` : `[data-action="${m.type}"]${m.itemId ? `[data-item="${m.itemId}"]` : ''}`;
+      // A move on an earlier request: open its fold from the keyboard first.
+      if (await page.$eval(sel, (b) => !!b.closest('details:not([open])'))) {
+        await page.focus(`details:not([open]):has(${sel}) > summary`);
+        await page.keyboard.press('Enter');
+      }
       await page.focus(sel);
       await page.keyboard.press('Enter');
     }
@@ -253,6 +258,23 @@ await check('the deck: a daily quarter, the Accessibility Specialist\'s audit, a
   assert.match(await page.textContent('#review'), /Next run: /);
   await page.waitForFunction(() => /daily quarter for \d{4}-\d{2}-\d{2}/.test(document.getElementById('announce').textContent));
   await page.screenshot({ caret: 'initial', path: join(shots, 'daily-review.png'), fullPage: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('earlier requests fold away; one you open stays open and its fixes still work', async () => {
+  const { page, context, errors } = await openGame();
+  await page.click('#start');
+  await page.click('#ship');
+  await page.click('#next');
+  const carousel = page.locator('details.earlier', { has: page.locator('summary', { hasText: 'Hero carousel' }) });
+  assert.equal(await carousel.evaluate((d) => d.open), false, 'folded by default');
+  assert.equal(await page.isVisible('.fix[data-item="carousel"][data-fix="lazy"]'), false);
+  await carousel.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
+  assert.equal(await carousel.evaluate((d) => d.open), true, 'still open after the redraw');
+  assert.match(await carousel.textContent(), /1 fix on it/);
   assert.deepEqual(errors, []);
   await context.close();
 });

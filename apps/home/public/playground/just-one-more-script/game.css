@@ -91,6 +91,15 @@
 @media (prefers-reduced-motion: no-preference) { .meter { transition: box-shadow .4s ease; } }
 @media (prefers-reduced-motion: no-preference) { .meter .mark { transition: left .35s cubic-bezier(.2, .7, .2, 1); } }
 
+/* Earlier requests fold away */
+.earlier-title { margin: 1.25rem 0 .5rem; }
+details.fix-group.earlier { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; margin: 0 0 .5rem; background: var(--surface); }
+details.fix-group.earlier > summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+details.fix-group.earlier[open] > summary { margin-bottom: .5rem; }
+details.fix-group.earlier > summary .tag { font: 500 .75rem/1 var(--mono); color: var(--accent); margin-left: .4rem; }
+details.fix-group.earlier > summary .tag.bad { color: var(--bad); }
+details.fix-group.earlier > summary .muted { font-weight: 400; font-size: .85rem; }
+
 /* Held, hack and action buttons */
 .fix.held { border-style: dashed; }
 .fix.held small { color: var(--accent); }
