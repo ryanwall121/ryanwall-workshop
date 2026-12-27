@@ -18,10 +18,15 @@ export const GENERAL = [
 
 const key = (itemId, fixId) => `${itemId}:${fixId}`;
 
-/** The arguments the player holds for this negotiation. */
+/**
+ * The arguments the player holds for this negotiation: the two general ones, plus what
+ * investigating this problem turned up. Findings about other requests stay out of it.
+ */
 export function cardsFor(g) {
   const n = g.negotiation;
-  const found = (g.findings || []).filter((f) => f.appeals?.length).map((f, i) => ({ id: `f${i}`, text: f.text, appeals: f.appeals, data: true }));
+  const found = (g.findings || []).map((f, i) => ({ ...f, i }))
+    .filter((f) => f.appeals?.length && f.itemId === n.itemId)
+    .map((f) => ({ id: `f${f.i}`, text: f.text, appeals: f.appeals, data: true }));
   return [...GENERAL, ...found].filter((c) => !n.used.includes(c.id));
 }
 

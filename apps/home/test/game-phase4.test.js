@@ -93,3 +93,15 @@ test('Take them to lunch lifts the rule on this request for this sprint', () => 
 test('phase 4 balance: the strong player gets through as either dev', () => {
   for (const dev of ['coder', 'marketer']) assert.equal(winRate((s) => fresh('mid', dev, {}, s), 'strong', 8).rate, 1, dev);
 });
+
+test('only this problem\'s findings come into the talk, not ones from other requests', () => {
+  let g = fresh('mid', 'marketer');
+  g = act(g, { type: 'investigate', itemId: 'carousel' });
+  g = C.nextSprint(act(g, { type: 'ship' }));
+  g = act(g, { type: 'investigate', itemId: 'cookies' });
+  g = act(g, { type: 'negotiate', itemId: 'cookies', fixId: 'defer' });
+  const said = C.options(g).filter((o) => o.type === 'argue').map((o) => o.label).join(' | ');
+  assert.doesNotMatch(said, /carousel/i, said);
+  assert.match(said, /cookie banner/);
+  assert.ok(g.findings.some((f) => f.itemId === 'carousel'), 'the carousel findings are still on file');
+});
