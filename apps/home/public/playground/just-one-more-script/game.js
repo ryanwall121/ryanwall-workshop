@@ -59,6 +59,7 @@ function draw() {
   const r = drawMeters($('meters'), game, before, (page, k) => meterExtra(game, page, k));
   before = r.m;
   $('toolbox').hidden = game.phase !== 'sprint';
+  if (game.phase === 'negotiation') $('readouts').hidden = true;
   $('result').hidden = game.phase !== 'result';
   return r.changes;
 }

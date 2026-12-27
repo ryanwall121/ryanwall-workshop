@@ -161,18 +161,41 @@ await check('investigate opens three readouts, and a spent fix says so', async (
   await context.close();
 });
 
-await check('the mid company has people with rules, and breaking one warns first', async () => {
+await check('the mid company has people with rules; with negotiation off, breaking one warns and costs goodwill', async () => {
   const { page, context, errors } = await openGame();
   await page.check('input[name="company"][value="mid"]');
+  await page.click('#systems summary');
+  await page.uncheck('input[name="feature-negotiation"]');
   await page.click('#start');
   assert.equal(await page.locator('#people .person').count(), 3);
   assert.match(await page.textContent('#people'), /Morgan.*Rule: Every slide loads right away/s);
   assert.match(await page.textContent('.fix[data-item="carousel"][data-fix="lazy"]'), /Breaks Morgan's rule: -8 goodwill/);
   assert.match(await page.textContent('[data-field="from"]'), /Morgan \(Marketing\)/);
   await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
-  assert.match(await page.textContent('#hud'), /Goodwill\s*92/);
+  assert.match(await page.textContent('#hud'), /Goodwill\s*52/);
   assert.match(await page.textContent('#people'), /4 of 10/);
   await page.screenshot({ caret: 'initial', path: join(shots, 'mid-company.png'), fullPage: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('negotiation: a held fix opens the talk, a good argument gets a yes', async () => {
+  const { page, context, errors } = await openGame();
+  await page.check('input[name="company"][value="mid"]');
+  await page.check('input[name="dev"][value="marketer"]');
+  await page.click('#start');
+  await page.click('[data-action="investigate"][data-item="carousel"]');
+  await page.click('#close-readout');
+  assert.match(await page.textContent('.fix[data-item="carousel"][data-fix="lazy"]'), /Morgan objects/);
+  await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
+  await page.waitForSelector('#negotiation:not([hidden])');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'negotiation');
+  assert.match(await page.textContent('#negotiation'), /Talking to Morgan, Marketing Director.*2 steps from yes. 3 turns left/s);
+  await page.screenshot({ caret: 'initial', path: join(shots, 'negotiation.png') });
+  await page.click('#negotiation button[data-action="argue"]:has-text("lose donors")');
+  await page.waitForSelector('#negotiation', { state: 'hidden' });
+  assert.match(await page.textContent('#fix-groups'), /Lazy-load the images: /);
+  assert.match(await page.textContent('#hud'), /Goodwill\s*100/);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -40,7 +40,8 @@ export const stakeholders = {
   applied(g, item, fixId) {
     let out = g;
     const d = directiveFor(g, item, fixId);
-    if (d && !g.settled?.[`${item.id}:${fixId}`]) {
+    const waived = g.waived?.sprint === g.sprint && g.waived.itemId === item.id;
+    if (d && !waived && !g.settled?.[`${item.id}:${fixId}`]) {
       out = hurt(out, d.by, OVERRULE.theirs, `Overruled ${PEOPLE[d.by].name} on the ${item.def.label.toLowerCase()}`);
       out = spendGoodwill(out, OVERRULE.yours, `Overruled ${who(d.by)}`);
       return out;
@@ -50,6 +51,7 @@ export const stakeholders = {
     }
     if (!FIXES[fixId].visible) return out;
     for (const id of watchers(out, item)) {
+      if (d && d.by === id) continue; // they agreed to it, so it's no surprise
       const chance = out.stakeholders[id].watching ? 1 : company(out).notice;
       if (!chance) continue;
       let n;

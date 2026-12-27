@@ -35,14 +35,22 @@ export function costOfItem(g, item) {
   return { LCP: withIt.LCP - without.LCP, CLS: Math.round((withIt.CLS - without.CLS) * 100) / 100, INP: withIt.INP - without.INP, weight: withIt.weight - without.weight };
 }
 
+// appeals: which stakeholders an argument built from the finding would land with (see
+// stakeholders.js: what each person cares about). Used by the negotiation system.
 function findingsFor(g, item) {
   const c = costOfItem(g, item);
   const where = PAGES[item.page].label.toLowerCase();
+  const name = item.def.label.toLowerCase();
+  const tags = item.def.tags || [];
   const out = [];
-  if (c.LCP > 100) out.push({ itemId: item.id, metric: 'LCP', amount: c.LCP, text: `The ${item.def.label.toLowerCase()} adds ${c.LCP} ms to the largest paint on the ${where}.` });
-  if (c.INP > 15) out.push({ itemId: item.id, metric: 'INP', amount: c.INP, text: `The ${item.def.label.toLowerCase()} makes every tap on the ${where} wait ${c.INP} ms longer.` });
-  if (c.CLS >= 0.03) out.push({ itemId: item.id, metric: 'CLS', amount: c.CLS, text: `The ${item.def.label.toLowerCase()} moves the ${where} by ${c.CLS.toFixed(2)} as it loads.` });
-  if (!out.length) out.push({ itemId: item.id, metric: 'none', amount: 0, text: `The ${item.def.label.toLowerCase()} costs the ${where} almost nothing as it stands.` });
+  if (c.LCP > 100) out.push({ itemId: item.id, metric: 'LCP', amount: c.LCP, appeals: ['conversions', 'mission'], text: `The ${name} adds ${c.LCP} ms to the largest paint on the ${where}, and slow pages lose donors.` });
+  if (c.INP > 15) out.push({ itemId: item.id, metric: 'INP', amount: c.INP, appeals: ['conversions', 'mission'], text: `The ${name} makes every tap on the ${where} wait ${c.INP} ms longer.` });
+  if (c.CLS >= 0.03) out.push({ itemId: item.id, metric: 'CLS', amount: c.CLS, appeals: ['quality', 'conversions'], text: `The ${name} moves the ${where} by ${c.CLS.toFixed(2)} as it loads. People tap the wrong thing.` });
+  if (tags.includes('consent')) out.push({ itemId: item.id, metric: 'order', amount: 0, appeals: ['risk'], text: 'The waterfall shows the banner still loads before any tracking runs.' });
+  if (tags.includes('tracking')) out.push({ itemId: item.id, metric: 'data', amount: 0, appeals: ['data'], text: 'We keep every event. It just loads after the first tap.' });
+  if (tags.includes('photo') || tags.includes('brand')) out.push({ itemId: item.id, metric: 'quality', amount: 0, appeals: ['quality'], text: 'Same picture, sized for the screen. Side by side, nobody can tell.' });
+  if (c.LCP > 100 || c.INP > 15 || c.CLS >= 0.03) out.push({ itemId: item.id, metric: 'field', amount: 0, appeals: ['optics', 'mission'], text: `With this fixed, the ${where} passes Core Web Vitals this quarter.` });
+  if (!out.length) out.push({ itemId: item.id, metric: 'none', amount: 0, text: `The ${name} costs the ${where} almost nothing as it stands.` });
   return out;
 }
 

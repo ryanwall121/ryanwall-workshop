@@ -6,5 +6,7 @@ import { stacking } from './stacking.js';
 import { investigate } from './investigate.js';
 import { companies } from './companies.js';
 import { stakeholders } from './stakeholders.js';
+import { negotiation } from './negotiation.js';
+import { devs } from './devs.js';
 
-export const SYSTEMS = [companies, sprintPoints, fakeFixes, stacking, investigate, stakeholders];
+export const SYSTEMS = [companies, devs, sprintPoints, fakeFixes, stacking, investigate, stakeholders, negotiation];

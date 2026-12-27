@@ -67,7 +67,8 @@ function basePoints(g) {
 function fixIdsFor(g, item) {
   if (item.s.removed) return [];
   const extra = active(g).flatMap((s) => (s.offers ? s.offers(g, item) : []));
-  return [...new Set([...item.def.fixes, ...extra])].filter((f) => !item.applied.includes(f) && FIXES[f]);
+  const hidden = new Set(active(g).flatMap((s) => (s.hides ? s.hides(g, item) : [])));
+  return [...new Set([...item.def.fixes, ...extra])].filter((f) => !item.applied.includes(f) && FIXES[f] && !hidden.has(f));
 }
 
 /** Whether the player sees full fix descriptions right now, or only the hints. */
@@ -91,6 +92,7 @@ export function costOf(g, item, fixId) {
  * allowed, and why not. Systems can hold a fix (needs: a negotiation, say) or block it.
  */
 export function options(g) {
+  if (g.phase === 'negotiation') return active(g).flatMap((s) => s.negotiationOptions?.(g) || []);
   if (g.phase !== 'sprint') return [];
   const out = [];
   for (const item of g.items) {
@@ -110,7 +112,7 @@ export function options(g) {
 
 /** Does one thing. Returns the game unchanged when the action isn't allowed. */
 export function act(g, action) {
-  if (action.type === 'ship') return ship(g);
+  if (action.type === 'ship') return g.phase === 'sprint' ? ship(g) : g;
   if (action.type === 'fix') return applyFix(g, action.itemId, action.fixId);
   for (const s of active(g)) {
     const r = s.perform?.(g, action);
