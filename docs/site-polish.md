@@ -14,6 +14,7 @@ of every site (`test/site-polish.test.js`), so a new page that forgets one fails
 | Structured data | JSON-LD that tells Google what the page is (a tool, a site, its author) | `<script type="application/ld+json">` |
 | Sitemap | Every page, each with the date its content last changed. Update `lastmod` when you edit a page | `sitemap.xml` |
 | 404 page | A real "not found" page that search engines are told to skip, with the shared header and footer | `404.html` with `noindex` |
+| Contact | A Contact link in the shared footer, and `security.txt` for security reports. Both use `EMAIL` in `scripts/site-header.mjs` | footer, `.well-known/security.txt` |
 | Security headers | Tell browsers what the page may load and do | `_headers` |
 
 ## The favicon
@@ -30,7 +31,7 @@ host's home page.
 ## Still open
 
 - **HSTS** is on, `max-age=86400` (one day), in every site's `_headers`. Always Use HTTPS is already on in Cloudflare. Raise the lifetime later if nothing breaks. No `includeSubDomains` yet, so each host opts in on its own.
-- **security.txt** needs a contact address for security reports. Skipped until there is one.
+- **security.txt** expires 2027-12-01 on every site. The unit tests fail once it has, so renew the date before then.
 - **Person structured data** on the home page has only the name and URL. `sameAs` links (GitHub,
   LinkedIn) and a job title can go in once Ryan's bio and links are final.
 

@@ -114,12 +114,15 @@ export const SITES = [
   ['Component Library', 'https://components.ryanwallworkshop.com/'],
 ];
 
+/** Contact address in every footer. Also in each site's .well-known/security.txt. */
+export const EMAIL = 'ryan@ryanwallworkshop.com';
+
 // Written into the page, not filled in by a script, so it works with JavaScript off.
 // Bump it in January; the test only checks pages match this file.
 export const YEAR = 2026;
 
 /**
- * Footer markup for one page: copyright on the left, every workshop site on the right.
+ * Footer markup for one page: copyright on the left, every workshop site and a contact link on the right.
  * @param {object} o
  * @param {boolean} [o.root]  true on the root domain: relative links
  * @param {string}  [o.path]  the page's URL path; the home page doesn't link to itself
@@ -135,6 +138,7 @@ export function renderFooter({ root = false, path = '/' } = {}) {
     '      <nav aria-label="Workshop sites">',
     '        <ul class="footer-nav">',
     ...SITES.map(([label, h]) => `          <li><a href="${esc(href(h))}">${esc(label)}</a></li>`),
+    `          <li><a href="mailto:${EMAIL}">Contact</a></li>`,
     '        </ul>',
     '      </nav>',
     '    </div>',

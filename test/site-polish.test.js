@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { readIco, buildIco } from '../scripts/icons/ico.mjs';
 import { faviconSvg, rasterSvg, STYLES } from '../scripts/icons/icon.mjs';
 import { addHead, addSiteBar, rewriteLinks, TOOL_META, TOOLS, MAX_FILE_BYTES } from '../scripts/realestate-pages.mjs';
+import { EMAIL } from '../scripts/site-header.mjs';
 import { PAGES } from '../scripts/make-share-images.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,6 +72,14 @@ for (const site of sites) {
   test(`${site}: robots.txt points at this site's sitemap`, async () => {
     const robots = await readFile(join(pub, 'robots.txt'), 'utf8');
     assert.match(robots, new RegExp(`Sitemap: https://${host.replace(/\./g, '\\.')}/sitemap\\.xml`));
+  });
+
+  test(`${site}: security.txt has the contact address and hasn't expired`, async () => {
+    const text = await readFile(join(pub, '.well-known', 'security.txt'), 'utf8');
+    assert.ok(text.includes(`Contact: mailto:${EMAIL}\n`), 'contact should match EMAIL in scripts/site-header.mjs');
+    assert.ok(text.includes(`Canonical: https://${host}/.well-known/security.txt\n`));
+    const expires = new Date(text.match(/^Expires: (.+)$/m)[1]);
+    assert.ok(expires > new Date(), 'security.txt has expired; set a new date less than a year out in every site');
   });
 
   const sitemap = await readFile(join(pub, 'sitemap.xml'), 'utf8');
