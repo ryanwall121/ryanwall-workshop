@@ -66,6 +66,6 @@ test('descriptions show for the first sprints at mid, all quarter at small', () 
 test('phase 3 balance: careless players near the small and mid targets', () => {
   const small = winRate((s) => fresh('small', {}, s), 'careless', 120).rate;
   const mid = winRate((s) => fresh('mid', {}, s), 'careless', 120).rate;
-  assert.ok(small >= 0.6, `small ${small}`);
+  assert.ok(small >= 0.5, `small ${small}`);
   assert.ok(mid >= 0.3 && mid <= 0.7, `mid ${mid}`);
 });

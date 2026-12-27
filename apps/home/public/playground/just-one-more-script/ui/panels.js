@@ -8,13 +8,18 @@ import { readoutsPanel } from './readouts.js';
 import { peoplePanel } from './people.js';
 import { negotiationPanel } from './negotiation.js';
 import { DEVS } from '../engine/devs.js';
+import { tellsFor } from '../engine/systems/hidden.js';
+import { DEBT } from '../engine/systems/debt.js';
 import { SETUP_FIELDS } from './setup.js';
 import { COMPANIES } from '../engine/companies.js';
 import { PEOPLE } from '../engine/stakeholders.js';
 import { OWNERS } from '../engine/requests.js';
 
 export const PANELS = [readoutsPanel, peoplePanel, negotiationPanel];
-export const HUD = [];
+export const HUD = [
+  // Phase 5: tech debt, once there is some.
+  (g) => (g.features.debt && g.debt ? [['Tech debt', `${g.debt}${g.debt >= DEBT.breaks ? ', breaking things' : g.debt >= DEBT.slow ? ', slowing fixes' : ''}`]] : []),
+];
 export const TELLS = {
   // Who a request is from: the person, at a company that has them; the founder at the small one.
   from(g, req) {
@@ -22,6 +27,8 @@ export const TELLS = {
     if (g.stakeholders?.founder) return `${PEOPLE.founder.name}, wearing the ${OWNERS[req.owner]} hat`;
     return OWNERS[req.owner];
   },
+  // Phase 5: the tells of any hidden consequences on this request.
+  lines: (g, item) => (g.features.hidden ? tellsFor(g, item) : []),
 };
 
 // Phase 3: pick a company.

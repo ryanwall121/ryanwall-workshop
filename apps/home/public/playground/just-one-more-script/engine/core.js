@@ -135,6 +135,19 @@ export function applyFix(g, itemId, fixId, { force = false, free = false } = {})
   return out;
 }
 
+/**
+ * Takes a fix back out of an item: its numbers are worked out again from the request as asked,
+ * with every other fix still on it. The fix can be used again on that page.
+ */
+export function removeFix(g, itemId, fixId) {
+  const item = g.items.find((i) => i.id === itemId);
+  if (!item || !item.applied.includes(fixId)) return g;
+  const applied = item.applied.filter((f) => f !== fixId);
+  const s = applied.reduce((acc, f) => FIXES[f].apply(acc), { ...item.def.start });
+  const spent = g.spent ? { ...g.spent, [item.page]: (g.spent[item.page] || []).filter((f) => f !== fixId) } : g.spent;
+  return { ...g, spent, items: g.items.map((i) => (i === item ? { ...i, s, applied } : i)) };
+}
+
 /** Takes goodwill and writes down why, for the review. */
 export function spendGoodwill(g, amount, why) {
   if (!amount) return g;

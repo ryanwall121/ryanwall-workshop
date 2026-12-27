@@ -1,7 +1,8 @@
 // Negotiation: a fix that breaks someone's rule is held until you talk to them. Starting costs
-// 1 point. You get charisma minus 1 turns (1 to 3); each turn you play one argument. One that
-// fits what they care about lowers their resistance by 1 (2 at charisma 5); one that doesn't
-// raises it by 1. Two general arguments are always there and only land at charisma 4 or more.
+// 1 point. You get charisma minus 1 turns (1 to 3); each turn you play one argument. Data beats
+// vibes: an argument from your findings that fits what they care about lowers their resistance
+// by 2 (3 at charisma 5); one that doesn't fit raises it by 1. Two general arguments are always
+// there and lower it by 1, but only at charisma 4 or more.
 // Findings from investigating become arguments. Win and the fix ships with no goodwill cost.
 // Run out of turns and you choose: drop the fix, or overrule them and pay for it.
 import { PEOPLE } from '../stakeholders.js';
@@ -29,7 +30,7 @@ export function effectOf(g, card) {
   const n = g.negotiation;
   const cares = PEOPLE[n.by].cares;
   if (card.appeals.includes('any')) return dev(g).charisma >= 4 ? -1 : 0;
-  if (card.appeals.includes(cares)) return dev(g).charisma >= 5 ? -2 : -1;
+  if (card.appeals.includes(cares)) return dev(g).charisma >= 5 ? -3 : -2;
   return 1;
 }
 
@@ -64,7 +65,7 @@ function start(g, a) {
   const d = item && directiveFor(g, item, a.fixId);
   if (!d || g.phase !== 'sprint' || g.settled[key(item.id, a.fixId)]) return g;
   if (g.points < START_COST) return g;
-  const resistance = d.fixed ? Infinity : d.resistance + (g.dev === 'coder' ? 1 : 0);
+  const resistance = d.fixed ? Infinity : d.resistance;
   const turns = Math.max(1, Math.min(3, dev(g).charisma - 1));
   return {
     ...g, phase: 'negotiation', points: g.points - START_COST,

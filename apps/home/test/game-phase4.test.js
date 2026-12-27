@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../public/playground/just-one-more-script/engine/core.js';
 import { DEVS } from '../public/playground/just-one-more-script/engine/devs.js';
+import { COMPANIES } from '../public/playground/just-one-more-script/engine/companies.js';
 import { FIXES } from '../public/playground/just-one-more-script/engine/fixes.js';
 import { winRate } from '../public/playground/just-one-more-script/engine/solver.js';
 
@@ -19,6 +20,15 @@ test('a fix that breaks a rule is held until you negotiate', () => {
   assert.equal(act(g, { type: 'fix', itemId: 'carousel', fixId: 'lazy' }), g, 'not without talking first');
 });
 
+test('data beats vibes: one fitting finding wins the Great Coder their single turn', () => {
+  let g = fresh('mid', 'coder');
+  g = act(g, { type: 'investigate', itemId: 'carousel' });
+  g = act(g, { type: 'negotiate', itemId: 'carousel', fixId: 'lazy' });
+  g = act(g, C.options(g).find((o) => o.type === 'argue' && /lose donors/.test(o.label)));
+  assert.equal(g.phase, 'sprint');
+  assert.deepEqual(g.items.find((i) => i.id === 'carousel').applied, ['lazy']);
+});
+
 test('the right argument wins: the fix ships with no goodwill cost', () => {
   let g = fresh('mid', 'marketer');
   g = act(g, { type: 'investigate', itemId: 'carousel' });
@@ -31,14 +41,13 @@ test('the right argument wins: the fix ships with no goodwill cost', () => {
   assert.deepEqual(g.items.find((i) => i.id === 'carousel').applied, ['lazy']);
   assert.equal(g.goodwill, 100);
   assert.equal(g.stakeholders.marketing.goodwill, 6, 'they agreed, so nothing is noticed');
-  assert.equal(g.points, 6 - 1 - 1 - 1, 'investigate, negotiate, the fix');
+  assert.equal(g.points, COMPANIES.mid.points - 1 - 1 - 1, 'investigate, negotiate, the fix');
 });
 
 test('the wrong argument backfires, and a lost argument can be overruled or dropped', () => {
   let g = fresh('mid', 'coder');
   g = act(g, { type: 'negotiate', itemId: 'carousel', fixId: 'lazy' });
   assert.equal(g.negotiation.turns, 1, 'charisma 2: one turn');
-  assert.equal(g.negotiation.resistance, 3, 'the Great Coder starts a step behind');
   g = act(g, { type: 'argue', cardId: 'faster' });
   assert.equal(g.negotiation.result, 'lost');
   const dropped = act(g, { type: 'drop' });
@@ -59,7 +68,7 @@ test('the Great Coder sees every description and pays less for big fixes', () =>
   const g = { ...fresh('mid', 'coder'), sprint: 9 };
   assert.equal(C.describes(g), true);
   assert.equal(C.costOf(g, g.items.find((i) => i.id === 'carousel'), 'split'), FIXES.split.cost - 1);
-  assert.equal(g.goodwill, 60);
+  assert.equal(g.goodwill, DEVS.coder.goodwill);
 });
 
 test('Narrow it down hides the fake fixes and half the wrong ones, once', () => {

@@ -10,6 +10,8 @@ export const FEATURES = {
   stakeholders: { on: true, phase: 3, label: 'Stakeholders', note: 'People who own things, with their own goodwill and rules.' },
   negotiation: { on: true, phase: 4, label: 'Negotiation', note: 'Argue a rule away. Off: breaking one just costs goodwill.' },
   devs: { on: true, phase: 4, label: 'Devs', note: 'Pick who you play. Off: a Generalist with no power-up.' },
+  hidden: { on: true, phase: 5, label: 'Hidden consequences', note: 'Some fixes come back later. Each one has a tell.' },
+  debt: { on: true, phase: 5, label: 'Tech debt', note: 'Quick hacks add debt. Too much and things break.' },
 };
 
 /** The switches as plain true or false, with any overrides applied. */

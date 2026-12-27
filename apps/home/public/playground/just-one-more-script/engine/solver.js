@@ -2,7 +2,7 @@
 //
 // strong:   tries every option, looks one step further, keeps the best. It sees the dice, so it
 //           doubles as the "is there a way through" check before a quarter is dealt.
-// careless: picks a reasonable-looking fix at random, never investigates, and settles any
+// careless: picks a reasonable-looking fix at random, rarely investigates, and settles any
 //           argument by flipping a coin. Most people play like this at first, which makes it the
 //           player the win rate targets are set for.
 import { options, act, measure, nextSprint, won, review, describesItem } from './core.js';
@@ -88,6 +88,10 @@ export function playCareless(g, seed = 1) {
       x = act(x, opts[Math.floor(coin() * opts.length)]);
       continue;
     }
+    // Now and then they look into the new request first (a quarter of the time).
+    const look = options(x).find((o) => o.type === 'investigate' && o.ok && o.itemId === x.deck[x.sprint]);
+    if (look && !x.looked?.[x.sprint] && coin() < 0.25) { x = { ...act(x, look), looked: { ...(x.looked || {}), [x.sprint]: true } }; continue; }
+    if (look) x = { ...x, looked: { ...(x.looked || {}), [x.sprint]: true } };
     // A careless player looks at the meters, not the cause: any fix whose hint names a metric
     // that isn't green on that fix's page looks reasonable.
     const m = measure(x.items);
@@ -105,9 +109,14 @@ export function playCareless(g, seed = 1) {
       ...all.filter((o) => o.needs && o.cost + 1 <= x.points).map((h) => ({ type: 'negotiate', itemId: h.itemId, fixId: h.fixId })),
     ];
     if (!pool.length || coin() < 0.15) { x = act(x, { type: 'ship' }); continue; }
-    // Most of the time they look at the new request first.
+    // Red gets their attention first; otherwise they mostly look at the new request.
+    const red = pool.filter((o) => {
+      const item = x.items.find((i) => i.id === o.itemId);
+      const hint = FIXES[o.fixId]?.hint || '';
+      return ['LCP', 'CLS', 'INP'].some((k) => rate(k, m[item.page][k]) === 'poor' && hint.includes(k));
+    });
     const fresh = pool.filter((o) => o.itemId === x.deck[x.sprint]);
-    const from = fresh.length && coin() < 0.7 ? fresh : pool;
+    const from = red.length && coin() < 0.4 ? red : fresh.length && coin() < 0.7 ? fresh : pool;
     const y = act(x, from[Math.floor(coin() * from.length)]);
     x = y === x ? act(x, { type: 'ship' }) : y;
   }

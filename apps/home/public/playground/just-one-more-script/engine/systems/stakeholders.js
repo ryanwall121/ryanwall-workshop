@@ -1,5 +1,5 @@
 // Stakeholders: the people who own things. Each has goodwill from 0 to 10 (starting at 6) and
-// areas they watch. A visible change in their area may get noticed: -2 with them and -5 of your
+// areas they watch. A visible change in their area may get noticed: -2 with them and -4 of your
 // goodwill. A fix that breaks a directive costs -3 with them and -10 goodwill (the negotiation
 // system turns that into an argument instead). At 0 they block every fix in their area.
 import { PEOPLE, START_STAKEHOLDER_GOODWILL, who } from '../stakeholders.js';
@@ -9,7 +9,9 @@ import { roll } from '../rng.js';
 import { spendGoodwill, note } from '../core.js';
 
 export const OVERRULE = { theirs: 2, yours: 8 };
-export const NOTICED = { theirs: 2, yours: 5 };
+export const NOTICED = { theirs: 2, yours: 4 };
+/** Notice chance when the person is watching closely (their tell is showing). */
+export const WATCHING = 0.5;
 
 const company = (g) => COMPANIES[g.company] || COMPANIES.small;
 const tags = (item) => item.def.tags || [];
@@ -52,7 +54,7 @@ export const stakeholders = {
     if (!FIXES[fixId].visible) return out;
     for (const id of watchers(out, item)) {
       if (d && d.by === id) continue; // they agreed to it, so it's no surprise
-      const chance = out.stakeholders[id].watching ? 1 : company(out).notice;
+      const chance = out.stakeholders[id].watching ? WATCHING : company(out).notice;
       if (!chance) continue;
       let n;
       [out, n] = roll(out);

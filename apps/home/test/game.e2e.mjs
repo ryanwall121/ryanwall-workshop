@@ -172,7 +172,7 @@ await check('the mid company has people with rules; with negotiation off, breaki
   assert.match(await page.textContent('.fix[data-item="carousel"][data-fix="lazy"]'), /Breaks Morgan's rule: -8 goodwill/);
   assert.match(await page.textContent('[data-field="from"]'), /Morgan \(Marketing\)/);
   await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
-  assert.match(await page.textContent('#hud'), /Goodwill\s*52/);
+  assert.match(await page.textContent('#hud'), /Goodwill\s*82/);
   assert.match(await page.textContent('#people'), /4 of 10/);
   await page.screenshot({ caret: 'initial', path: join(shots, 'mid-company.png'), fullPage: true });
   assert.deepEqual(errors, []);
@@ -196,6 +196,24 @@ await check('negotiation: a held fix opens the talk, a good argument gets a yes'
   await page.waitForSelector('#negotiation', { state: 'hidden' });
   assert.match(await page.textContent('#fix-groups'), /Lazy-load the images: /);
   assert.match(await page.textContent('#hud'), /Goodwill\s*100/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check('hidden consequences show a tell; a quick hack adds tech debt and a way to pay it down', async () => {
+  const { page, context, errors } = await openGame();
+  await page.check('input[name="company"][value="mid"]');
+  await page.check('input[name="dev"][value="marketer"]');
+  await page.click('#systems summary');
+  await page.uncheck('input[name="feature-negotiation"]');
+  await page.click('#start');
+  await page.click('#ship');
+  await page.click('#next');
+  assert.match(await page.textContent('#tells'), /Lee mentioned an audit of the cookie banner/);
+  await page.click('.fix[data-item="cookies"][data-fix="hackHide"]');
+  assert.match(await page.textContent('#hud'), /Tech debt\s*1/);
+  assert.equal(await page.locator('#sprint-actions [data-action="payDebt"]').count(), 1);
+  await page.screenshot({ caret: 'initial', path: join(shots, 'hidden-and-debt.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 });
