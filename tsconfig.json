@@ -20,7 +20,8 @@
     "apps/home/public/js/vitals.js",
     "apps/home/public/js/fuzzy.js",
     "apps/home/public/js/field-math.js",
-    "apps/home/public/playground/just-one-more-script/model.js",
+    "apps/home/public/playground/just-one-more-script/engine/*.js",
+    "apps/home/public/playground/just-one-more-script/engine/systems/*.js",
     "apps/seotools/public/redirect-mapper/js/fuzzy.js"
   ]
 }

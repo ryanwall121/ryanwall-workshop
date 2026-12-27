@@ -1,273 +1,142 @@
-// Just One More Script: the page around the model. The rules and math are in model.js.
-import {
-  newGame, startRound, applyFix, ship, nextRound, measure, rate, fixesFor, costOf, noteFor,
-  resultLine, FIXES, LINES, REQUESTS, START_GOODWILL, FIXES_PER_ROUND,
-} from './model.js';
+// Just One More Script: the page around the engine. The rules live in engine/, with no DOM.
+// Each screen part is in ui/. Systems that need their own panel register it in ui/panels.js.
+import { newGame, act, nextSprint, current, measure, sprintsIn, resultLine } from './engine/core.js';
+import { byId, OWNERS } from './engine/requests.js';
+import { PAGES } from './engine/vitals.js';
+import { $, el, field, announce } from './ui/dom.js';
+import { drawMeters } from './ui/meters.js';
+import { drawToolbox } from './ui/toolbox.js';
+import { drawSketches } from './ui/sketch.js';
+import { drawReview } from './ui/review.js';
+import { drawSetup, readSetup, loadChoices, saveChoices } from './ui/setup.js';
+import { PANELS, HUD, TELLS, makeGame, meterExtra } from './ui/panels.js';
 
-const $ = (id) => document.getElementById(id);
-const field = (root, name) => root.querySelector(`[data-field="${name}"]`);
-const el = (tag, cls, text) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-};
-
-const RATING_WORDS = { 'good': 'Good', 'needs-improvement': 'Needs work', 'poor': 'Fails' };
-
-export function format(metric, v) {
-  if (metric === 'LCP') return `${(v / 1000).toFixed(2)} s`;
-  if (metric === 'CLS') return v.toFixed(2);
-  if (metric === 'INP') return `${v} ms`;
-  if (metric === 'weight') return v >= 1000 ? `${(v / 1000).toFixed(1)} MB` : `${v} KB`;
-  return String(v);
-}
-
-/** Where the marker sits on a meter: the middle third is "needs work". */
-function position(metric, v) {
-  const [good, poor] = LINES[metric];
-  const t = v <= good ? (v / good) / 3 : v <= poor ? 1 / 3 + ((v - good) / (poor - good)) / 3 : 2 / 3 + Math.min(1, (v - poor) / poor) / 3;
-  return `${(Math.min(1, Math.max(0, t)) * 100).toFixed(1)}%`;
-}
-
-let game = newGame();
-let last = null; // previous measurements, to point out what just changed
-
-const announce = (text) => {
-  const a = $('announce');
-  a.textContent = '';
-  requestAnimationFrame(() => { a.textContent = text; });
-};
-
-function drawMeters() {
-  const m = measure(game.items);
-  const changes = [];
-  for (const row of $('meters').querySelectorAll('.meter')) {
-    const k = row.dataset.metric;
-    if (k === 'goodwill') {
-      const g = game.goodwill;
-      row.querySelector('.value').textContent = String(g);
-      const r = g > 50 ? 'good' : g > 20 ? 'needs-improvement' : 'poor';
-      row.dataset.rating = r;
-      row.querySelector('.rating').textContent = r === 'good' ? 'Fine' : r === 'needs-improvement' ? 'Strained' : 'Thin';
-      row.querySelector('.mark').style.setProperty('--pos', `${100 - Math.max(0, Math.min(100, (g / START_GOODWILL) * 100))}%`);
-      continue;
-    }
-    const v = m[k];
-    const r = rate(k, v);
-    row.dataset.rating = r;
-    row.querySelector('.value').textContent = format(k, v);
-    row.querySelector('.rating').textContent = RATING_WORDS[r];
-    row.querySelector('.mark').style.setProperty('--pos', position(k, v));
-    const moved = last && last[k] !== v;
-    row.classList.toggle('changed', !!moved);
-    if (moved) changes.push(`${k === 'weight' ? 'Weight' : k} ${format(k, v)}, ${RATING_WORDS[r].toLowerCase()}`);
-  }
-  last = m;
-  return changes;
-}
-
-function drawRequest() {
-  const req = REQUESTS[game.round];
-  const card = $('request');
-  field(card, 'round').textContent = `Request ${game.round + 1} of ${REQUESTS.length}`;
-  field(card, 'from').textContent = req.from;
-  field(card, 'label').textContent = req.label;
-  field(card, 'ask').textContent = req.ask;
-  field(card, 'why').textContent = req.why;
-}
-
-function drawFixes() {
-  const left = game.fixesLeft;
-  field($('toolbox'), 'fixesLeft').textContent = `${left} of ${FIXES_PER_ROUND} left`;
-  const groups = $('fix-groups');
-  groups.replaceChildren();
-  // The new request first, then the rest of the page, newest first.
-  const order = [game.items[game.items.length - 1], ...game.items.slice(0, -1).reverse()];
-  for (const item of order) {
-    if (item.s.removed) continue;
-    const g = el('section', 'fix-group');
-    const h = el('h3', null, item.def.label);
-    if (item === order[0]) h.append(el('span', 'tag', 'new'));
-    g.append(h);
-    const ids = fixesFor(item);
-    if (ids.length) {
-      const ul = el('ul', 'fixes');
-      for (const id of ids) {
-        const cost = costOf(item, id);
-        const b = el('button', `fix${cost ? ' cost' : ''}`);
-        b.type = 'button';
-        b.dataset.item = item.id;
-        b.dataset.fix = id;
-        b.append(document.createTextNode(FIXES[id].name));
-        b.append(el('small', null, `Helps ${FIXES[id].helps}${cost ? `. Costs ${cost} goodwill` : ''}`));
-        b.disabled = left < 1;
-        const li = el('li');
-        li.append(b);
-        ul.append(li);
-      }
-      g.append(ul);
-    } else {
-      g.classList.add('done');
-    }
-    if (item.applied.length) {
-      const ul = el('ul', 'applied');
-      for (const id of item.applied) ul.append(el('li', null, `${FIXES[id].name}: ${noteFor(item, id)}`));
-      g.append(ul);
-    }
-    groups.append(g);
-  }
-}
-
-/** A sketch of the homepage, drawn from what's on it. */
-function drawPreview() {
-  const page = $('pv-page');
-  const list = $('pv-list');
-  page.replaceChildren();
-  list.replaceChildren();
-  const live = new Map(game.items.filter((i) => !i.s.removed).map((i) => [i.id, i]));
-  const shifts = (id) => (live.get(id)?.s.shift || 0) > 0.025;
-  const add = (cls, html, id) => {
-    const n = el('div', `pv ${cls}`);
-    if (typeof html === 'string') n.textContent = html; else n.append(...html);
-    if (id && shifts(id)) n.classList.add('shifts');
-    page.append(n);
-    return n;
-  };
-  const cookies = live.get('cookies');
-  if (cookies && !cookies.applied.includes('reserve')) add('pv-banner-top', 'We use cookies. Accept?', 'cookies');
-  add('pv-nav', [el('b', null, 'Riverbend Pantry'), el('span', null, 'Give  Volunteer  Find food')]);
-  const hero = add('pv-hero', []);
-  if (live.get('photo')) hero.append(el('b', null, live.get('photo').applied.includes('compress') ? 'Hero photo, 150 KB' : 'Hero photo, 6 MB'));
-  else if (live.get('carousel')) hero.append(el('b', null, 'Slide 1 of 5'));
-  else hero.append(el('b', null, 'Hero image'));
-  if (live.get('carousel')) {
-    const dots = el('div', 'pv-dots');
-    for (let i = 0; i < 5; i++) dots.append(el('i'));
-    hero.append(dots);
-    if (shifts('carousel')) hero.classList.add('shifts');
-  }
-  const headline = live.get('headline');
-  add('pv-headline', [el('b', null, headline ? 'Welcome back, friend' : 'Nobody in our county should go hungry')], 'headline');
-  const ab = live.get('abtest');
-  add('pv-btn', ab ? 'Donate (now in teal, maybe)' : 'Donate', 'abtest');
-  // While the A/B test hides the page, the sketch fades too.
-  page.classList.toggle('hidden-page', !!ab?.s.lcpDelay);
-  const video = live.get('video');
-  if (video) add('pv-video', video.applied.includes('facade') ? 'Play video (loads when pressed)' : 'Video player, loading');
-  add('pv-text', 'This week: 2,140 families served.');
-  if (live.get('pixels')) { const p = add('pv-pixels', []); for (let i = 0; i < 3; i++) p.append(el('i')); }
-  if (cookies && cookies.applied.includes('reserve')) add('pv-banner-bottom', 'We use cookies. Accept?');
-  if (live.get('popup')) add('pv-overlay', [el('b', null, 'Before you go: give $25?')]);
-
-  for (const item of game.items) {
-    if (item.id === 'page') continue;
-    list.append(el('li', null, `${item.def.label}${item.s.removed ? ': pushed back' : item.applied.length ? `: ${item.applied.map((f) => FIXES[f].name.toLowerCase()).join(', ')}` : ''}`));
-  }
-}
+let game = null;
+let before = null;
+let choices = loadChoices();
 
 function show(id) {
   for (const s of ['intro', 'board', 'end']) $(s).hidden = s !== id;
 }
 
-function draw() {
-  drawRequest();
-  drawFixes();
-  drawPreview();
-  return drawMeters();
+function drawHud() {
+  const hud = $('hud');
+  hud.replaceChildren();
+  const items = [
+    ['Sprint', `${game.sprint + 1} of ${sprintsIn(game)}`],
+    ['Points left', String(game.points)],
+    ['Goodwill', String(Math.max(0, game.goodwill))],
+    ...HUD.flatMap((f) => f(game) || []),
+  ];
+  for (const [k, v] of items) {
+    const d = el('div', 'hud-item');
+    d.append(el('span', 'muted', k), el('b', null, v));
+    hud.append(d);
+  }
 }
 
-function start() {
-  game = startRound(newGame());
-  last = null;
+function drawRequest() {
+  const item = current(game);
+  const req = item.def;
+  const card = $('request');
+  field(card, 'round').textContent = `Sprint ${game.sprint + 1} of ${sprintsIn(game)}`;
+  field(card, 'from').textContent = TELLS.from?.(game, req) || OWNERS[req.owner] || req.owner;
+  field(card, 'page').textContent = PAGES[req.page].label;
+  field(card, 'label').textContent = req.label;
+  field(card, 'ask').textContent = req.ask;
+  field(card, 'why').textContent = req.why;
+  const tells = $('tells');
+  tells.replaceChildren();
+  for (const t of TELLS.lines?.(game, item) || []) tells.append(el('p', 'tell', t));
+}
+
+function draw() {
+  drawHud();
+  drawRequest();
+  drawToolbox($('fix-groups'), $('sprint-actions'), game, onAct);
+  drawSketches($('sketches'), game);
+  for (const p of PANELS) p.draw(game, { onAct });
+  const r = drawMeters($('meters'), game, before, (page, k) => meterExtra(game, page, k));
+  before = r.m;
+  $('toolbox').hidden = game.phase !== 'sprint';
+  $('result').hidden = game.phase !== 'result';
+  return r.changes;
+}
+
+function start(ev) {
+  ev?.preventDefault();
+  choices = readSetup(/** @type {HTMLFormElement} */ ($('setup')));
+  saveChoices(choices);
+  game = makeGame(newGame, choices);
+  before = measure(game.items);
   show('board');
-  $('result').hidden = true;
-  $('toolbox').hidden = false;
   draw();
-  last = measure(game.items);
-  $('request-title').setAttribute('tabindex', '-1');
-  $('request-title').focus();
+  focusRequest();
   announce(arrival());
 }
 
+function focusRequest() {
+  $('request-title').setAttribute('tabindex', '-1');
+  $('request-title').focus();
+}
+
 function arrival() {
-  const req = REQUESTS[game.round];
-  const m = measure(game.items);
-  const red = ['LCP', 'CLS', 'INP'].filter((k) => rate(k, m[k]) === 'poor');
-  return `Request ${game.round + 1}: ${req.from} wants a ${req.label.toLowerCase()}. ${red.length ? `${red.join(' and ')} now fail.` : 'Nothing fails yet.'}`;
+  const req = byId[game.deck[game.sprint]];
+  return `Sprint ${game.sprint + 1}: ${req.label}, on the ${PAGES[req.page].label.toLowerCase()}. ${game.points} points to spend.`;
 }
 
-function onFix(btn) {
-  const before = game;
-  const item = game.items.find((i) => i.id === btn.dataset.item);
-  game = applyFix(game, btn.dataset.item, btn.dataset.fix);
-  if (game === before) return;
+function onAct(action) {
+  const prev = game;
+  game = act(game, action);
+  if (game === prev) return;
+  if (game.phase === 'review') return end();
+  if (game.phase === 'result') return result();
   const changes = draw();
-  // Keep focus in the toolbox: on the next fix of the same item, or the Ship button.
-  const nextBtn = $('fix-groups').querySelector(`.fix[data-item="${item.id}"]:not(:disabled)`) || $('ship');
-  nextBtn.focus();
-  announce(`${FIXES[btn.dataset.fix].name}. ${noteFor(item, btn.dataset.fix)} ${changes.join('. ')}${changes.length ? '.' : ''} ${game.fixesLeft} ${game.fixesLeft === 1 ? 'fix' : 'fixes'} left.`);
+  const panel = PANELS.find((p) => p.focus?.(game, prev));
+  if (panel) return;
+  const same = action.itemId && $('fix-groups').querySelector(`[data-item="${action.itemId}"]:not(:disabled)`);
+  /** @type {HTMLElement} */ (same || $('ship')).focus();
+  announce([action.type === 'fix' ? 'Done.' : '', ...changes, `${game.points} points left.`].filter(Boolean).join(' '));
 }
 
-function onShip() {
-  game = ship(game);
+function result() {
   draw();
   const h = game.history[game.history.length - 1];
-  if (game.phase === 'lost' || game.phase === 'won') return end();
-  $('toolbox').hidden = true;
   const r = $('result');
-  r.hidden = false;
-  r.className = `result ${h.allGreen ? 'good' : ''}`;
-  field(r, 'resultTitle').textContent = h.allGreen ? 'Shipped. Nobody noticed, which is the goal.' : 'Shipped, with some amber.';
-  field(r, 'resultText').textContent = h.allGreen
-    ? `Every meter is green. Goodwill is up to ${game.goodwill}.`
-    : 'Nothing failed, but something needs work, and the next request will not help.';
-  $('next').textContent = `Next request (${game.round + 2} of ${REQUESTS.length})`;
+  r.className = `result ${h.red.length ? 'bad' : h.green ? 'good' : ''}`;
+  field(r, 'resultTitle').textContent = h.red.length ? `Shipped with ${h.red.join(' and ')} failing.` : h.green ? 'Shipped. Nobody noticed, which is the goal.' : 'Shipped, with some amber.';
+  const ev = $('events');
+  ev.replaceChildren();
+  for (const e of game.events) ev.append(el('li', null, e));
+  if (!game.events.length) ev.append(el('li', null, 'Nothing else happened. Enjoy it.'));
+  $('next').textContent = `Next sprint (${game.sprint + 2} of ${sprintsIn(game)})`;
   r.focus();
+  announce(field(r, 'resultTitle').textContent);
 }
 
 function onNext() {
-  game = nextRound(game);
-  $('result').hidden = true;
-  $('toolbox').hidden = false;
-  last = measure(game.items.slice(0, -1));
+  game = nextSprint(game);
+  before = measure(game.items.slice(0, -1));
   draw();
-  $('request-title').focus();
+  focusRequest();
   announce(arrival());
 }
 
 function end() {
   show('end');
-  const e = $('end');
-  const won = game.phase === 'won';
-  const h = game.history[game.history.length - 1];
-  e.className = `end ${won ? 'good' : 'bad'}`;
-  field(e, 'endTitle').textContent = won ? 'You shipped every request.' : h.red.length ? `${h.red.join(' and ')} went red.` : 'Goodwill ran out.';
-  field(e, 'endText').textContent = won
-    ? `All ${REQUESTS.length} requests are live, and the page still passes. ${game.history.filter((x) => x.allGreen).length} of ${REQUESTS.length} rounds shipped all green.`
-    : h.red.length
-      ? `The page failed Core Web Vitals after the ${REQUESTS[game.round].label.toLowerCase()} went out. In real life, nobody would tell you for about 28 days.`
-      : 'You said no one too many times. The page is fast, and nobody asks you to meetings anymore.';
-  const recap = $('recap');
-  recap.replaceChildren();
-  for (const x of game.history) {
-    const req = REQUESTS.find((r) => r.id === x.request);
-    const m = x.metrics;
-    recap.append(el('li', null, `${req.label}: LCP ${format('LCP', m.LCP)}, CLS ${format('CLS', m.CLS)}, INP ${format('INP', m.INP)}${x.red.length ? ', failed' : x.allGreen ? ', all green' : ''}`));
-  }
-  e.focus();
-  announce(resultLine(game));
+  const line = drawReview($('end'), game);
+  $('copy').textContent = 'Copy my result';
+  $('end').focus();
+  announce(line);
 }
 
-$('start').hidden = false;
-$('start').addEventListener('click', start);
-$('again').addEventListener('click', start);
-$('ship').addEventListener('click', onShip);
+drawSetup($('setup-fields'), $('system-list'), choices);
+$('setup').hidden = false;
+$('setup').addEventListener('submit', start);
+$('system-list').addEventListener('change', () => drawSetup($('setup-fields'), $('system-list'), readSetup(/** @type {HTMLFormElement} */ ($('setup')))));
+$('again').addEventListener('click', () => { show('intro'); drawSetup($('setup-fields'), $('system-list'), choices); $('start').focus(); });
+$('ship').addEventListener('click', () => onAct({ type: 'ship' }));
 $('next').addEventListener('click', onNext);
-$('fix-groups').addEventListener('click', (ev) => {
-  const b = /** @type {HTMLElement} */ (ev.target).closest('.fix');
-  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled) onFix(b);
-});
 $('copy').addEventListener('click', () => {
   const text = `${resultLine(game)} ${location.origin}${location.pathname}`;
   navigator.clipboard.writeText(text).then(

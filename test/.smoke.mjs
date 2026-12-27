@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+import { serve } from './serve.mjs';
+const { server, base } = await serve('apps/home/public');
+const b = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox', '--headless=new'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+await p.goto(base + '/playground/just-one-more-script/');
+await p.screenshot({ path: '/tmp/s-intro.png' });
+await p.click('#start');
+await p.click('.fix[data-item="carousel"][data-fix="lazy"]');
+await p.screenshot({ path: '/tmp/s-board.png' });
+await p.click('#ship');
+await p.screenshot({ path: '/tmp/s-result.png' });
+console.log(errs);
+await b.close(); server.close();

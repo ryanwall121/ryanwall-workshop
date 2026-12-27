@@ -1,6 +1,6 @@
 // Just One More Script in a real browser, with the production CSP applied (read from _headers).
-// Plays a full game from the keyboard using the moves the solver picks, loses one on purpose,
-// and checks the screen reader announcements, the phone layout and dark mode.
+// Plays a full quarter from the keyboard using the moves the strong solver picks, checks a
+// switched-off system stays off, and checks the announcements, the phone layout and dark mode.
 // Run: npm run test:e2e:game
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -8,8 +8,9 @@ import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { launch, browserName, isToolNoise } from '../../../test/browser.mjs';
-import { playThrough } from './game-solver.mjs';
-import { REQUESTS, resultLine } from '../public/playground/just-one-more-script/model.js';
+import { newGame, resultLine, review } from '../public/playground/just-one-more-script/engine/core.js';
+import { playStrong } from '../public/playground/just-one-more-script/engine/solver.js';
+import { FIXES } from '../public/playground/just-one-more-script/engine/fixes.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
@@ -42,18 +43,19 @@ async function check(name, fn) {
   catch (err) { failed++; console.log(`not ok - ${name}\n  ${err.message.split('\n').join('\n  ')}`); }
 }
 
-async function openGame(options = {}) {
+async function openGame(options = {}, hash = '') {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' && !isToolNoise(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(base + PATH, { waitUntil: 'load' });
-  await page.waitForSelector('#start:not([hidden])');
+  await page.goto(base + PATH + hash, { waitUntil: 'load' });
+  await page.waitForSelector('#setup:not([hidden])');
   return { page, context, errors };
 }
 
-const meter = (page, k) => page.getAttribute(`.meter[data-metric="${k}"]`, 'data-rating');
+const homeRating = (page, k) => page.getAttribute(`.meter[data-page="home"][data-metric="${k}"]`, 'data-rating');
+const SEED = 4242;
 
 await check('loads with no console errors or CSP violations, and starts from the keyboard', async () => {
   const { page, context, errors } = await openGame();
@@ -61,29 +63,27 @@ await check('loads with no console errors or CSP violations, and starts from the
   await page.keyboard.press('Enter');
   await page.waitForSelector('#board:not([hidden])');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'request-title', 'focus moves to the request');
-  assert.equal((await page.textContent('#request-title')).trim(), REQUESTS[0].label);
-  assert.equal(await meter(page, 'LCP'), 'poor', 'the carousel lands as asked and fails LCP');
-  await page.waitForFunction(() => /Request 1: Marketing/.test(document.getElementById('announce').textContent));
-  await page.screenshot({ caret: 'initial', path: join(shots, 'round-1.png') });
+  assert.equal(await homeRating(page, 'LCP'), 'poor', 'the first request lands as asked and fails LCP');
+  await page.waitForFunction(() => /^Sprint 1: /.test(document.getElementById('announce').textContent));
+  await page.screenshot({ caret: 'initial', path: join(shots, 'sprint-1.png') });
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-await check('a full game, played with the keyboard, is won with the same result as the model', async () => {
-  const { game: expected, rounds } = playThrough();
-  const { page, context, errors } = await openGame();
+await check('a full quarter, played with the keyboard, ends with the same review as the engine', async () => {
+  const { game: expected, sprints } = playStrong(newGame({ seed: SEED }), { record: true });
+  const { page, context, errors } = await openGame({}, `#seed-${SEED}`);
   await page.click('#start');
-  for (const [n, moves] of rounds.entries()) {
-    await page.waitForFunction((label) => document.getElementById('request-title').textContent.trim() === label, REQUESTS[n].label);
-    for (const [itemId, fixId] of moves) {
-      const sel = `.fix[data-item="${itemId}"][data-fix="${fixId}"]`;
+  for (const [n, moves] of sprints.entries()) {
+    await page.waitForFunction((want) => document.querySelector('[data-field="round"]').textContent.startsWith(`Sprint ${want} `), n + 1);
+    for (const m of moves) {
+      const sel = m.type === 'fix' ? `.fix[data-item="${m.itemId}"][data-fix="${m.fixId}"]` : `[data-action="${m.type}"]${m.itemId ? `[data-item="${m.itemId}"]` : ''}`;
       await page.focus(sel);
       await page.keyboard.press('Enter');
-      await page.waitForSelector(sel, { state: 'detached' });
     }
     await page.focus('#ship');
     await page.keyboard.press('Enter');
-    if (n < rounds.length - 1) {
+    if (n < sprints.length - 1) {
       await page.waitForSelector('#result:not([hidden])');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'result', 'focus goes to the result');
       await page.keyboard.press('Tab');
@@ -93,49 +93,48 @@ await check('a full game, played with the keyboard, is won with the same result 
   }
   await page.waitForSelector('#end:not([hidden])');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'end');
-  assert.equal((await page.textContent('#end-title')).trim(), 'You shipped every request.');
-  assert.equal(await page.locator('#recap li').count(), REQUESTS.length);
+  const grade = review(expected).grade;
+  assert.equal((await page.textContent('#end-title')).trim().toLowerCase(), { promoted: 'promoted.', kept: 'kept on.', reorganized: 'reorganized.' }[grade]);
   await page.waitForFunction((line) => document.getElementById('announce').textContent === line, resultLine(expected));
-  await page.screenshot({ caret: 'initial', path: join(shots, 'won.png'), fullPage: true });
+  await page.screenshot({ caret: 'initial', path: join(shots, 'review.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-await check('a fix updates the meters and says what changed', async () => {
+await check('a fix spends points, updates the meters and says what changed', async () => {
   const { page, context, errors } = await openGame();
   await page.click('#start');
   await page.click('.fix[data-item="carousel"][data-fix="lazy"]');
-  assert.equal(await meter(page, 'LCP'), 'good');
-  await page.waitForFunction(() => /Lazy-load the images\..*LCP 2\.20 s, good.*1 fix left/.test(document.getElementById('announce').textContent));
-  assert.match(await page.textContent('#toolbox'), /1 of 2 left/);
-  // Out of fixes: every fix button is disabled until the next request.
-  await page.click('.fix[data-item="carousel"][data-fix="reserve"]');
-  assert.equal(await page.locator('.fix:not(:disabled)').count(), 0);
+  assert.equal(await homeRating(page, 'LCP'), 'good');
+  await page.waitForFunction(() => /Home LCP 2\.20 s, good.*6 points left/.test(document.getElementById('announce').textContent));
+  assert.match(await page.textContent('#hud'), /Points left\s*6/);
+  assert.match(await page.textContent('#fix-groups'), /Lazy-load the images: /, 'applied fixes are listed with their note');
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-await check('shipping a failing page ends the game and says why', async () => {
+await check('shipping a failing page costs goodwill and says so', async () => {
   const { page, context, errors } = await openGame();
   await page.click('#start');
   await page.click('#ship');
-  await page.waitForSelector('#end:not([hidden])');
-  assert.equal((await page.textContent('#end-title')).trim(), 'LCP went red.');
-  await page.click('#again');
-  await page.waitForSelector('#board:not([hidden])');
-  assert.equal(await page.locator('#recap li').count(), 1, 'recap is from the last game until the next one ends');
-  assert.match(await page.textContent('#toolbox'), /2 of 2 left/, 'a new game starts fresh');
+  await page.waitForSelector('#result:not([hidden])');
+  assert.match(await page.textContent('#result-title'), /Shipped with Home LCP failing/);
+  assert.match(await page.textContent('#events'), /-10 goodwill/);
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-await check('pushing back clears the request and costs goodwill', async () => {
-  const { page, context } = await openGame();
+await check('a system switched off stays off, and the game plays without it', async () => {
+  const { page, context, errors } = await openGame();
+  await page.click('#systems summary');
+  await page.uncheck('input[name="feature-fakeFixes"]');
   await page.click('#start');
-  await page.click('.fix[data-item="carousel"][data-fix="pushBack"]');
-  assert.equal((await page.textContent('.meter[data-metric="goodwill"] .value')).trim(), '65');
-  assert.equal(await meter(page, 'LCP'), 'good');
-  assert.match(await page.textContent('#pv-list'), /Hero carousel: pushed back/);
+  const fakes = await page.$$eval('.fix[data-fix]', (bs, ids) => bs.filter((b) => ids.includes(b.dataset.fix)).length, Object.keys(FIXES).filter((k) => FIXES[k].fake));
+  assert.equal(fakes, 0, 'no fake fixes offered');
+  await page.reload();
+  await page.waitForSelector('#setup:not([hidden])');
+  assert.equal(await page.isChecked('input[name="feature-fakeFixes"]'), false, 'the choice was kept');
+  assert.deepEqual(errors, []);
   await context.close();
 });
 
@@ -152,13 +151,9 @@ await check('phone-sized screen in dark mode: no sideways scrolling, buttons big
 });
 
 await check('without JavaScript the page explains itself and shows no dead Start button', async () => {
-  const { page, context } = await openGame({ javaScriptEnabled: false }).catch(async () => {
-    // openGame waits for the Start button, which never appears without JavaScript.
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto(base + PATH);
-    return { page, context };
-  });
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(base + PATH);
   assert.equal(await page.isVisible('#start'), false);
   assert.match(await page.textContent('#intro'), /needs JavaScript/);
   await context.close();

@@ -85,66 +85,69 @@
   <section class="intro" id="intro">
     <p class="eyebrow">Playground</p>
     <h1>Just One More Script</h1>
-    <p class="lede">You run the website for Riverbend Community Pantry, a made-up nonprofit with a very real homepage. It starts out fast. Then the requests come in, one at a time, each from someone with a good reason.</p>
+    <p class="lede">You run the website for Riverbend Community Pantry, a made-up nonprofit with a very real homepage. It starts out fast. Then the requests come in, one a sprint, each from someone with a good reason.</p>
     <ul class="rules">
       <li>Each request lands on the page the way it was asked for. Watch what it does to the numbers.</li>
-      <li>You get <b>two fixes per request</b>. Use them on the new thing or on anything already on the page.</li>
-      <li>Ship it. If LCP, CLS or INP goes red, the page has failed and so have you. Pushing back saves the page but costs goodwill, and goodwill runs out.</li>
-      <li>Eight requests. No timer. Take as long as a real meeting would.</li>
+      <li>Every fix costs sprint points, and some fixes only sound right. Read the hints.</li>
+      <li>Ship each sprint. Shipping a failing page costs goodwill. At the end of the quarter you get a review: promoted, kept or reorganized.</li>
+      <li>No timer on the screen. The quarter is the clock.</li>
     </ul>
-    <p><button type="button" class="btn" id="start" hidden>Start the first meeting</button></p>
+    <form class="setup" id="setup" hidden>
+      <div id="setup-fields"></div>
+      <details class="systems" id="systems">
+        <summary>Game systems</summary>
+        <p class="muted fine">Each system can be switched off to see how the game plays without it. Your choices stay in this browser.</p>
+        <div id="system-list"></div>
+      </details>
+      <p class="actions"><button type="submit" class="btn" id="start">Start the quarter</button></p>
+    </form>
     <noscript><p class="note">This one needs JavaScript, which is the joke.</p></noscript>
   </section>
 
   <section class="board" id="board" hidden aria-labelledby="request-title">
+    <div class="hud" id="hud" aria-label="This sprint"></div>
+
     <article class="request" id="request">
-      <p class="eyebrow"><span data-field="round"></span> &middot; From <span data-field="from"></span></p>
+      <p class="eyebrow"><span data-field="round"></span> &middot; From <span data-field="from"></span> &middot; <span data-field="page"></span></p>
       <h2 id="request-title" data-field="label"></h2>
       <p class="ask" data-field="ask"></p>
       <p class="why" data-field="why"></p>
+      <div class="tells" id="tells"></div>
     </article>
 
     <section class="meters-box" aria-labelledby="meters-title">
-      <h2 class="small" id="meters-title">The page, measured</h2>
+      <h2 class="small" id="meters-title">The site, measured</h2>
       <p class="muted fine">Simulated on a mid-range phone over 4G. Green is good, amber needs work, red fails.</p>
-      <dl class="meters" id="meters">
-        <div class="meter" data-metric="LCP"><dt>LCP <span class="muted">largest paint</span></dt><dd><b class="value"></b> <span class="rating"></span></dd><i class="bar" aria-hidden="true"><i class="mark"></i></i></div>
-        <div class="meter" data-metric="CLS"><dt>CLS <span class="muted">layout shift</span></dt><dd><b class="value"></b> <span class="rating"></span></dd><i class="bar" aria-hidden="true"><i class="mark"></i></i></div>
-        <div class="meter" data-metric="INP"><dt>INP <span class="muted">response to taps</span></dt><dd><b class="value"></b> <span class="rating"></span></dd><i class="bar" aria-hidden="true"><i class="mark"></i></i></div>
-        <div class="meter" data-metric="weight"><dt>Weight <span class="muted">not a Core Web Vital, still counts</span></dt><dd><b class="value"></b> <span class="rating"></span></dd><i class="bar" aria-hidden="true"><i class="mark"></i></i></div>
-        <div class="meter" data-metric="goodwill"><dt>Goodwill <span class="muted">with everyone else</span></dt><dd><b class="value"></b> <span class="rating"></span></dd><i class="bar" aria-hidden="true"><i class="mark"></i></i></div>
-      </dl>
+      <div id="meters"></div>
+      <div id="people"></div>
     </section>
 
     <div class="play">
       <div class="toolbox" id="toolbox">
-        <h2 class="small">Your fixes <span class="left" data-field="fixesLeft"></span></h2>
+        <h2 class="small">Your fixes</h2>
         <div id="fix-groups"></div>
-        <p class="actions"><button type="button" class="btn" id="ship">Ship it</button></p>
+        <p class="actions" id="sprint-actions"><button type="button" class="btn" id="ship">Ship the sprint</button></p>
       </div>
-
+      <section class="panel" id="negotiation" hidden tabindex="-1" aria-labelledby="neg-title"></section>
+      <section class="panel" id="readouts" hidden tabindex="-1" aria-labelledby="readouts-title"></section>
       <section class="result" id="result" hidden tabindex="-1" aria-labelledby="result-title">
         <h2 id="result-title" data-field="resultTitle"></h2>
-        <p data-field="resultText"></p>
-        <p class="actions"><button type="button" class="btn" id="next">Next request</button></p>
+        <ul class="events" id="events"></ul>
+        <p class="actions"><button type="button" class="btn" id="next">Next sprint</button></p>
       </section>
     </div>
 
     <section class="preview-box" aria-labelledby="preview-title">
-      <h2 class="small" id="preview-title">The homepage</h2>
-      <div class="preview" id="preview" aria-hidden="true">
-        <div class="pv-bar"><i></i><i></i><i></i><span>riverbendpantry.example</span></div>
-        <div class="pv-page" id="pv-page"></div>
-      </div>
-      <ul class="pv-list" id="pv-list" aria-label="What's on the homepage"></ul>
+      <h2 class="small" id="preview-title">What's on each page</h2>
+      <div class="sketches" id="sketches"></div>
     </section>
   </section>
 
   <section class="end" id="end" hidden tabindex="-1" aria-labelledby="end-title">
-    <p class="eyebrow">Game over</p>
+    <p class="eyebrow">Quarter review</p>
     <h2 id="end-title" data-field="endTitle"></h2>
     <p class="lede" data-field="endText"></p>
-    <ol class="recap" id="recap"></ol>
+    <div id="review"></div>
     <p class="actions">
       <button type="button" class="btn" id="copy">Copy my result</button>
       <button type="button" class="btn btn-quiet" id="again">Play again</button>
@@ -155,7 +158,7 @@
 
   <section class="about" aria-labelledby="about-title">
     <h2 id="about-title">How the numbers work</h2>
-    <p>The page is a list of things, each with a cost: bytes to download, time that blocks the first paint, how far it pushes content around, and how long it keeps the main thread busy. The meters add those up with simplified versions of what a browser does. The largest image arrives at 5 ms per kilobyte, like Lighthouse's slow 4G. Images that load at the same time share the connection. A script that hides the page holds up the paint until it decides. Main thread work makes every tap wait a little longer.</p>
+    <p>Each page is a list of things, each with a cost: bytes to download, time that blocks the first paint, how far it pushes content around, and how long it keeps the main thread busy. The meters add those up with simplified versions of what a browser does. The largest image arrives at 5 ms per kilobyte, like Lighthouse's slow 4G. Images that load at the same time share the connection. A script that hides the page holds up the paint until it decides. Main thread work makes every tap wait a little longer.</p>
     <p>The lines are Google's: LCP good under 2.5 seconds and failing over 4, CLS under 0.1 and over 0.25, INP under 200 ms and over 500. Page weight isn't a Core Web Vital, so its lines (1.6 MB and 3 MB) are mine.</p>
     <p>The requests are made up. The meetings they come from are not.</p>
   </section>
