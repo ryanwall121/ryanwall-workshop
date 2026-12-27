@@ -2,5 +2,7 @@
 // with its flag in features.js. To walk one back for good, remove it from this list.
 import { sprintPoints } from './sprint-points.js';
 import { fakeFixes } from './fake-fixes.js';
+import { stacking } from './stacking.js';
+import { investigate } from './investigate.js';
 
-export const SYSTEMS = [sprintPoints, fakeFixes];
+export const SYSTEMS = [sprintPoints, fakeFixes, stacking, investigate];

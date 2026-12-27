@@ -23,6 +23,8 @@ export function score(g) {
     s += v.LCP / 1000 + v.INP / 100 + v.CLS * 10 + v.weight / 10000;
   }
   s -= g.goodwill * 3;
+  // Spent fixes are gone for that page, so a good player doesn't use two where one does.
+  if (g.spent) for (const list of Object.values(g.spent)) s += list.length * 2;
   s += (g.debt || 0) * 15;
   if (g.stakeholders) for (const st of Object.values(g.stakeholders)) s -= st.goodwill * 4;
   if (g.phase === 'review') s += won(g) ? -5000 : 5000;

@@ -19,6 +19,7 @@ export const FIXES = {
     apply: (s) => ({ ...s, blockingMs: 0, ...(s.deferShift ? { lcpDelay: 0, shift: s.shift + s.deferShift } : {}) }) },
   criticalCss: { name: 'Inline the critical CSS', cost: 2, hint: 'Affects LCP', desc: 'The styles for the first screen ship in the HTML, so less blocks the paint.', apply: (s) => scale(s, 'blockingMs', 0.4) },
   compress: { name: 'Resize and compress', cost: 1, hint: 'Affects weight and LCP', visible: true, desc: 'Images sized for the screen and compressed. Someone may say it looks soft.', apply: (s) => images(s, s.compressTo ?? 0.375) },
+  imageCdn: { name: 'Resize on an image CDN', cost: 2, hint: 'Affects weight and LCP', visible: true, desc: 'An image service sends each device a copy at its own size. Takes some setup.', apply: (s) => images(s, s.compressTo ? s.compressTo * 1.6 : 0.5) },
   modern: { name: 'Serve WebP or AVIF', cost: 1, hint: 'Affects weight and LCP', desc: 'The same pictures in a newer format, about 30% smaller.', apply: (s) => images(s, 0.7) },
   lazy: { name: 'Lazy-load the images', cost: 1, hint: 'Affects weight and LCP', visible: true, desc: 'Images off the first screen wait until they scroll into view. On the hero image itself, this makes LCP worse.',
     apply: (s) => (s.eagerKb ? { ...s, imgKb: s.imgKb - s.eagerKb, eagerKb: 0 } : { ...s, lazyHero: true }) },

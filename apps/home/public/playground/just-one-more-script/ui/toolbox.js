@@ -1,7 +1,7 @@
 // The toolbox: one group per item, the new request first, each fix a button with its cost and
 // either its full description or its hint. Actions that systems add (investigate, pay down debt)
 // sit with their item or under the toolbox.
-import { options, describes, current } from '../engine/core.js';
+import { options, describesItem, current } from '../engine/core.js';
 import { FIXES } from '../engine/fixes.js';
 import { PAGES } from '../engine/vitals.js';
 import { el, button } from './dom.js';
@@ -10,12 +10,12 @@ const pts = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
 
 export function drawToolbox(root, extraRoot, g, onAct) {
   const opts = options(g);
-  const full = describes(g);
   const now = current(g);
   const order = [now, ...g.items.filter((i) => i !== now).reverse()];
   root.replaceChildren();
   for (const item of order) {
     if (!item || item.s.removed) continue;
+    const full = describesItem(g, item);
     const mine = opts.filter((o) => o.itemId === item.id);
     if (!mine.length && !item.applied.length) continue;
     const g1 = el('section', 'fix-group');

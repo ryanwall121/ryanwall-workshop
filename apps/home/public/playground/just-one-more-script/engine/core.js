@@ -74,6 +74,11 @@ export function describes(g) {
   return active(g).reduce((d, s) => (s.describes ? s.describes(g, d) : d), true);
 }
 
+/** Whether this item's fixes show full descriptions (investigating an item reveals them). */
+export function describesItem(g, item) {
+  return active(g).reduce((d, s) => (s.describesItem ? s.describesItem(g, item, d) : d), describes(g));
+}
+
 /** What a fix costs right now, in sprint points. */
 export function costOf(g, item, fixId) {
   if (!g.features.sprintPoints) return 1;

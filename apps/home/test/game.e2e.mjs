@@ -138,6 +138,29 @@ await check('a system switched off stays off, and the game plays without it', as
   await context.close();
 });
 
+await check('investigate opens three readouts, and a spent fix says so', async () => {
+  const { page, context, errors } = await openGame({}, `#seed-${SEED}`);
+  await page.click('#start');
+  await page.click('[data-action="investigate"][data-item="carousel"]');
+  await page.waitForSelector('#readouts:not([hidden])');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'readouts', 'focus goes to the readouts');
+  const text = await page.textContent('#readouts');
+  for (const part of ['Lab report', 'Waterfall', 'Field data', 'adds 3000 ms to the largest paint']) assert.ok(text.includes(part), part);
+  await page.screenshot({ caret: 'initial', path: join(shots, 'readouts.png') });
+  await page.click('#close-readout');
+  assert.equal(await page.isHidden('#readouts'), true);
+  await page.click('.fix[data-item="carousel"][data-fix="compress"]');
+  await page.click('#ship');
+  for (let i = 0; i < 4; i++) {
+    await page.click('#next');
+    if (i < 3) await page.click('#ship');
+  }
+  assert.match(await page.textContent('.fix[data-item="photo"][data-fix="compress"]'), /Already used on this page/);
+  assert.equal(await page.isDisabled('.fix[data-item="photo"][data-fix="compress"]'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 await check('phone-sized screen in dark mode: no sideways scrolling, buttons big enough to tap', async () => {
   const { page, context, errors } = await openGame({ viewport: { width: 360, height: 780 }, colorScheme: 'dark', hasTouch: true });
   await page.click('#start');

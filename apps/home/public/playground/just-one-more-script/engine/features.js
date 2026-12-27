@@ -4,6 +4,8 @@
 export const FEATURES = {
   sprintPoints: { on: true, phase: 1, label: 'Sprint points', note: 'Fixes cost 1 to 3 points. Off: two fixes a request, like the first version.' },
   fakeFixes: { on: true, phase: 1, label: 'Fake fixes', note: 'Options that sound right and do little or harm.' },
+  stacking: { on: true, phase: 2, label: 'Stacking', note: 'A fix used on a page is spent for that page.' },
+  investigate: { on: true, phase: 2, label: 'Investigate', note: 'Spend a point to see three tool readouts.' },
 };
 
 /** The switches as plain true or false, with any overrides applied. */

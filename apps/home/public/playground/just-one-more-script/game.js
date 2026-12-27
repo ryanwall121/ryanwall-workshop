@@ -9,7 +9,7 @@ import { drawToolbox } from './ui/toolbox.js';
 import { drawSketches } from './ui/sketch.js';
 import { drawReview } from './ui/review.js';
 import { drawSetup, readSetup, loadChoices, saveChoices } from './ui/setup.js';
-import { PANELS, HUD, TELLS, makeGame, meterExtra } from './ui/panels.js';
+import { PANELS, HUD, TELLS, makeGame, meterExtra, fieldFor } from './ui/panels.js';
 
 let game = null;
 let before = null;
@@ -55,7 +55,7 @@ function draw() {
   drawRequest();
   drawToolbox($('fix-groups'), $('sprint-actions'), game, onAct);
   drawSketches($('sketches'), game);
-  for (const p of PANELS) p.draw(game, { onAct });
+  for (const p of PANELS) p.draw(game, { onAct, field: fieldFor });
   const r = drawMeters($('meters'), game, before, (page, k) => meterExtra(game, page, k));
   before = r.m;
   $('toolbox').hidden = game.phase !== 'sprint';

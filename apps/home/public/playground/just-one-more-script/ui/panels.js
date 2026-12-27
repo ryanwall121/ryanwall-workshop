@@ -4,7 +4,9 @@
 // PANELS: { draw(game, ctx), focus?(game, previous) }  extra panels (readouts, negotiation...)
 // HUD:    (game) => [[label, value], ...]               extra numbers in the sprint header
 // TELLS:  from(game, request) / lines(game, item)       who a request is from, warnings on it
-export const PANELS = [];
+import { readoutsPanel } from './readouts.js';
+
+export const PANELS = [readoutsPanel];
 export const HUD = [];
 export const TELLS = {};
 
@@ -22,6 +24,11 @@ export function seedFor(choices) {
   const m = /^#seed-(\d+)$/.exec(location.hash);
   if (m) return Number(m[1]);
   return choices.seed ?? Math.floor(Math.random() * 1e9);
+}
+
+/** What real visitors see on a page, for the field readout. Time pressure makes it lag. */
+export function fieldFor() {
+  return undefined;
 }
 
 /** An extra line under a meter (the field number, once time pressure is on). */

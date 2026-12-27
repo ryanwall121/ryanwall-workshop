@@ -22,7 +22,7 @@ export const REQUESTS = [
     label: 'Hero carousel', ask: 'Five slides in the hero, auto-advancing. The homepage needs more energy.',
     why: 'Every department wants to be on the homepage. Five slides means five departments are happy.',
     start: { ...BLANK, scriptKb: 90, imgKb: 1200, eagerKb: 960, hero: 240, mainThread: 120, inp: 40, shift: 0.09 },
-    fixes: ['lazy', 'compress', 'modern', 'reserve', 'split', 'smallerLib', 'pushBack'], pushCost: 35,
+    fixes: ['lazy', 'compress', 'imageCdn', 'modern', 'reserve', 'split', 'smallerLib', 'pushBack'], pushCost: 35,
   },
   {
     id: 'cookies', page: 'home', owner: 'legal', level: 1, tags: ['consent'],
@@ -52,7 +52,7 @@ export const REQUESTS = [
     label: 'New hero photo', ask: 'A new hero photo, straight from the photographer. It\'s 6 MB, which means it\'s good.',
     why: 'It is a good photo.',
     start: { ...BLANK, imgKb: 6000, hero: 6000, compressTo: 0.025 },
-    fixes: ['compress', 'modern', 'lazy', 'pushBack'], pushCost: 25,
+    fixes: ['compress', 'imageCdn', 'modern', 'lazy', 'pushBack'], pushCost: 25,
     notes: { compress: 'Content says it looks soft. It doesn\'t.', lazy: 'The hero now waits to be scrolled into view. It is already in view.', modern: 'Smaller, but a 4 MB WebP is still a 4 MB WebP.' },
   },
   {
