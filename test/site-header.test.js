@@ -85,6 +85,7 @@ test('footer links every workshop site; relative on the root domain, full links 
   const home = renderFooter({ root: true, path: '/' });
   assert.match(home, /&copy; \d{4} Ryan Wall<\/p>/, 'the home page does not link to itself');
   assert.match(home, /href="\/case-studies\/"/);
+  assert.match(home, /<a href="mailto:ryan@ryanwallworkshop\.com">Contact<\/a>/);
   const cs = renderFooter({ root: true, path: '/case-studies/' });
   assert.match(cs, /<a href="\/">Ryan Wall<\/a>/);
   const sub = renderFooter({ path: '/' });

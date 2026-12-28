@@ -33,21 +33,49 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Fixing intermittent white screens on a WordPress site",
-    "description": "How I tracked down intermittent white screens on a WordPress site: truncated HTML, a crashing inline script and Bootstrap loaded twice.",
-    "url": "https://ryanwallworkshop.com/case-studies/white-screen/",
-    "image": "https://ryanwallworkshop.com/case-studies/white-screen/og.png",
-    "author": {
-      "@type": "Person",
-      "@id": "https://ryanwallworkshop.com/#ryan",
-      "name": "Ryan Wall",
-      "url": "https://ryanwallworkshop.com/"
-    },
-    "isPartOf": {
-      "@id": "https://ryanwallworkshop.com/#website"
-    },
-    "inLanguage": "en-US"
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Fixing intermittent white screens on a WordPress site",
+        "description": "How I tracked down intermittent white screens on a WordPress site: truncated HTML, a crashing inline script and Bootstrap loaded twice.",
+        "url": "https://ryanwallworkshop.com/case-studies/white-screen/",
+        "image": "https://ryanwallworkshop.com/case-studies/white-screen/og.png",
+        "author": {
+          "@type": "Person",
+          "@id": "https://ryanwallworkshop.com/#ryan",
+          "name": "Ryan Wall",
+          "url": "https://ryanwallworkshop.com/"
+        },
+        "isPartOf": {
+          "@id": "https://ryanwallworkshop.com/#website"
+        },
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ryanwallworkshop.com/case-studies/white-screen/#breadcrumbs",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://ryanwallworkshop.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Case studies",
+            "item": "https://ryanwallworkshop.com/case-studies/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Fixing intermittent white screens on a WordPress site",
+            "item": "https://ryanwallworkshop.com/case-studies/white-screen/"
+          }
+        ]
+      }
+    ]
   }
   </script>
   <script src="/case-studies/white-screen/scenes.js" type="module"></script>
@@ -285,6 +313,7 @@
           <li><a href="https://seotools.ryanwallworkshop.com/">SEO tools</a></li>
           <li><a href="https://realestate.ryanwallworkshop.com/">Real estate tools</a></li>
           <li><a href="https://components.ryanwallworkshop.com/">Component Library</a></li>
+          <li><a href="mailto:ryan@ryanwallworkshop.com">Contact</a></li>
         </ul>
       </nav>
     </div>
