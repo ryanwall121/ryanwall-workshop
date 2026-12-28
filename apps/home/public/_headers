@@ -26,6 +26,12 @@
 # The font file never changes under the same name, so it can be cached for a year.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+# PSI Speed plugin updates. WordPress sites read update.json about twice a day, so it is never
+# cached: a release shows up on the next check. Each zip has its version in the name and never changes.
+/plugins/psi-speed/update.json
+  Cache-Control: no-cache
+/plugins/psi-speed/*.zip
+  Cache-Control: public, max-age=31536000, immutable
 # Browsers only accept speculation rules served with this type.
 /speculation-rules.json
   Content-Type: application/speculationrules+json
