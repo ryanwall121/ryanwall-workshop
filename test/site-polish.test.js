@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { readIco, buildIco } from '../scripts/icons/ico.mjs';
 import { faviconSvg, rasterSvg, STYLES } from '../scripts/icons/icon.mjs';
 import { addHead, addSiteBar, rewriteLinks, TOOL_META, TOOLS, MAX_FILE_BYTES } from '../scripts/realestate-pages.mjs';
+import { EMAIL } from '../scripts/site-header.mjs';
 import { PAGES } from '../scripts/make-share-images.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,6 +74,14 @@ for (const site of sites) {
     assert.match(robots, new RegExp(`Sitemap: https://${host.replace(/\./g, '\\.')}/sitemap\\.xml`));
   });
 
+  test(`${site}: security.txt has the contact address and hasn't expired`, async () => {
+    const text = await readFile(join(pub, '.well-known', 'security.txt'), 'utf8');
+    assert.ok(text.includes(`Contact: mailto:${EMAIL}\n`), 'contact should match EMAIL in scripts/site-header.mjs');
+    assert.ok(text.includes(`Canonical: https://${host}/.well-known/security.txt\n`));
+    const expires = new Date(text.match(/^Expires: (.+)$/m)[1]);
+    assert.ok(expires > new Date(), 'security.txt has expired; set a new date less than a year out in every site');
+  });
+
   const sitemap = await readFile(join(pub, 'sitemap.xml'), 'utf8');
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
@@ -106,6 +115,10 @@ for (const site of sites) {
       test(`${site}/404.html: kept out of search`, () => {
         assert.match(html, /<meta name="robots" content="noindex">/);
       });
+      test(`${site}/404.html: has the site header and footer, so a dead link isn't a dead end`, () => {
+        assert.match(html, /<header class="site-header"/);
+        assert.match(html, /<footer class="site-footer"/);
+      });
       continue;
     }
 
@@ -134,6 +147,11 @@ for (const site of sites) {
       }
     });
   }
+
+  test(`${site}: every sitemap URL has a last-changed date`, () => {
+    const dates = [...sitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)];
+    assert.equal(dates.length, listed.length);
+  });
 
   test(`${site}: every sitemap URL has a page`, async () => {
     for (const url of listed) {
@@ -250,23 +268,23 @@ test('real estate site deploys no pipeline output, no oversized files and no old
   }
 });
 
-test('every site publishes security.txt with the report address and an expiry', async () => {
-  const files = {
-    home: join(apps, 'home', 'public', '.well-known', 'security.txt'),
-    seotools: join(apps, 'seotools', 'public', '.well-known', 'security.txt'),
-    realestate: join(apps, 'realestate', 'public', '.well-known', 'security.txt'),
-    components: join(apps, 'components', 'static', '.well-known', 'security.txt'),
-  };
-  for (const [site, file] of Object.entries(files)) {
-    const text = await readFile(file, 'utf8');
-    assert.match(text, /^Contact: mailto:ryanwall\.biz@gmail\.com$/m, `${site} security.txt contact`);
-    assert.match(text, /^Expires: 2027-06-18T00:00:00\.000Z$/m, `${site} security.txt expiry`);
-    assert.match(text, new RegExp(`^Canonical: https://${hostOf(site).replace(/\./g, '\\.')}/\\.well-known/security\\.txt$`, 'm'), `${site} security.txt canonical`);
-  }
-});
-
 test('real estate site stays out of search results until WealthBuilders approves', async () => {
   const headers = await readFile(join(apps, 'realestate', 'public', '_headers'), 'utf8');
   // Under the site-wide /* rule, so every page and file gets it.
   assert.match(headers, /^\/\*\r?\n(?:[ \t]+#.*\r?\n)*[ \t]+X-Robots-Tag: noindex\r?$/m);
+});
+
+test('case studies have breadcrumb data that ends on the page itself', async () => {
+  const dir = join(apps, 'home', 'public', 'case-studies');
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const html = await readFile(join(dir, e.name, 'index.html'), 'utf8');
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const crumbs = data['@graph'].find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement;
+    assert.deepEqual(crumbs?.map((c) => c.item), [
+      'https://ryanwallworkshop.com/',
+      'https://ryanwallworkshop.com/case-studies/',
+      `https://ryanwallworkshop.com/case-studies/${e.name}/`,
+    ], e.name);
+  }
 });

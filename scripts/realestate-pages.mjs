@@ -74,7 +74,7 @@ export function addSiteBar(html) {
   let out = html;
   const s = out.indexOf(BAR_START);
   if (s !== -1) out = out.slice(0, s) + out.slice(out.indexOf(BAR_END) + BAR_END.length).replace(/^\n/, '');
-  return out.replace(/(<body[^>]*>\n?)/, `$1${BAR}\n`);
+  return out.replace(/(<body[^>]*>\r?\n?)/, `$1${BAR}\n`);
 }
 
 // Titles stay under 60 characters so Google shows them whole. Descriptions follow the cards on the Real Estate Tools hub page. Keep them under ~155 characters.
@@ -151,6 +151,6 @@ export function addHead(html, tool) {
   if (s !== -1) out = out.slice(0, s) + out.slice(out.indexOf(END) + END.length).replace(/^\n/, '');
   out = out.replace(/<title>[^<]*<\/title>/, `<title>${m.title.replace(/&/g, '&amp;')}</title>`);
   // Right after <title> so it sits before the font and script tags.
-  out = out.replace(/(<title>[^<]*<\/title>\n?)/, `$1${headBlock(tool)}\n`);
+  out = out.replace(/(<title>[^<]*<\/title>\r?\n?)/, `$1${headBlock(tool)}\n`);
   return out;
 }
