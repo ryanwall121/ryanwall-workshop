@@ -10,6 +10,8 @@ export const THRESHOLDS = {
   CLS: [0.1, 0.25],   // unitless
   FCP: [1800, 3000],  // ms
   TTFB: [800, 1800],  // ms
+  // Total Blocking Time, Lighthouse's lab line for main-thread work past 50 ms.
+  TBT: [200, 600],   // ms
 };
 
 /** 'good' | 'needs-improvement' | 'poor', or null when there is no value yet. */
@@ -60,6 +62,16 @@ export function inpFromEvents(entries) {
   if (worst.size === 0) return null;
   const sorted = [...worst.values()].sort((a, b) => b - a);
   return sorted[Math.min(sorted.length - 1, Math.floor(worst.size / 50))];
+}
+
+/**
+ * Total Blocking Time from Long Task entries. Each task blocks for the part past 50 ms.
+ * @param {{duration:number}[]} entries
+ */
+export function tbtFromTasks(entries) {
+  let total = 0;
+  for (const e of entries) total += Math.max(0, e.duration - 50);
+  return total;
 }
 
 /** Display string for a metric value. */

@@ -24,6 +24,8 @@
   Cache-Control: public, max-age=86400
 /*.png
   Cache-Control: public, max-age=86400
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
 /*.woff2
   Cache-Control: public, max-age=604800
 # Market data changes quarterly at most; a day of caching keeps the 20 MB map snappy on repeat visits

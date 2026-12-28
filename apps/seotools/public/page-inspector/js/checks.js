@@ -131,6 +131,9 @@ export function runChecks(facts, fetchInfo = {}) {
   if (facts.scripts.blocking.length) add('blocking', 'Performance', 'warn', `${plural(facts.scripts.blocking.length, 'script', 'scripts')} in <head> ${facts.scripts.blocking.length === 1 ? 'blocks' : 'block'} rendering. Add defer or async where the script allows it.`, { weight: 2, detail: facts.scripts.blocking.join('\n') });
   else add('blocking', 'Performance', 'pass', 'No render-blocking scripts in <head>.', { weight: 2 });
 
+  const third = (facts.scripts.hosts || []).filter((h) => h.thirdParty);
+  if (third.length) add('script-hosts', 'Performance', 'info', `${plural(third.length, 'third-party script host', 'third-party script hosts')}: ${third.map((h) => h.host).join(', ')}.`, { detail: third.map((h) => `${plural(h.count, 'script', 'scripts')} from ${h.host}`).join('\n') });
+
   const noDims = facts.images.filter((i) => !i.hasDims).length;
   if (noDims) add('img-dims', 'Performance', 'warn', `${plural(noDims, 'image has', 'images have')} no width and height, which makes the layout jump as they load.`);
 

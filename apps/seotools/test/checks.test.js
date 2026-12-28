@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runChecks, score, headingSkips } from '../public/page-inspector/js/checks.js';
+import { scriptHosts } from '../public/page-inspector/js/extract.js';
 
 // A healthy page. Tests override one thing at a time.
 function facts(over = {}) {
@@ -84,6 +85,25 @@ test('score: warn is half, fail is zero, info is ignored', () => {
   assert.equal(score([{ severity: 'pass', weight: 1 }, { severity: 'fail', weight: 1 }]), 50);
   assert.equal(score([{ severity: 'warn', weight: 2 }, { severity: 'info', weight: 9 }]), 50);
   assert.equal(score([]), 0);
+});
+
+test('third-party script hosts are named, and same-site scripts are not', () => {
+  const hosts = scriptHosts([
+    'https://cdn.example/jquery.js',
+    'https://cdn.example/widget.js',
+    'https://www.peak-roofing.example/js/app.js',
+  ], 'peak-roofing.example');
+  assert.deepEqual(hosts, [
+    { host: 'cdn.example', count: 2, thirdParty: true },
+    { host: 'peak-roofing.example', count: 1, thirdParty: false },
+  ]);
+  const r = runChecks(facts({ scripts: { total: 3, inline: 0, blocking: [], hosts } }), info);
+  const f = find(r, 'script-hosts');
+  assert.equal(f.severity, 'info');
+  assert.match(f.message, /cdn\.example/);
+  assert.doesNotMatch(f.message, /peak-roofing/);
+  assert.equal(r.score, 100);
+  assert.equal(find(runChecks(facts(), info), 'script-hosts'), undefined);
 });
 
 test('heading skips are found going down, not coming back up', () => {

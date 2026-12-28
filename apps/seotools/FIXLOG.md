@@ -2,6 +2,10 @@
 
 What broke while building this, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-18: Page Inspector named render-blocking scripts but not who served them
+- **Gap:** A head script without defer was flagged. A tag manager and a site's own file looked the same in that check.
+- **Fix:** Each `script src` is grouped by host. Hosts other than the page's own are an info row, so the score does not move just because a page has a third-party script. The list is there for the person reading the report.
+
 ### 2026-12-13: Redirect Mapper: phone overflow check failed in CI only (7px)
 - **Found by:** CI's browser tests. Passed locally.
 - **Cause:** Not this page. CI's runner has no Inter or San Francisco, so the shared site header's nav ("SEO Tools, All tools, About") renders in a wider fallback font and sticks out 7px on a 390px screen. Page Inspector has the same header and the same overflow; its test just doesn't check for it. Reproduced locally by forcing DejaVu Sans.
