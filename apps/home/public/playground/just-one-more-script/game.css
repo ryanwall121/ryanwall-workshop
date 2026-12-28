@@ -68,17 +68,18 @@
 .tells { margin-top: .75rem; }
 .tell { margin: .3rem 0 0; font-size: .9rem; color: var(--accent); font-weight: 600; }
 
-/* Meters: one card per metric for each page, the first version's look */
-#meters { display: grid; gap: 1rem; }
-.meter-page h3 { margin: 0 0 .4rem; }
-.meters { margin: 0; display: grid; gap: .6rem; }
-.meter { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .2rem 1rem; padding: .5rem .75rem 1.1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+/* Meters: the first version's cards, pages side by side and metrics lined up across them */
+.meter-heads, .meters { display: grid; grid-template-columns: repeat(var(--pages, 2), minmax(0, 1fr)); gap: .5rem; }
+.meter-heads { margin-bottom: .4rem; }
+.meter-heads h3 { margin: 0; }
+.meters { margin: 0; }
+.meter { position: relative; display: grid; align-content: start; gap: .15rem; padding: .5rem .65rem 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .meter dt { font-weight: 700; }
-.meter dt .muted { font-weight: 400; font-size: .85rem; }
-.meter dd { margin: 0; text-align: right; }
+.meter dt .muted { font-weight: 400; font-size: .8rem; }
+.meter dd { margin: 0; white-space: nowrap; }
 .meter .value { font: 700 1.05rem var(--mono); }
 .meter .rating { font-size: .8rem; font-weight: 600; margin-left: .35rem; }
-.meter .field { grid-column: 1 / -1; font-size: .75rem; color: var(--muted); }
+.meter .field { font-size: .75rem; color: var(--muted); }
 .meter .bar { position: absolute; left: .75rem; right: .75rem; bottom: .45rem; height: 5px; border-radius: 3px;
   background: linear-gradient(90deg, var(--ok) 0 33.3%, var(--warn) 33.3% 66.6%, var(--bad) 66.6%); opacity: .85; }
 .meter .mark { position: absolute; top: -4px; left: var(--pos, 0%); width: 4px; height: 13px; margin-left: -2px; border-radius: 2px; background: var(--text); }
@@ -87,7 +88,7 @@
 .meter[data-rating="poor"] .rating { color: var(--bad); }
 .meter[data-rating="poor"] { border-color: var(--bad); }
 .meter.changed { box-shadow: 0 0 0 2px var(--accent); }
-@media (max-width: 600px) { .meter dt .muted { display: none; } .meters { gap: .4rem; } }
+@media (max-width: 600px) { .meter dt .muted { display: none; } .meters, .meter-heads { gap: .4rem; } .meter { padding-inline: .5rem; } .meter .rating { margin-left: .25rem; } }
 @media (prefers-reduced-motion: no-preference) { .meter { transition: box-shadow .4s ease; } }
 @media (prefers-reduced-motion: no-preference) { .meter .mark { transition: left .35s cubic-bezier(.2, .7, .2, 1); } }
 

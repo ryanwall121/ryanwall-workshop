@@ -1,27 +1,32 @@
-// The meters: one card per metric for each page, with a bar that shows where the number sits
-// against Google's lines. The look is the first version's.
+// The meters: the first version's cards (number, rating, a bar against Google's lines), laid out
+// like the second version's table: pages across, metrics down.
 import { measure, rate, PAGES } from '../engine/vitals.js';
 import { el, format, position, RATING_WORDS } from './dom.js';
 
-const ROWS = [['LCP', 'largest paint'], ['CLS', 'layout shift'], ['INP', 'response to taps'], ['weight', 'not a Core Web Vital, still counts']];
+const ROWS = [['LCP', 'largest paint'], ['CLS', 'layout shift'], ['INP', 'response to taps'], ['weight', 'not a Core Web Vital']];
 
-/** Draws one card per metric for each page, the way the first version did. Returns what changed since `before`. */
+/**
+ * Draws the pages side by side, one card per metric, so each metric lines up across pages.
+ * Returns the numbers and a list of what changed since `before`, for the announcement.
+ */
 export function drawMeters(root, g, before, extraFor) {
   const m = measure(g.items);
+  const pages = Object.keys(PAGES);
   const changes = [];
-  const groups = [];
-  for (const p of Object.keys(PAGES)) {
-    const group = el('section', 'meter-page');
-    group.append(el('h3', 'small', PAGES[p].label));
-    const dl = el('dl', 'meters');
-    for (const [k, label] of ROWS) {
+  const head = el('div', 'meter-heads');
+  head.setAttribute('aria-hidden', 'true');
+  for (const p of pages) head.append(el('h3', 'small', PAGES[p].label));
+  const dl = el('dl', 'meters');
+  dl.style.setProperty('--pages', String(pages.length));
+  for (const [k, label] of ROWS) {
+    for (const p of pages) {
       const v = m[p][k], r = rate(k, v);
       const card = el('div', 'meter');
       card.dataset.rating = r;
       card.dataset.metric = k;
       card.dataset.page = p;
-      const dt = el('dt', null, k === 'weight' ? 'Weight' : k);
-      dt.append(el('span', 'muted', ` ${label}`));
+      const dt = el('dt');
+      dt.append(el('span', 'sr-only', `${PAGES[p].label}: `), k === 'weight' ? 'Weight' : k, el('span', 'muted', ` ${label}`));
       const dd = el('dd');
       dd.append(el('b', 'value', format(k, v)), el('span', 'rating', RATING_WORDS[r]));
       card.append(dt, dd);
@@ -33,9 +38,7 @@ export function drawMeters(root, g, before, extraFor) {
       if (before && before[p][k] !== v) { card.classList.add('changed'); changes.push(`${PAGES[p].short} ${k === 'weight' ? 'weight' : k} ${format(k, v)}, ${RATING_WORDS[r].toLowerCase()}`); }
       dl.append(card);
     }
-    group.append(dl);
-    groups.push(group);
   }
-  root.replaceChildren(...groups);
+  root.replaceChildren(head, dl);
   return { m, changes };
 }
