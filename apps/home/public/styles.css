@@ -105,7 +105,7 @@ html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.
 .icon-btn .i-sun, .icon-btn[data-next="light"] .i-moon { display: none; }
 .icon-btn[data-next="light"] .i-sun { display: block; }
 
-/* Phones: the links move into a menu. It's a native popover (no script): the browser handles
+/* Phones and small tablets: the links move into a menu. It's a native popover (no script): the browser handles
    opening, Escape, clicking outside and aria-expanded. Browsers without popover keep the
    inline links, with one hidden to fit (.nav-wide above). */
 .menu-btn { display: none; }
@@ -115,7 +115,8 @@ html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.
 .site-menu a:hover, .site-menu a:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
 .site-menu a[aria-current="page"] { color: var(--accent); }
 @supports selector(:popover-open) {
-  @media (max-width: 34rem) {
+  /* 54rem: below that, the home page's five links, search box and theme button don't fit on one row. */
+  @media (max-width: 54rem) {
     .header-nav .nav { display: none; }
     .menu-btn { display: inline-grid; }
     .header-nav { gap: .5rem; }

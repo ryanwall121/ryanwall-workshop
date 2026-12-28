@@ -55,6 +55,7 @@ export const RULES = [
   },
   {
     // "critical" is left out on purpose: on a speed site it's usually literal ("critical CSS").
+    // Same for "vital" after "Web": Core Web Vitals is the name of Google's metrics.
     id: 'inflated-word',
     label: 'Inflated adjective or adverb',
     pattern: words([
@@ -62,7 +63,7 @@ export const RULES = [
       'pivotal',
       'fundamental(?:ly)?',
       'essential(?:ly)?',
-      'vital(?:ly)?',
+      '(?<!web )vital(?:ly)?',
       'quietly',
       'deeply',
       'truly',
@@ -122,9 +123,9 @@ export const RULES = [
 /** Straight quotes and plain spaces, so the patterns don't have to list every apostrophe. */
 export function normalize(text) {
   return text
-    .replace(/[‘’ʼ]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[   ]/g, ' ')
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u00A0\u2009\u202F]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

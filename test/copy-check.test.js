@@ -37,6 +37,8 @@ test('flags inflated words but leaves literal "critical" alone', () => {
   assert.deepEqual(rulesHit('A crucial step.'), ['inflated-word']);
   assert.deepEqual(rulesHit('It quietly broke.'), ['inflated-word']);
   assert.deepEqual(rulesHit('Inline the critical CSS.'), []);
+  assert.deepEqual(rulesHit('It passes Core Web Vitals.'), []);
+  assert.deepEqual(rulesHit('Speed is vital.'), ['inflated-word']);
 });
 
 test('flags "not X, it\'s Y" and "not just X, but Y"', () => {

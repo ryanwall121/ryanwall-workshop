@@ -42,6 +42,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:home
       - run: npm run test:e2e:case-studies
+      - run: npm run test:e2e:game
       - run: npm run test:e2e:seotools
       - run: npm run test:e2e:schema-builder
       - run: npm run test:e2e:redirects
