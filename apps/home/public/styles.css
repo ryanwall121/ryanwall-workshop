@@ -115,8 +115,8 @@ html:has(.site-header[data-sticky]) { scroll-padding-top: 4.5rem; --sticky-h: 3.
 .site-menu a:hover, .site-menu a:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
 .site-menu a[aria-current="page"] { color: var(--accent); }
 @supports selector(:popover-open) {
-  /* 54rem: below that, the home page's five links, search box and theme button don't fit on one row. */
-  @media (max-width: 54rem) {
+  /* 58rem: below about 54rem, the home page's five links, search box and theme button don't fit on one row. The rest is room for wider system fonts. */
+  @media (max-width: 58rem) {
     .header-nav .nav { display: none; }
     .menu-btn { display: inline-grid; }
     .header-nav { gap: .5rem; }

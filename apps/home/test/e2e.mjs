@@ -440,7 +440,7 @@ await check('sticky header: stays on top, shrinks after the hero, content below 
 
 await check('header fits between phone and desktop widths, and the menu and Featured link to the game', async () => {
   const { page, context } = await openPage();
-  for (const width of [560, 768, 860, 870]) {
+  for (const width of [560, 768, 920, 935]) {
     await page.setViewportSize({ width, height: 800 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `sideways scrolling at ${width}px`);
   }
