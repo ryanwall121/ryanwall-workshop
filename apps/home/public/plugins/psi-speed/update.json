@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "package": "https://ryanwallworkshop.com/plugins/psi-speed/psi-speed-0.2.0.zip",
+    "requires": "6.5",
+    "requires_php": "8.0",
+    "tested": "",
+    "released": "2026-12-26",
+    "homepage": "https://ryanwallworkshop.com/",
+    "sections": {
+        "description": "<p>Shows which plugin or theme loaded a slow file, and outlines layout shifts while you look at the page. It suggests a fix and does not apply it.</p>",
+        "changelog": "<h4>0.2.0</h4><ul><li>Updates itself from ryanwallworkshop.com, like a plugin from the WordPress.org directory: update notice, &quot;View details&quot;, and the auto-update toggle on the Plugins screen.</li><li>Uninstall also removes the live check setting and the cached update manifest.</li></ul>"
+    }
+}
