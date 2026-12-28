@@ -26,6 +26,7 @@ export const HOME = 'https://ryanwallworkshop.com';
 export const NAV = [
   ['Tools', '/#tools'],
   ['Case studies', '/case-studies/'],
+  ['Game', '/playground/just-one-more-script/'],
   ['About', '/#about'],
 ];
 
@@ -112,6 +113,7 @@ export const SITES = [
   ['SEO tools', 'https://seotools.ryanwallworkshop.com/'],
   ['Real estate tools', 'https://realestate.ryanwallworkshop.com/'],
   ['Component Library', 'https://components.ryanwallworkshop.com/'],
+  ['Just One More Script', '/playground/just-one-more-script/'],
 ];
 
 /** Contact address in every footer. Also in each site's .well-known/security.txt. */

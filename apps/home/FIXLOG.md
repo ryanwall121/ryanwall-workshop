@@ -2,6 +2,19 @@
 
 What broke while building the home page, how it was found, and how it was fixed. Newest first.
 
+### 2026-12-27: The Core Web Vitals game failed Core Web Vitals
+- **Symptom:** Just One More Script had a layout shift score of 0.103 on a phone. Google's line, and the game's, is 0.1. On a tablet it was 0.34.
+- **Found by:** Lighthouse, on the first run that included the game's page.
+- **Cause:** `game.js` builds the start form and then shows it, which pushed the "How the numbers work" section down after it had already been painted.
+- **Fix:** `game.css` holds the form's height until it appears, with a size for each layout. With JavaScript off, nothing is held.
+- **Test:** The game's browser test slows `game.js` down and measures the shift at phone, tablet and desktop widths.
+
+### 2026-12-27: Adding a menu link pushed the header off small tablets
+- **Symptom:** With "Game" in the menu, the header was wider than the screen from 545 to about 860 pixels, so the page scrolled sideways. The home page needs the most room because its header also holds the search and theme buttons.
+- **Found by:** Loading each page at a range of widths while adding the link.
+- **Fix:** The links move into the menu button below 58rem (928 pixels) instead of 34rem, in `styles.css`, so every site gets it.
+- **Test:** The home page's browser test checks for sideways scrolling at 560, 768, 920 and 935 pixels. The first try, 54rem, passed locally and was 1 pixel short in CI, where the system font is wider.
+
 ### 2026-12-09: AI writing tells in the case study copy got past review
 - **Symptom:** Two case studies still had lines that read like a chatbot wrote them: "The solution? Stop streamlining. Start removing." and "The real question became..." in the speed study, and "The solution? One index." in the database study.
 - **Found by:** The new copy check (`npm run copy-check`, CI job "Copy check"). Its first run on `main` listed those 4 hits across 13 pages, with file and line. The real estate pages came back clean.

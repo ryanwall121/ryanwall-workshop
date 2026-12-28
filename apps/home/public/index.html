@@ -61,6 +61,19 @@
             "position": 1,
             "item": {
               "@type": "WebApplication",
+              "name": "Just One More Script",
+              "url": "https://ryanwallworkshop.com/playground/just-one-more-script/",
+              "applicationCategory": "GameApplication",
+              "operatingSystem": "Any",
+              "isAccessibleForFree": true,
+              "author": { "@id": "https://ryanwallworkshop.com/#ryan" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@type": "WebApplication",
               "name": "Housing Market Map",
               "url": "https://realestate.ryanwallworkshop.com/housing-market-map/",
               "applicationCategory": "ReferenceApplication",
@@ -71,7 +84,7 @@
           },
           {
             "@type": "ListItem",
-            "position": 2,
+            "position": 3,
             "item": {
               "@type": "WebApplication",
               "name": "Page Inspector",
@@ -84,7 +97,7 @@
           },
           {
             "@type": "ListItem",
-            "position": 3,
+            "position": 4,
             "item": {
               "@type": "WebApplication",
               "name": "Stewardship Toolkit",
@@ -97,7 +110,7 @@
           },
           {
             "@type": "ListItem",
-            "position": 4,
+            "position": 5,
             "item": {
               "@type": "WebApplication",
               "name": "Triple X Factor planner",
@@ -110,7 +123,7 @@
           },
           {
             "@type": "ListItem",
-            "position": 5,
+            "position": 6,
             "item": {
               "@type": "WebApplication",
               "name": "Component Library",
@@ -142,6 +155,7 @@
           <li><a href="#tools" data-palette-section="Tools" data-keywords="projects sites apps map">Tools</a></li>
           <li><a href="#under-the-hood" data-palette-section="Under the hood" data-keywords="metrics core web vitals performance lcp inp cls speed">Under the hood</a></li>
           <li><a href="/case-studies/" data-palette-section="Case studies" data-keywords="results speed errors performance database">Case studies</a></li>
+          <li><a href="/playground/just-one-more-script/" data-palette-section="Game" data-keywords="just one more script play playground core web vitals">Game</a></li>
           <li><a href="#about" data-palette-section="About" data-keywords="bio contact who">About</a></li>
           <!-- Add contact links once Ryan supplies them -->
         </ul>
@@ -161,6 +175,7 @@
         <li><a href="#tools">Tools</a></li>
         <li><a href="#under-the-hood">Under the hood</a></li>
         <li><a href="/case-studies/">Case studies</a></li>
+        <li><a href="/playground/just-one-more-script/">Game</a></li>
         <li><a href="#about">About</a></li>
       </ul>
     </nav>
@@ -207,6 +222,27 @@
       <div class="wrap">
         <h2 id="featured-title" class="kicker-head">Featured</h2>
         <ul class="grid tool-grid">
+          <li class="card card-showcase">
+            <img class="card-shot" src="/shots/game.webp" alt="Just One More Script: a request from a coworker beside the site's Core Web Vitals, with a list of fixes to spend sprint points on" width="960" height="600" loading="lazy">
+            <div class="card-main">
+              <p class="card-kicker">Game</p>
+              <h3><a class="card-link" href="/playground/just-one-more-script/">Just One More Script</a></h3>
+              <p>You run a nonprofit's website, and every sprint somebody wants one more thing on it. Pick your fixes, talk people down, and keep the page fast until the quarterly review.</p>
+              <ul class="tags" aria-label="Built with">
+                <li>Core Web Vitals</li><li>Simulation</li><li>Plain JavaScript</li>
+              </ul>
+              <p class="card-meta"><button type="button" class="details-btn" data-details hidden>How it's built</button></p>
+            </div>
+            <template class="card-notes">
+              <h3>How it's built</h3>
+              <ul>
+                <li><strong>A model of a page.</strong> Every request and fix changes bytes, blocking time, layout shift or main thread work. The meters add those up with simplified versions of what a browser does, and they're graded on Google's Core Web Vitals lines.</li>
+                <li><strong>Every quarter gets played first.</strong> Before you see the requests, a solver plays the whole quarter to check that it can be won. If the solver loses, the game deals again, up to 20 times.</li>
+                <li><strong>Systems with an off switch.</strong> Negotiation, tech debt, hidden consequences and the rest are separate modules. You can turn each one off on the start screen.</li>
+                <li><strong>Keyboard playable.</strong> A browser test plays a full quarter with the keyboard, and screen readers hear each result.</li>
+              </ul>
+            </template>
+          </li>
           <li class="card card-showcase">
             <img class="card-shot" src="/shots/map.webp" alt="The Housing Market Map: US counties colored by price to income, with a ranked list of top counties beside it" width="960" height="600" loading="lazy">
             <div class="card-main">
@@ -488,6 +524,7 @@
           <li><a href="https://seotools.ryanwallworkshop.com/">SEO tools</a></li>
           <li><a href="https://realestate.ryanwallworkshop.com/">Real estate tools</a></li>
           <li><a href="https://components.ryanwallworkshop.com/">Component Library</a></li>
+          <li><a href="/playground/just-one-more-script/">Just One More Script</a></li>
           <li><a href="mailto:ryan@ryanwallworkshop.com">Contact</a></li>
         </ul>
       </nav>

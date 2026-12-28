@@ -438,11 +438,24 @@ await check('sticky header: stays on top, shrinks after the hero, content below 
   await context.close();
 });
 
+await check('header fits between phone and desktop widths, and the menu and Featured link to the game', async () => {
+  const { page, context } = await openPage();
+  for (const width of [560, 768, 920, 935]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `sideways scrolling at ${width}px`);
+  }
+  const game = '/playground/just-one-more-script/';
+  for (const spot of ['.nav', '.site-menu', '#featured', '.footer-nav']) {
+    assert.equal(await page.locator(`${spot} a[href="${game}"]`).count(), 1, `${spot} links to the game`);
+  }
+  await context.close();
+});
+
 await check('JSON-LD parses and lists every tool card', async () => {
   const { page, context } = await openPage({ javaScriptEnabled: false });
   const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'));
   const list = data['@graph'].find((n) => n['@type'] === 'ItemList');
-  const cards = await page.$$eval('.tool-grid .card-link', (as) => as.map((a) => a.href));
+  const cards = await page.$$eval('.tool-grid .card-link', (as) => as.map((a) => new URL(a.getAttribute('href'), 'https://ryanwallworkshop.com/').href));
   assert.deepEqual(list.itemListElement.map((i) => i.item.url), cards);
   await context.close();
 });

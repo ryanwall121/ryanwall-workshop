@@ -43,7 +43,7 @@ test('local links come first and are marked current on their own page', () => {
   const html = renderHeader({ path: '/', local: [['SEO Tools', '/']] });
   const inline = html.slice(html.indexOf('<ul class="nav">'), html.indexOf('</ul>'));
   const labels = [...inline.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
+  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'Game', 'About']);
   assert.match(html, /<a href="\/" aria-current="page">SEO Tools<\/a>/);
   assert.match(html, /class="brand brand-short"/);
 });
@@ -99,7 +99,7 @@ test('phone menu: a popover with every link, opened by a button, no hidden ones'
   assert.match(html, /<button type="button" class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Menu">/);
   const menu = html.slice(html.indexOf('<nav class="site-menu" id="site-menu" popover aria-label="Menu">'));
   const labels = [...menu.matchAll(/>([^<>]+)<\/a><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'About']);
+  assert.deepEqual(labels, ['SEO Tools', 'All tools', 'Case studies', 'Game', 'About']);
   assert.doesNotMatch(menu, /nav-wide/);
 });
 
