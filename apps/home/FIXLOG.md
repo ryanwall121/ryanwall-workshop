@@ -185,3 +185,8 @@ What broke while building the home page, how it was found, and how it was fixed.
 - **Why:** with the page prefetched, the zoom was the biggest part of a click: about 790 ms of press plus animation before the browser even started navigating.
 - **Change:** `DURATION` in `js/showcase.js` went from 650 to 400 ms, and the easing starts faster (`cubic-bezier(.5, 0, .2, 1)` instead of `(.65, 0, .35, 1)`), so the screenshot is most of the way to full screen by 300 ms. Checked by pausing the animation and capturing it at 0, 100, 200, 300 and 400 ms.
 - **Result (median of 7, ms after the press, map ready, with the prefetch):** broadband 1272 to 1029 (hover) and 1290 to 1030 (tap); phone 4G 1739 to 1491 (hover) and 1760 to 1497 (tap). Navigation now starts about 535 ms after the press instead of about 790.
+
+### 2026-12-31: Case studies moved up the home page
+- **Why:** someone hiring had to scroll about 3,150px on a 1440px desktop (4,640px on a phone) to reach them. They now start right under the hero, at 849px and about 1,075px.
+- **Change:** the section sits above Featured, each card leads with its result in large type, and the hero's second button goes to Case studies instead of About. The nav order now matches the shared header (Tools, Case studies).
+- **Fixed on the way:** the cards had a blank line between title and text. The hidden hover arrow (`h3::after`) wrapped onto its own line under two-line titles. These cards no longer have the arrow.

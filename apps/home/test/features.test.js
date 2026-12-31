@@ -81,6 +81,17 @@ test('every piece on the shelf has a slab in the stack, and the other way round'
   assert.equal(onShelf.length, 5);
 });
 
+test('case studies come right after the hero and link to real pages', async () => {
+  const hero = html.indexOf('class="hero"'), cases = html.indexOf('id="case-studies"');
+  assert.ok(hero < cases && cases < html.indexOf('id="featured"') && cases < html.indexOf('id="tools"'));
+  assert.match(html.slice(hero, cases), /class="cta" href="#case-studies"/, 'the hero has a button to them');
+  const cards = html.slice(cases, html.indexOf('</section>', cases));
+  const links = [...cards.matchAll(/class="card-link" href="(\/case-studies\/[a-z-]+\/)"/g)].map((m) => m[1]);
+  assert.equal(links.length, 3);
+  assert.equal(cards.match(/class="cs-stat"/g).length, links.length, 'every card leads with a result');
+  for (const link of links) await readFile(new URL(`../public${link}index.html`, import.meta.url));
+});
+
 test('HTML has everything the scripts look for', () => {
   for (const id of Object.values(PARTS).flat()) assert.match(html, new RegExp(`id="${id}"`), `story diagram part ${id}`);
   for (const tag of Object.keys(NOTES)) assert.match(html, new RegExp(`<li>${tag}</li>`), `a card has the tag "${tag}"`);

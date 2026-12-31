@@ -153,8 +153,8 @@
       <nav aria-label="Main" class="header-nav">
         <ul class="nav">
           <li><a href="#tools" data-palette-section="Tools" data-keywords="projects sites apps map">Tools</a></li>
-          <li><a href="#under-the-hood" data-palette-section="Under the hood" data-keywords="metrics core web vitals performance lcp inp cls speed">Under the hood</a></li>
           <li><a href="/case-studies/" data-palette-section="Case studies" data-keywords="results speed errors performance database">Case studies</a></li>
+          <li><a href="#under-the-hood" data-palette-section="Under the hood" data-keywords="metrics core web vitals performance lcp inp cls speed">Under the hood</a></li>
           <li><a href="/playground/just-one-more-script/" data-palette-section="Game" data-keywords="just one more script play playground core web vitals">Game</a></li>
           <li><a href="#about" data-palette-section="About" data-keywords="bio contact who">About</a></li>
           <!-- Add contact links once Ryan supplies them -->
@@ -173,8 +173,8 @@
     <nav class="site-menu" id="site-menu" popover aria-label="Menu">
       <ul>
         <li><a href="#tools">Tools</a></li>
-        <li><a href="#under-the-hood">Under the hood</a></li>
         <li><a href="/case-studies/">Case studies</a></li>
+        <li><a href="#under-the-hood">Under the hood</a></li>
         <li><a href="/playground/just-one-more-script/">Game</a></li>
         <li><a href="#about">About</a></li>
       </ul>
@@ -190,7 +190,7 @@
           <p class="lede">Web developer, mostly site speed and technical SEO. This is my workshop, where I keep the tools I've built and the ones I'm still working on.</p>
           <p class="hero-cta">
             <a class="cta cta-main" href="#tools">See the tools</a>
-            <a class="cta" href="#about">About me</a>
+            <a class="cta" href="#case-studies">Case studies</a>
           </p>
           <!-- The shelf and the stack beside it show the same pieces. The shelf is the real list of
                links; the stack is a picture of it (aria-hidden), so keyboard and screen reader users
@@ -216,6 +216,35 @@
           <span class="slab-tag" data-piece="components">Component Library</span>
         </div>
       </div>
+    </section>
+
+    <!-- Right under the hero on purpose, so someone hiring sees finished work and its results first.
+         Each card leads with the measured result; the numbers match the case study pages. -->
+    <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
+      <div class="section-head">
+        <h2 id="cs-title">Case studies</h2>
+        <a class="section-link" href="/case-studies/">All case studies</a>
+      </div>
+      <ul class="grid cs-grid">
+        <li class="card">
+          <p class="card-kicker">WordPress, MySQL, PHP</p>
+          <p class="cs-stat"><b>98.7% <i>to</i> under 1%</b> <span>Requests with an error</span></p>
+          <h3><a class="card-link" href="/case-studies/slow-database-query/">Fixing a slow WordPress database query</a></h3>
+          <p>A Toolset query read 54,900 rows on every call. I traced it from New Relic to one shortcode and fixed it with a composite index.</p>
+        </li>
+        <li class="card">
+          <p class="card-kicker">Front-end performance</p>
+          <p class="cs-stat"><b>12.2 s <i>to</i> 1.69 s</b> <span>Homepage load time, desktop</span></p>
+          <h3><a class="card-link" href="/case-studies/homepage-speed/">Speeding up a 12-second WordPress homepage</a></h3>
+          <p>An outside firm quoted four months. I did the big push in three weeks, then went after the JavaScript.</p>
+        </li>
+        <li class="card">
+          <p class="card-kicker">JavaScript debugging</p>
+          <p class="cs-stat"><b>None</b> <span>White screens since August 2026</span></p>
+          <h3><a class="card-link" href="/case-studies/white-screen/">Fixing intermittent white screens on a WordPress site</a></h3>
+          <p>Truncated HTML, a script that crashed on missing CSS, a cached broken page and Bootstrap loaded twice. Three rounds over about a month.</p>
+        </li>
+      </ul>
     </section>
 
     <section id="featured" class="section featured" aria-labelledby="featured-title" tabindex="-1">
@@ -364,33 +393,6 @@
         </li>
       </ul>
       <p class="empty" data-empty-for="project-grid">The first tools are still on the bench. Check back soon.</p>
-    </section>
-
-    <section id="case-studies" class="wrap section" aria-labelledby="cs-title" tabindex="-1">
-      <div class="section-head">
-        <h2 id="cs-title">Case studies</h2>
-        <a class="section-link" href="/case-studies/">All case studies</a>
-      </div>
-      <ul class="grid cs-grid">
-        <li class="card">
-          <p class="card-kicker">WordPress, MySQL, PHP</p>
-          <h3><a class="card-link" href="/case-studies/slow-database-query/">Fixing a slow WordPress database query</a></h3>
-          <p>A Toolset query read 54,900 rows on every call. I traced it from New Relic to one shortcode and fixed it with a composite index.</p>
-          <p class="cs-stat">Errors: 98.7% to under 1%</p>
-        </li>
-        <li class="card">
-          <p class="card-kicker">Front-end performance</p>
-          <h3><a class="card-link" href="/case-studies/homepage-speed/">Speeding up a 12-second WordPress homepage</a></h3>
-          <p>An outside firm quoted four months. I did the big push in three weeks, then went after the JavaScript.</p>
-          <p class="cs-stat">Load time: 12.2 s to 1.69 s</p>
-        </li>
-        <li class="card">
-          <p class="card-kicker">JavaScript debugging</p>
-          <h3><a class="card-link" href="/case-studies/white-screen/">Fixing intermittent white screens on a WordPress site</a></h3>
-          <p>Truncated HTML, a script that crashed on missing CSS, a cached broken page and Bootstrap loaded twice. Three rounds over about a month.</p>
-          <p class="cs-stat">White screens: none since August</p>
-        </li>
-      </ul>
     </section>
 
     <section id="under-the-hood" class="wrap section" aria-labelledby="hood-title" tabindex="-1">
